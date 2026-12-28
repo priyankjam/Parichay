@@ -18,4 +18,6 @@ class Config:
     CHROMIUM_SANDBOX = os.getenv('CHROMIUM_SANDBOX', 'true').strip().lower() != 'false'
     RENDER_PYTHON_EXECUTABLE = os.getenv('RENDER_PYTHON_EXECUTABLE') or None
     EXPORT_TIMEOUT_SECONDS = int(os.getenv('EXPORT_TIMEOUT_SECONDS', '40'))
+    # Public address shown on /privacy; the page marks it as missing when unset.
+    PRIVACY_CONTACT_EMAIL = os.getenv('PRIVACY_CONTACT_EMAIL', '').strip()
     TRUSTED_HOSTS = [h.strip() for h in os.getenv('TRUSTED_HOSTS', 'localhost,127.0.0.1').split(',')]

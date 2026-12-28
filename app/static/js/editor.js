@@ -325,7 +325,7 @@ function toggleList(key,value,add){profile[key]=profile[key].filter(x=>x!==value
 function openInfo(html){$('dialog-content').innerHTML=html;$('info-dialog').showModal();}
 function confirmAction(titleKey,bodyKey,buttonKey,action){openInfo(`<h2>${t(titleKey)}</h2><p>${t(bodyKey)}</p><div class="dialog-actions"><button id="confirm-cancel" class="button secondary">${t('cancel')}</button><button id="confirm-action" class="button ${['remove','clearConfirm'].includes(buttonKey)?'destructive':'primary'}">${t(buttonKey)}</button></div>`);$('confirm-cancel').onclick=()=>$('info-dialog').close();$('confirm-action').onclick=async()=>{$('confirm-action').disabled=true;try{await action();$('info-dialog').close();requestAnimationFrame(()=>{if(document.activeElement===document.body)$('step-content').querySelector('h1')?.focus({preventScroll:true});});}catch{toast(t('savedError'));$('confirm-action').disabled=false;}};}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-function showPrivacy(){openInfo(`<h2>${t('privacyTitle')}</h2><p>${t('privacyBody')}</p><p>${t('privacyExport')}</p><p>${t('privacyThird')}</p>`);}
+function showPrivacy(){openInfo(`<h2>${t('privacyTitle')}</h2><p>${t('privacyBody')}</p><p>${t('privacyExport')}</p><p>${t('privacyThird')}</p><p><a href="/privacy?lang=${profile.language==='hi'?'hi':'en'}" target="_blank" rel="noopener">${t('privacyPolicy')}</a></p>`);}
 function togglePreview(){
  if($('preview-dialog').open){closePreview();return;}
  openPreview();

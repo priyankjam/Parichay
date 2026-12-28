@@ -1,0 +1,60 @@
+{% set hi = language == 'hi' %}
+{% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
+{% from 'components.html' import icon, brand %}
+{% macro contact() %}{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<mark>{{ say('[contact email to be added]','[संपर्क ईमेल जोड़ा जाना है]') }}</mark>{% endif %}{% endmacro %}
+<!doctype html><html lang="{{ language }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ say('Privacy policy — Parichay','निजता नीति — परिचय') }}</title>
+<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"></head>
+<body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
+<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
+<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="language-link" href="{{ url_for('editor.privacy', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>
+<main id="main" class="policy wrap">
+<h1>{{ say('Privacy policy','निजता नीति') }}</h1>
+<p class="policy-date">{{ say('Last updated: 28 December 2026','अंतिम अपडेट: 28 दिसंबर 2026') }}</p>
+<section class="policy-summary" aria-labelledby="short"><h2 id="short">{{ say('In short','संक्षेप में') }}</h2><ul>
+<li>{{ say('You don’t need an account, and we don’t keep a database of biodatas.','खाता बनाने की ज़रूरत नहीं है, और हम बायोडाटा का कोई डेटाबेस नहीं रखते।') }}</li>
+<li>{{ say('Your draft and photos are saved in your own browser, on your device.','आपका ड्राफ़्ट और फ़ोटो आपके डिवाइस पर, आपके अपने ब्राउज़र में सहेजे जाते हैं।') }}</li>
+<li>{{ say('To show previews and make downloads, the details you include are sent to our server, used for that, and not saved as a profile.','प्रीव्यू दिखाने और डाउनलोड बनाने के लिए आपकी शामिल की गई जानकारी हमारे सर्वर पर भेजी जाती है। उसका उपयोग केवल इसी काम के लिए होता है और उसे प्रोफ़ाइल के रूप में सहेजा नहीं जाता।') }}</li>
+<li>{{ say('We don’t sell your information, show ads or use advertising trackers.','हम आपकी जानकारी नहीं बेचते, विज्ञापन नहीं दिखाते और विज्ञापन ट्रैकर का उपयोग नहीं करते।') }}</li>
+</ul></section>
+
+<h2>{{ say('What you may enter','आप क्या जानकारी दे सकते हैं') }}</h2>
+<p>{{ say('You choose what goes in your biodata. It can include:','बायोडाटा में क्या रखना है, यह आप तय करते हैं। इसमें शामिल हो सकता है:') }}</p><ul>
+<li>{{ say('name, age, height, city and other personal details','नाम, उम्र, कद, शहर और अन्य व्यक्तिगत जानकारी') }}</li>
+<li>{{ say('education, work and income','शिक्षा, काम और आय') }}</li>
+<li>{{ say('family details, interests and partner preferences','परिवार की जानकारी, रुचियाँ और जीवनसाथी से जुड़ी पसंद') }}</li>
+<li>{{ say('religion, community, caste, and birth or horoscope details','धर्म, समुदाय, जाति, और जन्म या कुंडली की जानकारी') }}</li>
+<li>{{ say('contact details and photos','संपर्क की जानकारी और फ़ोटो') }}</li></ul>
+<p>{{ say('Some of this is sensitive. Leave out or hide anything you don’t want to share.','इसमें से कुछ जानकारी संवेदनशील है। जो साझा नहीं करना चाहते, उसे छोड़ दें या छिपा दें।') }}</p>
+
+<h2>{{ say('What stays on your device','आपके डिवाइस पर क्या रहता है') }}</h2>
+<p>{{ say('Your draft is saved in your browser’s storage so you can come back to it. It isn’t encrypted, so anyone who uses the same browser may be able to see it. On a shared device, delete your draft when you finish.','आपका ड्राफ़्ट ब्राउज़र के स्टोरेज में सहेजा जाता है ताकि आप बाद में लौट सकें। यह एन्क्रिप्ट नहीं होता, इसलिए उसी ब्राउज़र का उपयोग करने वाला कोई व्यक्ति इसे देख सकता है। साझा डिवाइस पर काम पूरा होने के बाद ड्राफ़्ट मिटा दें।') }}</p>
+
+<h2>{{ say('What our server handles','हमारा सर्वर क्या संसाधित करता है') }}</h2><ul>
+<li>{{ say('Previews, photos and downloads: while you edit, included details are sent to our server to build the preview. Photos you add are checked and resized there, and hidden location data is removed. PDF, JPG and PNG files are also made there. Fields you hide are left out.','प्रीव्यू, फ़ोटो और डाउनलोड: संपादन के दौरान शामिल जानकारी प्रीव्यू बनाने के लिए सर्वर पर भेजी जाती है। आपके जोड़े गए फ़ोटो वहीं जाँचे और छोटे किए जाते हैं, और उनमें छिपी स्थान की जानकारी हटाई जाती है। PDF, JPG और PNG फ़ाइलें भी वहीं बनती हैं। छिपाई गई जानकारी नहीं भेजी जाती।') }}</li>
+<li>{{ say('No saved copy: we don’t store your biodata or finished file. Temporary working files may exist briefly while a file is being made.','कोई सहेजी गई प्रति नहीं: हम आपका बायोडाटा या तैयार फ़ाइल नहीं रखते। फ़ाइल बनते समय कुछ देर के लिए अस्थायी फ़ाइलें बन सकती हैं।') }}</li>
+<li>{{ say('Technical records: like most websites, our hosting provider records visits, such as IP address, time, page and browser type. We use these, and short-term request counts by IP address, to keep the site secure and working. Your biodata is not written to these logs.','तकनीकी रिकॉर्ड: ज़्यादातर वेबसाइटों की तरह, हमारा होस्टिंग प्रदाता विज़िट का रिकॉर्ड रखता है, जैसे IP पता, समय, पेज और ब्राउज़र का प्रकार। इनका और IP पते के अनुसार अनुरोधों की अल्पकालिक गिनती का उपयोग साइट को सुरक्षित और चालू रखने के लिए होता है। आपका बायोडाटा इन रिकॉर्ड में नहीं लिखा जाता।') }}</li></ul>
+
+<h2>{{ say('Cookies','कुकी') }}</h2>
+<p>{{ say('The editor uses one essential cookie to protect your requests from misuse. It isn’t used for advertising or to follow you to other sites.','एडिटर एक ज़रूरी कुकी का उपयोग करता है, जो आपके अनुरोधों को दुरुपयोग से बचाती है। इसका उपयोग विज्ञापन के लिए या दूसरी साइटों पर आपको ट्रैक करने के लिए नहीं होता।') }}</p>
+
+<h2>{{ say('Who else is involved','और कौन शामिल है') }}</h2>
+<p>{{ say('Parichay is hosted by PythonAnywhere, which processes data to run the site. Its servers may be outside India. We don’t give your biodata to matrimonial sites, advertisers or anyone else.','परिचय PythonAnywhere पर होस्ट है, जो साइट चलाने के लिए डेटा संसाधित करता है। इसके सर्वर भारत के बाहर हो सकते हैं। हम आपका बायोडाटा वैवाहिक साइटों, विज्ञापनदाताओं या किसी और को नहीं देते।') }}</p>
+<p>{{ say('When you share your file, for example on WhatsApp, that service’s own policy applies. We can’t take back a file you’ve sent, and people who receive it can forward it.','जब आप अपनी फ़ाइल साझा करते हैं, जैसे WhatsApp पर, तब उस सेवा की अपनी नीति लागू होती है। भेजी गई फ़ाइल हम वापस नहीं ले सकते, और उसे पाने वाले आगे भेज सकते हैं।') }}</p>
+
+<h2>{{ say('Making a biodata for someone else','किसी और के लिए बायोडाटा बनाना') }}</h2>
+<p>{{ say('Get the person’s permission before you enter their details or photo, and before you share the file. This includes family members you mention. Parichay is only for biodatas of adults aged 18 or over.','किसी की जानकारी या फ़ोटो डालने से पहले, और फ़ाइल साझा करने से पहले, उनकी अनुमति लें। इसमें वे परिवारजन भी शामिल हैं जिनका आप ज़िक्र करते हैं। परिचय केवल 18 वर्ष या उससे अधिक उम्र के वयस्कों के बायोडाटा के लिए है।') }}</p>
+
+<h2>{{ say('Your choices','आपके विकल्प') }}</h2><ul>
+<li>{{ say('Change, hide or remove any detail in the editor at any time.','एडिटर में कभी भी कोई जानकारी बदलें, छिपाएँ या हटाएँ।') }}</li>
+<li>{{ say('Choose “Delete this draft” in the draft options menu, or clear this site’s data in your browser. That removes the draft from that browser, but not files or backups you’ve downloaded.','ड्राफ़्ट विकल्प मेनू में ड्राफ़्ट मिटाने का विकल्प चुनें, या ब्राउज़र में इस साइट का डेटा साफ़ करें। इससे उस ब्राउज़र से ड्राफ़्ट हट जाता है, लेकिन डाउनलोड की गई फ़ाइलें या बैकअप नहीं हटते।') }}</li>
+<li>{{ say('To stop your details being sent for processing, stop using the editor. We have no saved biodata to look up or delete.','अपनी जानकारी का संसाधन रोकने के लिए एडिटर का उपयोग बंद करें। हमारे पास खोजने या मिटाने के लिए कोई सहेजा गया बायोडाटा नहीं होता।') }}</li></ul>
+
+<h2 id="contact">{{ say('Questions and complaints','प्रश्न और शिकायतें') }}</h2>
+<p>{{ say('Email','ईमेल करें:') }} {{ contact() }}{{ say(' with any privacy question, request or complaint. We aim to reply within 30 days. Please don’t send your biodata. You may also have the right to complain to the Data Protection Board of India.','। निजता से जुड़ा कोई भी प्रश्न, अनुरोध या शिकायत भेजें। हम 30 दिनों के भीतर उत्तर देने का प्रयास करते हैं। कृपया अपना बायोडाटा न भेजें। आपको भारतीय डेटा संरक्षण बोर्ड में शिकायत करने का अधिकार भी हो सकता है।') }}</p>
+
+<h2>{{ say('Changes to this policy','इस नीति में बदलाव') }}</h2>
+<p>{{ say('If the way we handle data changes, we’ll update this page and the date at the top.','डेटा संभालने का हमारा तरीका बदलने पर हम यह पेज और ऊपर दी गई तारीख अपडेट करेंगे।') }}</p>
+</main>
+<footer class="landing-footer wrap">{{ brand('/', false) }}<p>{{ say('A thoughtful introduction. Made for India.','एक सुंदर परिचय। भारत के लिए।') }}</p><a href="{{ url_for('editor.index', lang=language) }}">{{ say('Home','होम') }}</a><a href="#main">{{ say('Back to top','ऊपर जाएँ') }} ↑</a></footer></body></html>
