@@ -4,3 +4,5 @@
 {% macro brand(href='/', caption=true) -%}
 <a class="brand" href="{{ href }}" aria-label="Parichay home"><span class="brand-symbol" aria-hidden="true">प</span><span>parichay{% if caption %}<span class="brand-caption">A THOUGHTFUL INTRODUCTION</span>{% endif %}</span></a>
 {%- endmacro %}
+{# Search engines see one address per language, whatever other parameters a link carries. #}
+{% macro search_links(endpoint, language) %}{% set scheme = 'https' if config.SESSION_COOKIE_SECURE else 'http' %}<link rel="canonical" href="{{ url_for(endpoint, lang='hi' if language == 'hi' else none, _external=true, _scheme=scheme) }}"><link rel="alternate" hreflang="en" href="{{ url_for(endpoint, _external=true, _scheme=scheme) }}"><link rel="alternate" hreflang="hi" href="{{ url_for(endpoint, lang='hi', _external=true, _scheme=scheme) }}"><link rel="alternate" hreflang="x-default" href="{{ url_for(endpoint, _external=true, _scheme=scheme) }}">{% endmacro %}

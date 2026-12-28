@@ -1,6 +1,6 @@
 {% set hi = language == 'hi' %}
 {% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
-{% from 'components.html' import icon, brand %}
+{% from 'components.html' import icon, brand, search_links with context %}
 {% set create = url_for('editor.create', lang=language) %}
 {% set langcode = 'hi' if hi else 'en' %}
 {% macro cta() %}<a class="button primary" href="{{ create }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }} {{ icon('arrow-right') }}</a>{% endmacro %}
@@ -8,6 +8,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ say('Parichay — Create a beautiful marriage biodata','परिचय — अपना सुंदर वैवाहिक बायोडाटा बनाएँ') }}</title>
 <meta name="description" content="Create a beautiful marriage biodata in minutes. Choose your design, preview live and download privately. English and Hindi. No account required.">
+{{ search_links('editor.index', language) }}
 <link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/hero.css">
 <script src="/static/js/landing.js" defer></script><link rel="stylesheet" href="/static/css/flower-cursor.css"><script src="/static/js/flower-cursor.js" defer></script></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
