@@ -57,7 +57,38 @@ def crop_art(template, box, placed):
  x,y,cw,ch=[box[0]*w,box[1]*h,box[2]*w,box[3]*h]
  px,py,pw,ph=placed;data=base64.b64encode(path.read_bytes()).decode()
  return f'<svg x="{px}" y="{py}" width="{pw}" height="{ph}" viewBox="{x} {y} {cw} {ch}" preserveAspectRatio="xMidYMid meet"><image href="data:image/jpeg;base64,{data}" width="{w}" height="{h}"/></svg>'
-svg('peach',crop_art('figma-peach-floral',(0,0,.28,.25),(0,0,35,40))+crop_art('figma-peach-floral',(.7,.76,.3,.24),(188,275,22,22))+'<rect x="9" y="9" width="192" height="279" stroke="#a4b29c" stroke-width=".25"/>')
+def cutout(template, box, placed, border, paper):
+ """Lift painted flowers off their paper so no crop edge or source frame shows.
+
+ The source's printed frame is healed from the pixels either side of it. Paper
+ becomes transparent, and the soft colour wash fades out before the crop ends.
+ """
+ import io
+ with Image.open(Path('app/static/artwork/templates')/f'{template}.jpg') as im:im=im.convert('RGB')
+ px=im.load();w,h=im.size;left,top,right,bottom=border;reach=4
+ for x0 in (left,right):
+  for y in range(top-1,bottom+2):
+   a,b=px[x0-reach,y],px[x0+reach,y]
+   for i in range(1-reach,reach):px[x0+i,y]=tuple(round(p+(q-p)*(i+reach)/(2*reach)) for p,q in zip(a,b))
+ for y0 in (top,bottom):
+  for x in range(left-1,right+2):
+   a,b=px[x,y0-reach],px[x,y0+reach]
+   for i in range(1-reach,reach):px[x,y0+i]=tuple(round(p+(q-p)*(i+reach)/(2*reach)) for p,q in zip(a,b))
+ im=im.crop(box);cw,ch=im.size;out=Image.new('RGBA',im.size);src,dst=im.load(),out.load()
+ for y in range(ch):
+  for x in range(cw):
+   c=src[x,y];tint=max(0,max((p-v)/p for p,v in zip(paper,c))-.022)
+   # Only the edges facing into the page fade; the others bleed off the sheet.
+   edge=min(cw-1-x if box[0]==0 else x,ch-1-y if box[1]==0 else y);fade=min(1,edge/60)
+   alpha=min(1,tint*5)
+   if alpha:dst[x,y]=tuple(max(0,min(255,round(p-(p-v)/alpha))) for p,v in zip(paper,c))+(round(255*alpha*fade),)
+ data=io.BytesIO();out.save(data,'WEBP',quality=90,method=6)
+ x,y,pw=placed
+ return f'<image x="{x}" y="{y}" width="{pw}" height="{round(pw*ch/cw,3)}" href="data:image/webp;base64,{base64.b64encode(data.getvalue()).decode()}"/>'
+peach=dict(template='figma-peach-floral',border=(22,22,1168,1662),paper=(253,250,245))
+svg('peach','<rect x="9" y="9" width="192" height="279" stroke="#a4b29c" stroke-width=".25"/>'
+ +cutout(box=(0,0,480,560),placed=(0,0,55),**peach)
+ +cutout(box=(500,960,1190,1684),placed=(158.25,242.7,51.75),**peach))
 svg('lavender',crop_art('figma-lavender-floral',(0,0,.27,.3),(0,0,18,55)),20,55)
 svg('blue',crop_art('figma-blue-botanical',(.64,.65,.36,.35),(185,267,25,30)))
 svg('garden',crop_art('figma-garden-corners',(0,0,.25,.2),(0,0,22,25))+crop_art('figma-garden-corners',(.70,.64,.3,.36),(180,252,30,45)))

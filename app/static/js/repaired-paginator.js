@@ -84,7 +84,9 @@ window.paginateDocument = (targetDocument) => {
  // Reclaim a sparse final sheet by balancing actual heights, never font scaling.
  if(natural>1){
   let lastRatio=1;
-  for(const ratio of [.90,.82,.74,.66]){
+  // A design may ask for a fuller first page than the default balance gives.
+  const minFill=Number(root.dataset.minFill)||0;
+  for(const ratio of [.90,.82,.74,.66].filter(r=>r>=minFill)){
    operations=0;let candidate;
    try{candidate=run(ratio);}catch(error){
     // Balancing is optional. A large photo may fit the full safe area but

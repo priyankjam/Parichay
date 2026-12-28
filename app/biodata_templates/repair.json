@@ -1449,6 +1449,7 @@
   },
   "figma-peach-floral": {
     "number": 36,
+    "min_fill": 0.9,
     "layout": "single",
     "portrait": [
       41,

@@ -45,3 +45,12 @@ def test_invocation_is_real_text_and_old_watermark_is_absent(app):
             assert 'श्री गणेशाय नमः' in html
             assert '--design-bg' not in html
             assert 'r-devotion' in html
+
+
+def test_peach_floral_artwork_is_cut_out_and_first_page_stays_full(app):
+    """Rectangular crops of the source page left visible patches and frame lines."""
+    from pathlib import Path
+    art = (Path(app.static_folder) / 'artwork/repair-v1/peach.svg').read_text()
+    assert art.count('data:image/webp') == 2 and 'image/jpeg' not in art
+    assert REGISTRY['figma-peach-floral']['min_fill'] == .9
+    assert not [k for k, d in REGISTRY.items() if 'min_fill' in d and k != 'figma-peach-floral']
