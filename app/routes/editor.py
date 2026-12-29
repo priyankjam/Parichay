@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, render_template, jsonify, request, url_for
+from flask import Blueprint, Response, current_app, render_template, jsonify, request, url_for
 from app.models.catalog import SECTIONS, TEMPLATES, AVAILABLE_TEMPLATES, empty_profile, demo_profile
 from app.models.collection import COLLECTION
 
@@ -19,6 +19,23 @@ def privacy():
     language = 'hi' if request.args.get('lang') == 'hi' else 'en'
     return render_template('privacy.html', language=language,
                            contact_email=current_app.config['PRIVACY_CONTACT_EMAIL'])
+
+
+@bp.get('/sitemap.xml')
+def sitemap():
+    scheme = 'https' if current_app.config['SESSION_COOKIE_SECURE'] else 'http'
+    pages = [{language: url_for(endpoint, lang=None if language == 'en' else language,
+                                _external=True, _scheme=scheme) for language in ('en', 'hi')}
+             for endpoint in ('editor.index', 'editor.privacy')]
+    return Response(render_template('sitemap.xml', pages=pages), mimetype='application/xml')
+
+
+@bp.get('/robots.txt')
+def robots():
+    # Nothing is blocked here: a crawler must be able to open a page to see its noindex header.
+    scheme = 'https' if current_app.config['SESSION_COOKIE_SECURE'] else 'http'
+    address = url_for('editor.sitemap', _external=True, _scheme=scheme)
+    return Response(f'User-agent: *\nDisallow:\n\nSitemap: {address}\n', mimetype='text/plain')
 
 
 @bp.get('/create')

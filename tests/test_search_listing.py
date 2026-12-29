@@ -1,3 +1,5 @@
+from xml.etree import ElementTree
+
 import pytest
 
 
@@ -22,3 +24,25 @@ def test_one_canonical_address_per_language(app, client, path):
     assert f'<link rel="canonical" href="https://localhost{path}">' in english
     assert f'<link rel="canonical" href="https://localhost{path}?lang=hi">' in hindi
     assert 'hreflang="hi"' in english and 'hreflang="en"' in hindi
+
+
+def test_sitemap_lists_only_the_listable_canonical_pages(app, client):
+    app.config['SESSION_COOKIE_SECURE'] = True
+    result = client.get('/sitemap.xml')
+    assert result.status_code == 200
+    assert result.mimetype == 'application/xml'
+    locations = [node.text for node in ElementTree.fromstring(result.data).iter(
+        '{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+    assert locations == ['https://localhost/', 'https://localhost/?lang=hi',
+                         'https://localhost/privacy', 'https://localhost/privacy?lang=hi']
+    for location in locations:
+        page = client.get(location.removeprefix('https://localhost'))
+        assert 'X-Robots-Tag' not in page.headers
+        assert f'<link rel="canonical" href="{location}">' in page.get_data(as_text=True)
+
+
+def test_robots_file_points_to_the_sitemap_without_blocking_pages(app, client):
+    app.config['SESSION_COOKIE_SECURE'] = True
+    result = client.get('/robots.txt')
+    assert result.mimetype == 'text/plain'
+    assert result.get_data(as_text=True) == 'User-agent: *\nDisallow:\n\nSitemap: https://localhost/sitemap.xml\n'
