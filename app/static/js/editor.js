@@ -1,3 +1,4 @@
+import {translateAnswers,loadLists} from './choices.js';
 import {createMobileProduct, isMobileProduct, mobileSteps} from './mobile-product.js';
 import { hobbies, hobbyLabel, selectedHobbies, hobbyText } from './hobbies.js';
 import { DocumentStudio, mountPreviewPage } from './document-studio.js';
@@ -303,8 +304,14 @@ function focusField(el){
  for(let parent=el.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
  el.focus();el.scrollIntoView({block:'center',behavior:'instant'});
 }
+/** Tapped answers follow the chosen language; the longer lists may still be loading. */
+async function setLanguage(language){
+ profile.language=language;change();renderStep();
+ await loadLists();
+ if(profile.language===language&&translateAnswers(profile,language)){change();renderStep();}
+}
 function validateCurrent(){
- if(mobile?.active&&!mobile.validateHeight())return false;
+ if(mobile?.active&&!mobile.validateBirth())return false;
  const invalid=[...$('step-content').querySelectorAll('[data-field]')].filter(el=>showFieldError(el));
  if(invalid.length){error(t('checkFields'));focusField(invalid[0]);return false;}return true;
 }
@@ -312,7 +319,7 @@ function validateForExport(){
  const payload=exportPayload();
  for(const spec of config.sections){const rows=spec.repeat?payload.sections[spec.key]:[payload.sections[spec.key]];
   for(let i=0;i<rows.length;i++)for(const field of spec.fields){if(fieldError(field.key,rows[i][field.key]||'',t)){
-   if(spec.repeat)activeEntries.set(spec.key,i);goTo(sectionSteps[spec.key]);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
+   if(spec.repeat)activeEntries.set(spec.key,i);goTo(mobile?.active&&mobile.stepFor(spec.key,field.key)||sectionSteps[spec.key]);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
   }}
  }
  const doc=buildDocument(profile);if(!doc.name&&!doc.sections.length){error(t('noExportDetails'));$('form-error').scrollIntoView({block:'center'});return false;}
@@ -425,7 +432,7 @@ document.addEventListener('click',async event=>{
  if(b.dataset.hobby){const chosen=selectedHobbies(profile.sections.about.interests),value=b.dataset.hobby;if(chosen.includes(value))updateHobbies(chosen.filter(v=>v!==value),value);else if(chosen.length<5)updateHobbies([...chosen,value],value);}
  if(b.id==='add-hobby')addCustomHobby();
  if(b.dataset.template){profile.presentation={sacred_art:'default',direction:'ltr',salutation:false};profile.template=b.dataset.template;change();document.querySelectorAll('[data-template]').forEach(card=>{const selected=card.dataset.template===profile.template;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));card.querySelector('.selected-label').hidden=!selected;});renderPreview();centerSelectedDesign();}
- if(b.dataset.language){profile.language=b.dataset.language;change();renderStep();}
+ if(b.dataset.language)setLanguage(b.dataset.language);
  if(b.hasAttribute('data-open-preview'))togglePreview();
  if(b.dataset.fieldVisibility){
   const id=b.dataset.fieldVisibility,excluded=!profile.hiddenFields.includes(id);
@@ -462,7 +469,7 @@ function reindexHidden(section,removed){profile.hiddenFields=profile.hiddenField
 $('next').onclick=()=>{if(validateCurrent())goTo(adjacentStep(1));};
 $('mobile-next').onclick=()=>{if(step===10)exportFile('pdf');else $('next').click();};
 $('back').onclick=()=>goTo(adjacentStep(-1));$('skip').onclick=()=>goTo(adjacentStep(1));
-$('language').onchange=e=>{profile.language=e.target.value;change();renderStep();};
+$('language').onchange=e=>setLanguage(e.target.value);
 $('mobile-preview').onclick=togglePreview;$('expand-preview').onclick=togglePreview;
 function closeDraftMenu(){$('draft-menu').hidden=true;$('more-button').setAttribute('aria-expanded','false');}
  document.addEventListener('pointerdown',event=>{if(!event.target.closest('#draft-menu,#more-button'))closeDraftMenu();});
@@ -614,7 +621,7 @@ async function initialize(){
 mobile=createMobileProduct({
  config,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
  status:()=>$('save-status').dataset.state||'ready',previewResult:()=>studio?.cache.get(studio.selected),previewZoom:()=>previewZoom,
- document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,render:renderStep,renderPreview,
+ document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,
  designChoices,hobbiesMarkup,customEditor,validateCurrent,openPreview,closePreview,openCrop,exportFile,reindexHidden,
  clearFile:()=>{savedFile=null;},confirmRemove:action=>removeSafely(true,action),
  replacePhoto:index=>{replacementPhoto=index;$('photo-input').value='';$('photo-input').click();},

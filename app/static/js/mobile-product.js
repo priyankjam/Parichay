@@ -5,19 +5,16 @@
 import {escapeHTML as esc,icon} from './editor-ui.js';
 import {mountPreviewPage} from './document-studio.js';
 import {mobileEvent} from './mobile-analytics.js';
+import {pickers,optionsFor,searchOptions,startingOptions,isChosen,listsReady,loadLists,ageOn,parentParts,parentText,isWork,siblingsText,parseSiblings,noSiblings} from './choices.js';
 export const mobileSteps=[0,3,4,5,7,6,8,9,10];
 const media=matchMedia('(max-width:767px)');
 export const isMobileProduct=()=>media.matches;
 const names={en:{0:'Start',3:'Personal details',4:'Education & work',5:'Family',7:'About you',6:'Optional details',8:'Photos',9:'Choose a design',10:'Review'},hi:{0:'शुरुआत',3:'व्यक्तिगत विवरण',4:'शिक्षा और काम',5:'परिवार',7:'आपके बारे में',6:'वैकल्पिक जानकारी',8:'फ़ोटो',9:'डिज़ाइन चुनें',10:'समीक्षा'}};
 const core={personal:['name','age','height','city'],education:['degree','institution','year'],career:['role','company','location']};
-export function parseHeight(value){
- const raw=String(value||'').trim();if(!raw)return null;
- const cm=raw.match(/^(\d+(?:\.\d+)?)\s*(?:cm|cms|centimet(?:er|re)s?)?$/i);if(cm)return Number(cm[1]);
- const feet=raw.match(/^(\d+)\s*(?:ft|feet|')\s*(?:(\d+(?:\.\d+)?)\s*(?:in|inches|"|”)?\s*)?$/i);return feet?(Number(feet[1])*12+Number(feet[2]||0))*2.54:null;
-}
+const months=[['January','जनवरी'],['February','फ़रवरी'],['March','मार्च'],['April','अप्रैल'],['May','मई'],['June','जून'],['July','जुलाई'],['August','अगस्त'],['September','सितंबर'],['October','अक्टूबर'],['November','नवंबर'],['December','दिसंबर']];
 export function createMobileProduct(api){
  const $=id=>document.getElementById(id),get=()=>api.profile(),say=(en,hi)=>get().language==='hi'?hi:en;
- const chosen=new Set();let completed=new Set(),skipped=new Set(),unit='cm',view=null,lastStep=null,consent=false,pending=null,sheetKind='',sheetData=null,surfaceOrigin=0,sheetFocus=null;
+ const chosen=new Set();let completed=new Set(),skipped=new Set(),workOnly={},siblingsOwn=false,birth=null,view=null,lastStep=null,consent=false,pending=null,sheetKind='',sheetData=null,surfaceOrigin=0,sheetFocus=null;
  const root=$('step-content');
  const hasIncludedDetails=()=>{const doc=api.document();return Boolean(doc.name||doc.sections.length);};
  const sheet=document.createElement('dialog');sheet.id='m-sheet';sheet.className='m-sheet';sheet.setAttribute('aria-labelledby','m-sheet-title');document.body.append(sheet);
@@ -32,21 +29,86 @@ export function createMobileProduct(api){
  const intro=(title,description='')=>`<div class="m-heading"><h1 tabindex="-1">${esc(title)}</h1>${description?`<p>${esc(description)}</p>`:''}</div>`;
  const hasField=(s,k,i=0)=>chosen.has(`${s}.${i}.${k}`)||(Boolean(value(s,k,i))&&!get().hiddenFields.includes(`${s}.${i}.${k}`));
  function input(s,k,i=0,optional=false){
-  const f=fieldSpec(s,k),id=`${s}.${i}.${k}`,v=value(s,k,i),name=f.label[get().language],area=f.type==='textarea';
-  return `<div class="m-field"><div class="m-label"><label for="${id}">${esc(name)}</label>${optional?`<button class="icon-button" data-m="field-options" data-id="${id}" aria-label="${esc(name)} options">${icon('more')}</button>`:''}</div>${area?`<textarea id="${id}" data-field="${id}" maxlength="${f.limit}" rows="${k==='introduction'?5:3}" aria-describedby="${id}-error">${esc(v)}</textarea>`:`<input id="${id}" data-field="${id}" type="${f.type}" ${['age','year'].includes(k)?'inputmode="numeric"':''} ${k==='age'?'min="18" max="120"':''} value="${esc(v)}" maxlength="${f.limit}" aria-describedby="${id}-error" autocomplete="${k==='email'?'email':k==='phone'?'tel':k==='name'?'name':'off'}">`}<p id="${id}-error" class="inline-error" hidden></p></div>`;
+  const f=fieldSpec(s,k),id=`${s}.${i}.${k}`,v=value(s,k,i),name=fieldName(s,k),area=f.type==='textarea';
+  if(pickers[`${s}.${k}`])return pick(id,name,v,optional?id:'');
+  return `<div class="m-field"><div class="m-label"><label for="${id}">${esc(name)}</label>${optional?`<button class="icon-button" data-m="field-options" data-id="${id}" aria-label="${esc(name)} options">${icon('more')}</button>`:''}</div>${area?`<textarea id="${id}" data-field="${id}" maxlength="${f.limit}" rows="${k==='introduction'?5:3}" aria-describedby="${id}-error">${esc(v)}</textarea>`:`<input id="${id}" data-field="${id}" type="${f.type}" ${['age','year'].includes(k)?'inputmode="numeric"':''} ${k==='age'?'min="18" max="120"':''} value="${esc(v)}" maxlength="${f.limit}" aria-describedby="${id}-error" autocomplete="${k==='email'?'email':k==='phone'?'tel':s==='personal'&&k==='name'&&get().forWhom==='myself'?'name':'off'}" placeholder="${esc(example(s,k))}">`}<p id="${id}-error" class="inline-error" hidden></p></div>`;
  }
- function height(){
-  const raw=value('personal','height'),cm=parseHeight(raw),inches=cm?Math.round(cm/2.54):null;
-  return `<fieldset class="m-height"><legend class="sr-only">${say('Height','कद')}</legend><div class="m-height-heading"><span aria-hidden="true">${say('Height','कद')}</span><div class="m-unit" role="group" aria-label="Height units"><button data-m="unit" data-unit="cm" aria-pressed="${unit==='cm'}">cm</button><button data-m="unit" data-unit="ft" aria-pressed="${unit==='ft'}">ft / in</button></div></div>${unit==='cm'?`<label class="sr-only" for="personal.0.height">${say('Height in centimetres','कद सेंटीमीटर में')}</label><input id="personal.0.height" data-field="personal.0.height" data-height-unit="cm" inputmode="decimal" value="${esc(cm!==null?Math.round(cm*10)/10:raw)}" placeholder="173" aria-describedby="personal.0.height-error">`:`<div class="m-height-parts"><label>${say('Feet','फ़ीट')}<input id="m-feet" data-height-part="feet" inputmode="numeric" value="${inches===null?'':Math.floor(inches/12)}" aria-describedby="personal.0.height-error"></label><label>${say('Inches','इंच')}<input id="m-inches" data-height-part="inches" inputmode="numeric" value="${inches===null?'':inches%12}" aria-describedby="personal.0.height-error"></label></div>`}<p id="personal.0.height-error" class="inline-error" hidden></p></fieldset>`;
+// The phone form speaks about the person the biodata is for, not always "you".
+ const who=()=>({son:'son',daughter:'daughter',myself:'self'}[get().forWhom]||'other');
+ const about4=(self,son,daughter,other)=>({self,son,daughter,other}[who()]);
+ function fieldName(s,k){
+  const names={
+   'personal.name':about4(say('Full name','पूरा नाम'),say('Son’s full name','बेटे का पूरा नाम'),say('Daughter’s full name','बेटी का पूरा नाम'),say('Their full name','उनका पूरा नाम')),
+   'contact.name':say('Contact person’s name','संपर्क व्यक्ति का नाम'),
+   'contact.relationship':about4(say('How is the contact person related to you?','संपर्क व्यक्ति आपके कौन हैं?'),say('How is the contact person related to your son?','संपर्क व्यक्ति बेटे के कौन हैं?'),say('How is the contact person related to your daughter?','संपर्क व्यक्ति बेटी के कौन हैं?'),say('How is the contact person related to them?','संपर्क व्यक्ति उनके कौन हैं?')),
+   'education.degree':say('Qualification','योग्यता (पढ़ाई)'),'education.institution':say('College, university or school','कॉलेज, विश्वविद्यालय या स्कूल'),'education.specialization':say('Subject','विषय'),'education.year':say('Year of passing','पास होने का वर्ष'),
+   'career.role':say('Work or profession','काम या पेशा'),'career.company':say('Company, office or business','कंपनी, दफ़्तर या व्यवसाय का नाम'),'career.location':say('Work city','काम का शहर'),'career.income':say('Yearly income','सालाना आय'),'career.description':say('A little about the work','काम के बारे में'),
+   'astrology.manglik':say('Manglik','मांगलिक'),
+   'about.introduction':about4(say('Your introduction','आपका परिचय'),say('About your son','बेटे का परिचय'),say('About your daughter','बेटी का परिचय'),say('About them','उनका परिचय')),
+   'partner.preferences':about4(say('What matters to you in a partner?','आप जीवनसाथी में क्या चाहते हैं?'),say('What matters to him in a partner?','बेटा जीवनसाथी में क्या चाहता है?'),say('What matters to her in a partner?','बेटी जीवनसाथी में क्या चाहती है?'),say('What matters to them in a partner?','वे जीवनसाथी में क्या चाहते हैं?'))
+  };
+  return names[`${s}.${k}`]||fieldSpec(s,k).label[get().language];
  }
- function optionalFields(s,i=0){return api.config.sections.find(x=>x.key===s).fields.filter(f=>!(core[s]||[]).includes(f.key)).map(f=>input(s,f.key,i,true)).join('');}
+ function example(s,k){return {'personal.name':who()==='daughter'?say('e.g. Ananya Sharma','जैसे, अनन्या शर्मा'):say('e.g. Aarav Mehta','जैसे, आरव मेहता'),'personal.age':say('e.g. 27','जैसे, 27'),'contact.phone':say('10-digit number','10 अंकों का नंबर'),'career.company':say('e.g. Infosys, or your shop’s name','जैसे, इन्फोसिस या अपनी दुकान का नाम')}[`${s}.${k}`]||'';}
+ const more=(id,name)=>id?`<button class="icon-button" data-m="field-options" data-id="${id}" aria-label="${esc(name)} options">${icon('more')}</button>`:'';
+ function pick(id,name,v,options=''){return `<div class="m-field"><div class="m-label"><span id="${id}-label">${esc(name)}</span>${more(options,name)}</div><button type="button" class="m-pick ${v?'':'is-empty'}" id="${id}" data-m="pick" data-id="${id}" aria-haspopup="dialog" aria-labelledby="${id}-label ${id}-value"><span id="${id}-value">${esc(v||say('Choose','चुनें'))}</span>${icon('arrow-down')}</button></div>`;}
+ const pickKey=id=>{const p=id.split('.');return [p[0],...p.slice(2)].join('.');};
+ const parent=key=>parentParts(value('family',key),workOnly[key]);
+ function setParent(key,name,work){if(!name.trim()&&work&&!isWork(work))workOnly[key]=work;else delete workOnly[key];set('family',key,parentText(name,work));}
+ function picked(id){const [s,i,k,part]=id.split('.');return part?parent(k)?.work||'':value(s,k,Number(i));}
+ function choose(id,v){const [s,i,k,part]=id.split('.');if(part)setParent(k,parent(k)?.name||'',v);else set(s,k,v,Number(i));}
+ /** A name already given once is offered as a tap; it is never copied silently. */
+ const useName=(target,name)=>name?`<button type="button" class="m-suggest" data-m="use-name" data-target="${target}" data-value="${esc(name)}">${icon('plus')}${esc(name)}</button>`:'';
+ const isRelation=(v,en)=>optionsFor('relation').some(o=>o.en===en&&(o.en===v||o.hi===v));
+ function contactSuggestion(){
+  if(value('contact','name'))return '';const r=value('contact','relationship');
+  return useName('contact.0.name',isRelation(r,'Self')?value('personal','name'):isRelation(r,'Father')?parent('father')?.name:isRelation(r,'Mother')?parent('mother')?.name:'');
+ }
+ function birthParts(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value('astrology','birthDate'));return birth||(m?{year:m[1],month:m[2],day:m[3]}:{day:'',month:'',year:''});}
+ function birthDate(){
+  const b=birthParts(),year=new Date().getFullYear(),pad=n=>String(n).padStart(2,'0');
+  const years=Array.from({length:63},(_,i)=>String(year-18-i));if(b.year&&!years.includes(b.year))years.push(b.year);
+  const box=(part,name,options)=>`<label><span>${name}</span><select id="m-birth-${part}" data-birth="${part}" aria-describedby="m-birth-error"><option value="">—</option>${options.map(([v,text])=>`<option value="${v}" ${b[part]===v?'selected':''}>${text}</option>`).join('')}</select></label>`;
+  return `<fieldset class="m-birth"><legend>${say('Date of birth','जन्म तिथि')}</legend><div>${box('day',say('Day','दिन'),Array.from({length:31},(_,i)=>[pad(i+1),i+1]))}${box('month',say('Month','महीना'),months.map((m,i)=>[pad(i+1),say(...m)]))}${box('year',say('Year','साल'),years.map(y=>[y,y]))}</div><p id="m-birth-error" class="inline-error" hidden></p><p class="m-hint">${say('Age fills in by itself. To show only the age, leave this empty.','उम्र अपने आप भर जाएगी। केवल उम्र दिखानी हो तो इसे खाली छोड़ें।')}</p></fieldset>`;
+ }
+ function birthProblem(){
+  const b=birthParts(),given=[b.day,b.month,b.year].filter(Boolean).length;if(!given)return '';
+  if(given<3)return say('Choose the day, month and year, or clear all three.','दिन, महीना और साल तीनों चुनें, या तीनों खाली छोड़ें।');
+  const age=ageOn(`${b.year}-${b.month}-${b.day}`);
+  return age===null?say('This date does not exist. Please check the day and month.','यह तारीख मौजूद नहीं है। दिन और महीना जाँचें।'):age<18||age>120?say('Parichay is for adults aged 18 or over.','परिचय केवल 18 वर्ष या उससे अधिक उम्र के लिए है।'):'';
+ }
+ function showBirthProblem(){const text=birthProblem(),note=$('m-birth-error');if(note){note.textContent=text;note.hidden=!text;root.querySelectorAll('[data-birth]').forEach(el=>el.setAttribute('aria-invalid',String(Boolean(text))));}return text;}
+ function changeBirth(part,v){
+  const before=ageOn(value('astrology','birthDate'));birth={...birthParts(),[part]:v};
+  const complete=birth.day&&birth.month&&birth.year;
+  const iso=complete&&!birthProblem()?`${birth.year}-${birth.month}-${birth.day}`:'';
+  // Replace only an age this form worked out; an age typed by a person is theirs.
+  const age=value('personal','age'),after=ageOn(iso);
+  if(after!==null&&(!age||age===String(before))){set('personal','age',String(after));const field=$('personal.0.age');if(field)field.value=String(after);}
+  set('astrology','birthDate',iso);if(iso)birth=null;
+  if(complete)showBirthProblem();else if($('m-birth-error'))$('m-birth-error').hidden=true;
+ }
+ function optionalFields(s,i=0){return api.config.sections.find(x=>x.key===s).fields.filter(f=>!(core[s]||[]).includes(f.key)&&f.key!=='birthDate').map(f=>input(s,f.key,i,true)).join('');}
  function start(){return intro(say('Let’s make your biodata.','आइए आपका बायोडाटा बनाएँ।'),say('A few details, in your own time.','कुछ जानकारी, आपके अपने समय पर।'))+`<fieldset class="m-choice-list"><legend>${say('Who is it for?','किसके लिए?')}</legend>${[['myself','Myself','अपने लिए'],['son','My son','मेरे बेटे'],['daughter','My daughter','मेरी बेटी'],['other','Someone else','किसी और के लिए']].map(([id,en,hi])=>`<button data-m="for" data-for="${id}" aria-pressed="${get().forWhom===id}"><span>${say(en,hi)}</span>${icon(get().forWhom===id?'check':'user')}</button>`).join('')}</fieldset><fieldset class="m-language"><legend>${say('Language','भाषा')}</legend><button data-language="en" aria-pressed="${get().language==='en'}">English</button><button data-language="hi" aria-pressed="${get().language==='hi'}">हिन्दी</button></fieldset><p class="m-once-note">${icon('lock')}${say('Your draft saves on this device as you go. Nothing is published.','आपका ड्राफ़्ट इसी डिवाइस पर सहेजा जाता है। कुछ भी प्रकाशित नहीं होता।')}</p>`;}
- function basics(){return intro(say('Let’s start with you.','शुरुआत आपके बारे में।'),say('Share what you like. Every detail is optional.','जो चाहें साझा करें। हर जानकारी वैकल्पिक है।'))+input('personal','name')+input('personal','age')+height()+input('personal','city')+optionalFields('personal')+`<section class="m-group"><h2>${say('Contact details','संपर्क विवरण')}</h2>${optionalFields('contact')}</section>`;}
+ function basics(){return intro(about4(say('Let’s start with you.','शुरुआत आपके बारे में।'),say('Let’s start with your son.','शुरुआत बेटे के बारे में।'),say('Let’s start with your daughter.','शुरुआत बेटी के बारे में।'),say('Let’s start with them.','शुरुआत उनके बारे में।')),say('Share what you like. Every detail is optional.','जो चाहें साझा करें। हर जानकारी वैकल्पिक है।'))+input('personal','name')+birthDate()+input('personal','age')+input('personal','height')+input('personal','city')+optionalFields('personal')+`<section class="m-group"><h2>${say('Contact details','संपर्क विवरण')}</h2>${input('contact','relationship',0,true)}${input('contact','name',0,true)}<div id="m-contact-suggestion">${contactSuggestion()}</div>${input('contact','phone',0,true)}${input('contact','email',0,true)}</section>`;}
  function recordCard(title,subtitle,action,data){return `<button class="m-record" data-m="${action}" ${data}><span><strong>${esc(title)}</strong>${subtitle?`<small>${esc(subtitle)}</small>`:''}</span><span class="m-record-edit">${say('Edit','बदलें')}${icon('arrow-right')}</span></button>`;}
- function life(){return intro(say('Education and work.','शिक्षा और काम।'),say('Add what you’d like to share.','जो साझा करना चाहें, जोड़ें।'))+['education','career'].map(s=>{if(!get().sections[s].length)get().sections[s].push({});return `<section class="m-group"><h2>${say(s==='education'?'Education':'Work',s==='education'?'शिक्षा':'काम')}</h2>${get().sections[s].map((r,i)=>`<section class="m-inline-entry"><h3>${say(s==='education'?'Education':'Work',s==='education'?'शिक्षा':'काम')} ${i+1}</h3>${api.config.sections.find(x=>x.key===s).fields.map(f=>input(s,f.key,i,true)).join('')}<button class="m-settings-link m-danger" data-remove-entry="${s}:${i}">${say('Remove entry','जानकारी हटाएँ')}</button></section>`).join('')}${get().sections[s].length<12?button(say(s==='education'?'Add education':'Add work',s==='education'?'शिक्षा जोड़ें':'काम जोड़ें'),'entry-add',`data-section="${s}"`):''}</section>`;}).join('');}
- function family(){return intro(say('A little about family.','परिवार के बारे में।'),say('Optional. Share the people who matter to you.','वैकल्पिक। अपने परिवार का परिचय दें।'))+['father','mother','siblings'].map(k=>input('family',k,0,true)).join('');}
+ function life(){return intro(about4(say('Education and work.','शिक्षा और काम।'),say('Your son’s education and work.','बेटे की शिक्षा और काम।'),say('Your daughter’s education and work.','बेटी की शिक्षा और काम।'),say('Their education and work.','उनकी शिक्षा और काम।')),say('Add what you’d like to share.','जो साझा करना चाहें, जोड़ें।'))+['education','career'].map(s=>{if(!get().sections[s].length)get().sections[s].push({});return `<section class="m-group"><h2>${say(s==='education'?'Education':'Work',s==='education'?'शिक्षा':'काम')}</h2>${get().sections[s].map((r,i)=>`<section class="m-inline-entry"><h3>${say(s==='education'?'Education':'Work',s==='education'?'शिक्षा':'काम')} ${i+1}</h3>${api.config.sections.find(x=>x.key===s).fields.map(f=>input(s,f.key,i,true)).join('')}<button class="m-settings-link m-danger" data-remove-entry="${s}:${i}">${say('Remove entry','जानकारी हटाएँ')}</button></section>`).join('')}${get().sections[s].length<12?button(say(s==='education'?'Add education':'Add work',s==='education'?'शिक्षा जोड़ें':'काम जोड़ें'),'entry-add',`data-section="${s}"`):''}</section>`;}).join('');}
+ function parentFields(k){
+  const p=parent(k),father=k==='father',title=say(father?'Father':'Mother',father?'पिता':'माता'),id=`family.0.${k}`;
+  // Older or longer descriptions keep their own words in the original box.
+  if(!p)return input('family',k,0,true);
+  const known=!p.name&&isRelation(value('contact','relationship'),father?'Father':'Mother')?value('contact','name'):'';
+  return `<section class="m-group m-parent"><div class="m-label"><h2>${title}</h2>${more(id,title)}</div><div class="m-field"><div class="m-label"><label for="${id}">${say(father?'Father’s name':'Mother’s name',father?'पिता का नाम':'माता का नाम')}</label></div><input id="${id}" data-parent-name="${k}" maxlength="80" autocomplete="off" enterkeyhint="done" value="${esc(p.name)}" placeholder="${father?say('e.g. Rajesh Mehta','जैसे, राजेश मेहता'):say('e.g. Neeta Mehta','जैसे, नीता मेहता')}">${useName(`family.0.${k}`,known)}</div>${pick(`${id}.work`,say(father?'Father’s work':'Mother’s work',father?'पिता का काम':'माता का काम'),p.work)}</section>`;
+ }
+ function siblings(){
+  const raw=value('family','siblings'),title=say('Brothers and sisters','भाई-बहन'),none=Object.values(noSiblings).includes(raw),c=none?parseSiblings(''):parseSiblings(raw);
+  if(siblingsOwn||!c)return input('family','siblings',0,true)+(!raw||c||none?`<button type="button" class="m-settings-link" data-m="siblings-count">${say('Choose numbers instead','संख्या चुनें')}</button>`:'');
+  const row=(part,name,max)=>`<div class="m-count"><span id="m-${part}-label">${name}</span><div role="group" aria-labelledby="m-${part}-label"><button type="button" id="m-${part}-less" data-m="count" data-part="${part}" data-by="-1" aria-label="${name}: ${say('one less','एक कम')}" ${c[part]<=0?'disabled':''}>−</button><output aria-live="polite">${c[part]}</output><button type="button" id="m-${part}-more" data-m="count" data-part="${part}" data-by="1" aria-label="${name}: ${say('one more','एक और')}" ${c[part]>=max?'disabled':''}>+</button></div></div>`;
+  return `<section class="m-group"><div class="m-label"><h2>${title}</h2>${more('family.0.siblings',title)}</div>${row('brothers',say('Brothers','भाई'),9)}${c.brothers?row('brothersMarried',say('of them, married','इनमें से विवाहित'),c.brothers):''}${row('sisters',say('Sisters','बहनें'),9)}${c.sisters?row('sistersMarried',say('of them, married','इनमें से विवाहित'),c.sisters):''}<button type="button" class="m-none" data-m="siblings-none" aria-pressed="${none}">${none?icon('check'):''}${say('No brothers or sisters','कोई भाई-बहन नहीं')}</button>${raw?`<p class="m-hint">${say('In the biodata:','बायोडाटा में:')} <strong>${esc(raw)}</strong></p>`:''}<button type="button" class="m-settings-link" data-m="siblings-own">${say('Write names and details myself','नाम और जानकारी खुद लिखें')}</button></section>`;
+ }
+ function family(){return intro(about4(say('A little about family.','परिवार के बारे में।'),say('Your son’s family.','बेटे का परिवार।'),say('Your daughter’s family.','बेटी का परिवार।'),say('Their family.','उनका परिवार।')),say('Parents, brothers and sisters. Everything is optional.','माता-पिता और भाई-बहन। सब कुछ वैकल्पिक है।'))+parentFields('father')+parentFields('mother')+siblings();}
  function culture(){return intro(say('Only if it matters to you.','सिर्फ़ यदि आप चाहें।'),say('Culture and birth details are entirely optional.','संस्कृति और जन्म विवरण पूरी तरह वैकल्पिक हैं।'))+['culture','astrology'].map(s=>`<section class="m-group"><h2>${say(s==='culture'?'Culture':'Birth & astrology',s==='culture'?'संस्कृति':'जन्म और ज्योतिष')}</h2>${optionalFields(s)}</section>`).join('')+`<button class="m-skip" data-m="skip">${say('Skip for now','अभी छोड़ें')}</button>`;}
- function about(){return intro(say('The person behind the details.','जानकारी के पीछे का इंसान।'),say('What brings you joy? What matters to you?','आपको किससे खुशी मिलती है? आपके लिए क्या ज़रूरी है?'))+input('about','introduction')+`<div class="m-prompts"><span>${say('Need a little help?','कुछ मदद चाहिए?')}</span>${[['Work & life','काम और जीवन'],['Interests','रुचियाँ'],['Values','मूल्य']].map(([en,hi],i)=>`<button data-m="prompt" data-prompt="${i}">${say(en,hi)}</button>`).join('')}</div><p id="m-writing-hint" class="m-hint" role="status"></p>`+api.hobbiesMarkup('about.0.interests',value('about','interests'))+`<section class="m-group"><h2>${say('Make it personal','अपना अंदाज़ जोड़ें')}</h2>${input('partner','preferences',0,true)}${api.customEditor()}</section>`;}
+ function about(){return intro(say('The person behind the details.','जानकारी के पीछे का इंसान।'),about4(say('What brings you joy? What matters to you?','आपको किससे खुशी मिलती है? आपके लिए क्या ज़रूरी है?'),say('What brings him joy? What matters to him?','बेटे को किससे खुशी मिलती है? उसके लिए क्या ज़रूरी है?'),say('What brings her joy? What matters to her?','बेटी को किससे खुशी मिलती है? उसके लिए क्या ज़रूरी है?'),say('What brings them joy? What matters to them?','उन्हें किससे खुशी मिलती है? उनके लिए क्या ज़रूरी है?')))+input('about','introduction')+`<div class="m-prompts"><span>${say('Need a little help?','कुछ मदद चाहिए?')}</span>${[['Work & life','काम और जीवन'],['Interests','रुचियाँ'],['Values','मूल्य']].map(([en,hi],i)=>`<button data-m="prompt" data-prompt="${i}">${say(en,hi)}</button>`).join('')}</div><p id="m-writing-hint" class="m-hint" role="status"></p>`+api.hobbiesMarkup('about.0.interests',value('about','interests'))+`<section class="m-group"><h2>${say('Make it personal','अपना अंदाज़ जोड़ें')}</h2>${input('partner','preferences',0,true)}${api.customEditor()}</section>`;}
  function photos(){return intro(say('A face to your story.','आपकी कहानी, आपकी तस्वीर।'),say('Choose a natural photo, or continue without one.','एक स्वाभाविक फ़ोटो चुनें, या बिना फ़ोटो आगे बढ़ें।'))+(!get().photos.length?`<div class="m-photo-empty">${icon('image')}<p>${say('Let them see your smile.','अपनी मुस्कान साझा करें।')}</p><button id="add-photo" class="button primary">${say('Choose a photo','फ़ोटो चुनें')}</button></div>`:`<div class="m-photo-main"><img src="${get().photos[0]}" alt="${say('Main profile photo','मुख्य फ़ोटो')}"><span>${say('Main photo','मुख्य फ़ोटो')}</span><button class="icon-button" data-m="photo-options" data-index="0" aria-label="Main photo options">${icon('more')}</button></div><div class="m-photo-actions"><button class="button secondary" data-crop="0">${say('Edit photo','फ़ोटो बदलें')}</button><button class="button secondary" data-replace-photo="0">${say('Replace','दूसरी चुनें')}</button></div><div class="m-photo-strip">${get().photos.slice(1).map((src,i)=>`<button data-m="photo-options" data-index="${i+1}" aria-label="Photo ${i+2} options"><img src="${src}" alt="${say('Additional photo','अतिरिक्त फ़ोटो')} ${i+2}"></button>`).join('')}</div>${get().photos.length<5?'<button id="add-photo" class="m-add">'+icon('plus')+say('Add another photo','एक और फ़ोटो जोड़ें')+'</button>':''}`)+`<p class="m-hint">${say('JPG, PNG or WebP · Up to 8 MB each · 5 photos maximum','JPG, PNG या WebP · हर फ़ोटो 8 MB तक · अधिकतम 5 फ़ोटो')}</p>`;}
  function review(){
   if(api.savedFile())return success();const p=get(),theme=api.config.templates.find(t=>t.id===p.template);
@@ -87,7 +149,29 @@ export function createMobileProduct(api){
   if(api.stepHasDetails(step)||step===0||step===9){completed.add(step);skipped.delete(step);mobileEvent(step===0?'start_completed':'section_completed',{section:step});}else{skipped.add(step);mobileEvent('section_skipped',{section:step});}
   api.save();api.goTo(mobileSteps[Math.min(mobileSteps.length-1,mobileSteps.indexOf(step)+1)]);
  }
+ let pickShown=[],listsFailed=false;
+ function pickResults(query=''){
+  const id=sheetData.id,key=pickKey(id),{list,search,grid}=pickers[key],current=picked(id),language=get().language,all=optionsFor(list),text=query.trim();
+  if(!all.length)return `<p class="m-hint" role="status">${listsFailed?say('Suggestions could not load. You can still write your answer.','सुझाव लोड नहीं हुए। आप अपना जवाब लिख सकते हैं।'):say('Loading suggestions…','सुझाव आ रहे हैं…')}</p>`+ownAnswer(text);
+  const used=list==='cities'?['personal.0.city','personal.0.nativePlace','astrology.0.birthPlace'].map(picked).filter(Boolean):[];
+  pickShown=text?searchOptions(all,text):startingOptions(key,used,get().gender);
+  const familiar=search&&!text&&pickShown.length<all.length;
+  return `${familiar?`<p class="m-hint">${say('Common answers. Type above to search more.','आम जवाब। और खोजने के लिए ऊपर लिखें।')}</p>`:text&&!pickShown.length?`<p class="m-hint">${say('Not in the list. Use your own words below.','सूची में नहीं है। नीचे अपना जवाब चुनें।')}</p>`:''}${text&&pickShown.length>3?'':ownAnswer(text)}<div class="m-options ${grid?'is-grid':''}">${pickShown.map((o,i)=>{const on=isChosen(list,o,current);return `<button type="button" data-m="choose" data-index="${i}" aria-pressed="${on}"><span>${esc(o[language])}${o.note?` <small>${esc(o.note)}</small>`:''}</span>${on?icon('check'):''}</button>`;}).join('')}</div>${text&&pickShown.length>3?ownAnswer(text):''}`;
+ }
+ const ownAnswer=text=>text?`<button type="button" class="m-own" data-m="choose-own">${icon('plus')}<span>${say('Use','यही लिखें:')} “${esc(text)}”</span></button>`:'';
+ function pickSheet(id){
+  const key=pickKey(id),{search}=pickers[key],current=picked(id),[s,,k,part]=id.split('.');
+  const name=part?say(k==='father'?'Father’s work':'Mother’s work',k==='father'?'पिता का काम':'माता का काम'):fieldName(s,k);
+  const field=`<label class="m-search"><span class="${search?'sr-only':''}">${search?say('Search or write','खोजें या लिखें'):say('Or write your own','या खुद लिखें')}</span><input id="m-pick-query" maxlength="${fieldSpec(s,k)?.limit>200?80:fieldSpec(s,k).limit}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${search?say('Search or write your own','खोजें या खुद लिखें (हिन्दी या English)'):say('Write here','यहाँ लिखें')}"></label>`;
+  const now=current?`<div class="m-current"><span>${say('Chosen:','चुना हुआ:')} <strong>${esc(current)}</strong></span><button type="button" data-m="choose-none">${say('Clear','हटाएँ')}</button></div>`:'';
+  return [name,`${search?`<div class="m-search-bar">${field}</div>`:''}${now}<div id="m-pick-results">${pickResults()}</div>${search?'':`<div class="m-write">${field}<button type="button" class="button secondary" data-m="choose-own">${say('Use this','यह चुनें')}</button></div>`}`];
+ }
+ function finishPick(v){
+  const id=sheetData.id,rail=sheetData.id;choose(id,v);
+  closeSheet(()=>{if(id==='contact.0.relationship'||id.startsWith('family.'))render();$(rail)?.focus({preventScroll:true});});
+ }
  function sheetHTML(kind,data){
+  if(kind==='pick')return pickSheet(data.id);
   if(kind==='navigator')return [say('Your biodata','आपका बायोडाटा'),`<nav class="m-section-list">${mobileSteps.map((id,i)=>`<button data-m="nav-go" data-target="${id}" ${id===api.step()?'aria-current="step"':''}><span class="m-nav-dot">${completed.has(id)?icon('check'):i+1}</span><span>${names[get().language][id]}</span><small>${id===api.step()?say('Here','यहाँ'):skipped.has(id)?say('Skipped','छोड़ा'):completed.has(id)?say('Done','पूरा'):''}</small></button>`).join('')}</nav>`];
   if(kind==='details'){
    const s=data.section,i=data.index||0,sections=s==='personal'?['personal','contact']:[s];return [say('Add a detail','जानकारी जोड़ें'),`<p>${say('Choose only what you want to include.','केवल वही चुनें जो आप साझा करना चाहते हैं।')}</p><div class="m-sheet-choices">${sections.map(key=>api.config.sections.find(x=>x.key===key).fields.filter(f=>!(core[key]||[]).includes(f.key)).map(f=>{const id=`${key}.${i}.${f.key}`,added=hasField(key,f.key,i);return `<button data-m="add-field" data-id="${id}" ${added?'disabled':''}><span>${esc(f.label[get().language])}</span>${icon(added?'check':'plus')}</button>`;}).join('')).join('')}${s==='personal'?`<button data-m="custom-add">${say('Your own detail','अपनी जानकारी')}${icon('plus')}</button>`:''}</div>`];
@@ -102,8 +186,12 @@ export function createMobileProduct(api){
   if(kind==='share')return [say('Share on WhatsApp','WhatsApp पर भेजें'),`<ol class="m-share-instructions"><li>${say('Open WhatsApp and choose your conversation.','WhatsApp खोलें और बातचीत चुनें।')}</li><li>${say('Tap Attach, then Document or Gallery.','अटैच दबाएँ, फिर दस्तावेज़ या गैलरी चुनें।')}</li><li>${say('Choose your downloaded biodata and send when ready.','डाउनलोड किया बायोडाटा चुनें और जब चाहें भेजें।')}</li></ol><p>${say('For a ZIP of images, extract it first and select the pages in order.','छवियों की ZIP पहले खोलें, फिर पन्ने क्रम में चुनें।')}</p><button class="button primary" data-m="close-sheet">${say('Got it','समझ गया')}</button>`];
   return [say('Draft not saved yet','ड्राफ़्ट अभी नहीं सहेजा'),`<p>${say('Your current details are still here. Retry saving or download a backup before leaving.','आपकी जानकारी अभी मौजूद है। फिर सहेजें या जाने से पहले बैकअप लें।')}</p><button class="button primary" data-m="retry-save">${say('Retry saving','फिर सहेजें')}</button><button class="button secondary" data-m="backup">${say('Save a backup','बैकअप सहेजें')}</button>`];
  }
- function fillSheet(){const [title,html]=sheetHTML(sheetKind,sheetData);sheet.innerHTML=`<div class="m-sheet-header"><h2 id="m-sheet-title">${esc(title)}</h2><button class="icon-button" data-m="close-sheet" aria-label="${say('Close','बंद करें')}">${icon('x')}</button></div><div class="m-sheet-content">${html}</div>`;}
- function openSheet(kind,data={},push=true){if(!sheet.open)sheetFocus=document.activeElement;sheetKind=kind;sheetData=data;fillSheet();if(!sheet.open){if(push)history.pushState({...history.state,section:api.step(),mobileSheet:kind,mobileSheetData:data,mobileDepth:(history.state?.mobileDepth||0)+1},'',location.href);sheet.showModal();}sheet.scrollTop=0;}
+ function fillSheet(){const [title,html]=sheetHTML(sheetKind,sheetData);sheet.innerHTML=`<div class="m-sheet-header"><h2 id="m-sheet-title">${esc(title)}</h2><button class="icon-button" data-m="close-sheet" aria-label="${say('Close','बंद करें')}">${icon('x')}</button></div><div class="m-sheet-content">${html}</div>`;sheet.classList.toggle('is-search',sheetKind==='pick'&&Boolean(pickers[pickKey(sheetData.id)].search));}
+ function openSheet(kind,data={},push=true){if(!sheet.open)sheetFocus=document.activeElement;sheetKind=kind;sheetData=data;fillSheet();if(!sheet.open){if(push)history.pushState({...history.state,section:api.step(),mobileSheet:kind,mobileSheetData:data,mobileDepth:(history.state?.mobileDepth||0)+1},'',location.href);sheet.showModal();}sheet.scrollTop=0;fitSheet();if(kind==='pick'){const start=sheet.querySelector('.m-options [aria-pressed=true]')||(data.id==='personal.0.height'?sheet.querySelectorAll('.m-options button')[7]:data.id.startsWith('education')&&data.id.endsWith('.year')?sheet.querySelectorAll('.m-options button')[4]:null);start?.scrollIntoView({block:'center'});if(!listsReady())loadLists().then(ok=>{listsFailed=!ok;if(sheet.open&&sheetKind==='pick')refreshPick();});}}
+ function refreshPick(){const box=$('m-pick-results');if(box)box.innerHTML=pickResults(pickers[pickKey(sheetData.id)].search?$('m-pick-query').value:'');}
+ // Phone keyboards cover fixed sheets; keep the answers above the keyboard.
+ function fitSheet(){const v=window.visualViewport;if(!v||!sheet.open)return;sheet.style.setProperty('--m-keyboard',`${Math.max(0,Math.round(innerHeight-v.height-v.offsetTop))}px`);sheet.style.setProperty('--m-visible',`${Math.round(v.height)}px`);}
+ window.visualViewport?.addEventListener('resize',fitSheet);window.visualViewport?.addEventListener('scroll',fitSheet);
  function closeSheet(after){if(after)pending=after;if(history.state?.mobileSheet){history.back();}else{sheet.close();const fn=pending;pending=null;fn?.();}}
  sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet();});sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientY<r.top)closeSheet();}});
  function handlePop(){if(!media.matches)return;const closingSheet=sheet.open&&!history.state?.mobileSheet;if(!history.state?.mobileSheet&&sheet.open)sheet.close();else if(history.state?.mobileSheet&&!sheet.open)openSheet(history.state.mobileSheet,history.state.mobileSheetData||{},false);for(const id of ['crop-dialog','info-dialog'])if($(id).open&&history.state?.mobileDialog!==id)$(id).close();
@@ -122,7 +210,7 @@ export function createMobileProduct(api){
  for(const id of ['crop-dialog','info-dialog']){
   new MutationObserver(()=>{if(!media.matches)return;const d=$(id);if(d.open)decorateDialogs();else if(history.state?.mobileDialog===id){const current=api.step();if(current!==surfaceOrigin)pending=()=>api.goTo(current,false);history.back();}}).observe($(id),{attributes:true,attributeFilter:['open']});
  }
- function reveal(s,i,k){chosen.add(`${s}.${i}.${k}`);if(['education','career'].includes(s))openView({kind:'entry',section:s,index:i},false);else render();return $(`${s}.${i}.${k}`);}
+ function reveal(s,i,k){chosen.add(`${s}.${i}.${k}`);if(['education','career'].includes(s))openView({kind:'entry',section:s,index:i},false);else render();return k==='birthDate'?$('m-birth-day'):$(`${s}.${i}.${k}`);}
  function removeRecord(){
   const target={...view};api.confirmRemove(()=>{
    if(target.kind==='entry'){get().sections[target.section].splice(target.index,1);api.reindexHidden(target.section,target.index);
@@ -148,7 +236,15 @@ export function createMobileProduct(api){
   if(action==='add-field'){const id=b.dataset.id;chosen.add(id);get().hiddenFields=get().hiddenFields.filter(f=>f!==id);mobileEvent('optional_detail_added',{section:api.step()});api.change();closeSheet(()=>{render();$(id)?.focus();});}
   if(action==='field-options')openSheet('field-options',{id:b.dataset.id});
   if(action==='omit-field'){const id=b.dataset.id;chosen.delete(id);if(!get().hiddenFields.includes(id))get().hiddenFields.push(id);api.change();closeSheet(render);}
-  if(action==='unit'){const old=parseHeight(value('personal','height'));unit=b.dataset.unit;if(old!==null)set('personal','height',unit==='cm'?`${Math.round(old)} cm`:`${Math.floor(Math.round(old/2.54)/12)} ft ${Math.round(old/2.54)%12} in`);render();}
+  if(action==='pick')openSheet('pick',{id:b.dataset.id});
+  if(action==='choose')finishPick(pickShown[Number(b.dataset.index)][get().language]);
+  if(action==='choose-own'){const text=$('m-pick-query').value.trim();if(text)finishPick(text);else $('m-pick-query').focus();}
+  if(action==='choose-none')finishPick('');
+  if(action==='use-name'){const [s,i,k]=b.dataset.target.split('.');if(s==='family')setParent(k,b.dataset.value,parent(k)?.work||'');else set(s,k,b.dataset.value,Number(i));render();$(b.dataset.target)?.focus({preventScroll:true});}
+  if(action==='count'){const raw=value('family','siblings'),c=parseSiblings(raw)||parseSiblings(''),part=b.dataset.part;c[part]=Math.max(0,Math.min(9,c[part]+Number(b.dataset.by)));c.brothersMarried=Math.min(c.brothersMarried,c.brothers);c.sistersMarried=Math.min(c.sistersMarried,c.sisters);set('family','siblings',siblingsText(c,get().language));render();const same=$(b.id);(same&&!same.disabled?same:$(`m-${part}-more`))?.focus({preventScroll:true});}
+  if(action==='siblings-none'){set('family','siblings',b.getAttribute('aria-pressed')==='true'?'':noSiblings[get().language]);render();root.querySelector('[data-m=siblings-none]')?.focus({preventScroll:true});}
+  if(action==='siblings-own'){siblingsOwn=true;render();$('family.0.siblings')?.focus();}
+  if(action==='siblings-count'){siblingsOwn=false;render();$('m-brothers-more')?.focus();}
   if(action==='entry-add'){const s=b.dataset.section,i=get().sections[s].length;if(i>=12)return;get().sections[s].push({});api.change();render();root.querySelector(`[data-field="${s}.${i}.${core[s][0]}"]`)?.focus();}
   if(action==='entry-edit')openView({kind:'entry',section:b.dataset.section,index:Number(b.dataset.index)});
   if(action==='family-edit')openView({kind:'family',key:b.dataset.key,index:Number(b.dataset.index)});
@@ -172,8 +268,13 @@ export function createMobileProduct(api){
   if(action==='backup')closeSheet(()=>$('backup-button').click());if(action==='restore')closeSheet(()=>$('import-button').click());
   if(action==='delete')closeSheet(()=>$('clear-button').click());if(action==='sample')closeSheet(()=>api.loadSample());
   if(action==='privacy')openSheet('privacy');if(action==='language')openSheet('language');
-  if(action==='set-language'){get().language=b.dataset.languageChoice;api.change();closeSheet(()=>api.render());}
+  if(action==='set-language'){const language=b.dataset.languageChoice;closeSheet(()=>api.setLanguage(language));}
   if(action==='retry-save')closeSheet(()=>api.save());
+ });
+ document.addEventListener('keydown',event=>{
+  if(!media.matches||event.key!=='Enter'||event.isComposing)return;
+  if(event.target.id==='m-pick-query'){event.preventDefault();const text=event.target.value.trim(),search=pickers[pickKey(sheetData.id)].search;if(!text)return;if(search&&pickShown.length)event.target.blur();else finishPick(text);}
+  if(event.target.dataset.parentName){event.preventDefault();event.target.blur();}
  });
  // Keep focus within mobile task surfaces; visible dismissal restores a meaningful origin.
  document.addEventListener('keydown',event=>{
@@ -189,25 +290,30 @@ export function createMobileProduct(api){
   if(el.hasAttribute('data-m-family')&&view?.kind==='family'){
    if(view.key==='siblings'){const rows=value('family','siblings')?value('family','siblings').split('\n'):[];rows[view.index]=el.value.replace(/\n/g,' ');set('family','siblings',rows.join('\n'));}else set('family',view.key,el.value);
   }
-  if(el.dataset.heightPart){const feet=$('m-feet').value,inches=$('m-inches').value;const valid=/^\d*$/.test(feet)&&/^\d*$/.test(inches)&&Number(inches)<12;const note=$('personal.0.height-error');note.hidden=valid;note.textContent=say('Enter feet and inches (0–11 inches).','फ़ीट और इंच भरें (0–11 इंच)।');el.setAttribute('aria-invalid',String(!valid));if(valid)set('personal','height',feet||inches?`${feet||0} ft ${inches||0} in`:'');}
+  if(el.id==='m-pick-query'&&pickers[pickKey(sheetData.id)].search){refreshPick();sheet.scrollTop=0;}
+  if(el.dataset.parentName)setParent(el.dataset.parentName,el.value,parent(el.dataset.parentName)?.work||'');
  });
  document.addEventListener('change',event=>{
   if(!media.matches)return;const el=event.target;
+  if(el.dataset.birth)changeBirth(el.dataset.birth,el.value);
+  if(['contact.0.name','personal.0.name'].includes(el.id)&&$('m-contact-suggestion'))$('m-contact-suggestion').innerHTML=contactSuggestion();
   if(el.id==='m-export-consent'){consent=el.checked;if($('export-consent'))$('export-consent').checked=consent;sheet.querySelectorAll('[data-format]').forEach(b=>b.disabled=!consent);}
   if(el.dataset.mInclusion){get().hiddenFields=get().hiddenFields.filter(id=>id!==el.dataset.mInclusion);if(!el.checked)get().hiddenFields.push(el.dataset.mInclusion);api.change();api.renderPreview();}
   if(el.dataset.mSection){get().hiddenSections=get().hiddenSections.filter(id=>id!==el.dataset.mSection);if(!el.checked)get().hiddenSections.push(el.dataset.mSection);const details=el.closest('details');details?.querySelectorAll('[data-m-inclusion]').forEach(input=>input.disabled=!el.checked);const status=details?.querySelector('summary span');if(status)status.textContent=say(el.checked?'Included':'Not included',el.checked?'शामिल':'शामिल नहीं');api.change();api.renderPreview();}
  });
  window.addEventListener('pagehide',()=>{if(media.matches&&api.step()!==10&&!completed.has(api.step())&&!skipped.has(api.step()))mobileEvent('section_abandoned',{section:api.step()});});
  media.addEventListener('change',()=>{if(sheet.open)sheet.close();view=null;document.body.classList.toggle('mobile-product',media.matches);if(!media.matches){document.body.classList.remove('m-entry-open','m-completion');$('crop-dialog').querySelector('.dialog-close').innerHTML=icon('x');}api.breakpoint();});
+ if(media.matches)loadLists();
  return {get active(){return media.matches;},order:mobileSteps,render,sync,paint,handlePop,reveal,decorateDialogs,
-  snapshot:()=>({chosen:[...chosen],completed:[...completed],skipped:[...skipped],unit}),
-  restore(data){if(!data)return;(Array.isArray(data.chosen)?data.chosen:[]).filter(id=>typeof id==='string'&&/^[a-z]+\.\d+\.[a-zA-Z]+$/.test(id)).slice(0,150).forEach(id=>chosen.add(id));completed=new Set((Array.isArray(data.completed)?data.completed:[]).filter(id=>mobileSteps.includes(id)));skipped=new Set((Array.isArray(data.skipped)?data.skipped:[]).filter(id=>mobileSteps.includes(id)));unit=data.unit==='ft'?'ft':'cm';},
-  inputValue:el=>el.dataset.heightUnit==='cm'?(el.value.trim()?`${el.value.trim()} cm`:''):el.value,
+  snapshot:()=>({chosen:[...chosen],completed:[...completed],skipped:[...skipped],workOnly:{...workOnly}}),
+  stepFor:(section,field)=>field==='birthDate'?3:undefined,
+  restore(data){if(!data)return;(Array.isArray(data.chosen)?data.chosen:[]).filter(id=>typeof id==='string'&&/^[a-z]+\.\d+\.[a-zA-Z]+$/.test(id)).slice(0,150).forEach(id=>chosen.add(id));completed=new Set((Array.isArray(data.completed)?data.completed:[]).filter(id=>mobileSteps.includes(id)));skipped=new Set((Array.isArray(data.skipped)?data.skipped:[]).filter(id=>mobileSteps.includes(id)));for(const key of ['father','mother'])if(typeof data.workOnly?.[key]==='string')workOnly[key]=data.workOnly[key].slice(0,80);},
+  inputValue:el=>el.value,
   changed(){consent=false;if($('export-consent'))$('export-consent').checked=false;},
   completedDownload(){mobileEvent('download_successful',{section:10});completed.add(10);render();window.scrollTo(0,0);root.querySelector('h1')?.focus({preventScroll:true});},
   shareHelp:()=>openSheet('share'),
   beforeNavigate(){view=null;if(media.matches){$('toast').hidden=true;if(api.step()!==10&&!completed.has(api.step())&&!skipped.has(api.step()))mobileEvent('section_abandoned',{section:api.step()});}},
-  reset(){chosen.clear();completed.clear();skipped.clear();unit='cm';view=null;},
-  validateHeight(){const bad=root.querySelector('[data-height-part][aria-invalid=true]');if(bad){bad.focus();return false;}const input=$('personal.0.height');if(!input)return true;const cm=parseHeight(input.value);const invalid=Boolean(input.value.trim())&&(cm===null||cm<=0||cm>300);const note=$('personal.0.height-error');note.hidden=!invalid;note.textContent=say('Enter your height in centimetres, for example 173.','अपना कद सेंटीमीटर में भरें, जैसे 173।');input.setAttribute('aria-invalid',String(invalid));if(invalid)input.focus();return !invalid;}
+  reset(){chosen.clear();completed.clear();skipped.clear();workOnly={};siblingsOwn=false;birth=null;view=null;},
+  validateBirth(){if(!$('m-birth-day')||!showBirthProblem())return true;([...root.querySelectorAll('[data-birth]')].find(el=>!el.value)||$('m-birth-day')).focus();return false;}
  };
 }

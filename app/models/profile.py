@@ -18,6 +18,16 @@ def clean_text(value, limit=200):
     return value
 
 
+MONTHS = {'en': 'January February March April May June July August September October November December'.split(),
+          'hi': 'जनवरी फ़रवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर'.split()}
+
+
+def readable_date(value, language):
+    """Drafts keep ISO dates; the finished page shows them as people write them."""
+    day = date.fromisoformat(value)
+    return f'{day.day} {MONTHS[language][day.month - 1]} {day.year}'
+
+
 @dataclass
 class Profile:
     data: dict
@@ -141,6 +151,8 @@ class Profile:
                     fid = f'{key}.{i}.{field["key"]}'
                     value = entry.get(field['key'], '')
                     if value and fid not in hidden and not (key == 'personal' and field['key'] == 'name'):
+                        if field['type'] == 'date':
+                            value = readable_date(value, lang)
                         rows.append(dict(key=field['key'], label=field['label'][lang], value=value, prose=field['type'] == 'textarea'))
                 if rows:
                     groups.append(rows)
