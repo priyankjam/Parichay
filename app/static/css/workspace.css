@@ -256,3 +256,20 @@ body.preview-open{overflow:hidden}
 }
 
 .spotlight-mode .design-card-meta:has(small:not(:empty)){display:flex;padding:0 8px 8px;font-size:10px}.spotlight-mode .design-card-meta .selected-label{display:none}
+
+/* Reduced motion keeps a gentle fade, so waiting never looks frozen.
+   Download popup: the only thing to look at while a file is made. */
+.export-dialog{inline-size:min(440px,calc(100vw - 40px));margin:auto;padding:var(--space-10) var(--space-8) var(--space-8);border:0;border-radius:var(--radius-xl);text-align:center;overscroll-behavior:contain}
+body #export-dialog::backdrop{background:rgba(31,26,29,.76)}
+#export-dialog h2{font:600 1.625rem/1.35 var(--sans);margin:var(--space-6) 0 var(--space-3);padding:0;text-wrap:balance}#export-dialog h2:focus{outline:none}
+.export-dialog p{margin:0;font-size:1.125rem;line-height:1.6;text-wrap:pretty}.export-dialog p:empty{display:none}
+.export-symbol{position:relative;display:grid;place-items:center;inline-size:112px;block-size:112px;margin:0 auto;border-radius:50%;color:var(--plum-800);background:var(--plum-100)}
+.export-symbol .ui-icon{inline-size:46px;block-size:46px}
+[data-state=working] .export-symbol::before{content:'';position:absolute;inset:0;border:7px solid #e6d3dc;border-top-color:var(--plum-800);border-radius:50%;animation:export-turn 1.1s linear infinite}
+[data-state=done] .export-symbol{color:#fff;background:var(--sage)}[data-state=failed] .export-symbol{color:var(--danger);background:var(--danger-surface)}
+.export-bar{block-size:8px;margin-block-start:var(--space-6);overflow:hidden;border-radius:var(--radius-full);background:#e6d3dc}
+.export-bar span{display:block;inline-size:40%;block-size:100%;border-radius:inherit;background:var(--plum-800);animation:export-slide 1.6s ease-in-out infinite}
+.export-dialog>.text-button{margin-block-start:var(--space-4);padding-inline:var(--space-5);font-size:1.0625rem;color:var(--ink-secondary)}
+.export-actions{display:grid;gap:var(--space-3);margin-block-start:var(--space-6)}.export-actions .button{inline-size:100%;min-block-size:52px;font-size:1.125rem}
+@keyframes export-turn{to{transform:rotate(1turn)}}@keyframes export-slide{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@keyframes export-breathe{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){[data-state=working] .export-symbol::before{border-color:var(--plum-800);animation:none}.export-bar span{inline-size:100%;animation:export-breathe 2.4s ease-in-out infinite!important}}

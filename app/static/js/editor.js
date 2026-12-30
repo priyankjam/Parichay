@@ -1,3 +1,4 @@
+import {createDownloadDialog} from './download-dialog.js';
 import {translateAnswers,loadLists} from './choices.js';
 import {createMobileProduct, isMobileProduct, mobileSteps} from './mobile-product.js';
 import { hobbies, hobbyLabel, selectedHobbies, hobbyText } from './hobbies.js';
@@ -184,7 +185,7 @@ function photosEditor(){return `<label class="hide-section"><input type="checkbo
 function exportEditor(){
  const doc=buildDocument(profile),theme=config.templates.find(x=>x.id===profile.template);
  const option=kind=>`<button class="export-option" data-export="${kind}" disabled><span class="file-icon">${icon('file')}<span>${kind.toUpperCase()}</span></span><span><strong>${t(kind)}</strong><small>${t(kind+'Note')}</small></span><span class="arrow">${icon('download')}</span></button>`;
- return `<section class="export-review"><h2>${t('reviewDetails')}</h2><p>${esc(profile.language==='hi'?theme.hi:theme.name)} · ${profile.language==='hi'?'हिन्दी':'English'}</p><ul class="review-list">${[...(doc.name&&!doc.sections.some(x=>x.key==='personal')?[{key:'personal',title:t('details')}]:[]),...doc.sections,...(doc.photos.length?[{key:'photos',title:t('photos')+' · '+doc.photos.length}]:[])].map(section=>`<li><span>${esc(section.title)}</span><button class="text-button" data-step="${sectionSteps[section.key]??7}">${t('editSection')}<span class="sr-only"> ${esc(section.title)}</span> ${icon('arrow-right')}</button></li>`).join('')}</ul>${!doc.name&&!doc.sections.length?`<p class="muted-note">${t('noExportDetails')}</p><button class="button secondary" data-step="3">${t('startDetails')}</button>`:''}<button class="button secondary" data-open-preview>${t('reviewPreview')} ${icon('eye')}</button></section><div class="disclosure">${t('disclosure')}</div><label class="consent-row"><input type="checkbox" id="export-consent">${t('consent')}</label><p class="format-label">${t('recommendedPDF')}</p>${option('pdf')}${profile.template==='figma-ganesha-maroon'?`<button class="export-option" data-export="pdf" data-paper="light" disabled>${icon('file')}<span><strong>${profile.language==='hi'?'हल्के कागज़ पर PDF':'Light-paper PDF'}</strong><small>${profile.language==='hi'?'आइवरी कागज़, मैरून लिखावट':'Ivory paper with maroon text. Uses less ink.'}</small></span></button>`:''}${disclosure('image-formats',t('imageFormats'),option('jpg')+option('png'))}<div id="export-status" role="status" aria-live="polite"></div><div id="export-result" tabindex="-1" hidden><div class="message success" role="status">${t('downloadReady')}</div><p id="download-filename" class="download-filename"></p><div class="dialog-actions"><button id="download-again" class="button secondary">${t('downloadAgain')}</button><button id="share-file" class="button primary">${t('share')}</button></div><div id="share-help" class="help-card share-help" tabindex="-1" hidden><div><h3>${t('shareHelpTitle')}</h3><ol><li>${t('shareHelpOne')}</li><li>${t('shareHelpTwo')}</li><li>${t('shareHelpThree')}</li></ol><p>${t('shareImageHelp')}</p></div></div></div><p class="muted-note">${t('shareHint')}</p><p class="muted-note">${t('multiPage')}</p><button class="text-button" data-step="9">${icon('arrow-left')} ${t('changeDesign')}</button>`;
+ return `<section class="export-review"><h2>${t('reviewDetails')}</h2><p>${esc(profile.language==='hi'?theme.hi:theme.name)} · ${profile.language==='hi'?'हिन्दी':'English'}</p><ul class="review-list">${[...(doc.name&&!doc.sections.some(x=>x.key==='personal')?[{key:'personal',title:t('details')}]:[]),...doc.sections,...(doc.photos.length?[{key:'photos',title:t('photos')+' · '+doc.photos.length}]:[])].map(section=>`<li><span>${esc(section.title)}</span><button class="text-button" data-step="${sectionSteps[section.key]??7}">${t('editSection')}<span class="sr-only"> ${esc(section.title)}</span> ${icon('arrow-right')}</button></li>`).join('')}</ul>${!doc.name&&!doc.sections.length?`<p class="muted-note">${t('noExportDetails')}</p><button class="button secondary" data-step="3">${t('startDetails')}</button>`:''}<button class="button secondary" data-open-preview>${t('reviewPreview')} ${icon('eye')}</button></section><div class="disclosure">${t('disclosure')}</div><label class="consent-row"><input type="checkbox" id="export-consent">${t('consent')}</label><p class="format-label">${t('recommendedPDF')}</p>${option('pdf')}${profile.template==='figma-ganesha-maroon'?`<button class="export-option" data-export="pdf" data-paper="light" disabled>${icon('file')}<span><strong>${profile.language==='hi'?'हल्के कागज़ पर PDF':'Light-paper PDF'}</strong><small>${profile.language==='hi'?'आइवरी कागज़, मैरून लिखावट':'Ivory paper with maroon text. Uses less ink.'}</small></span></button>`:''}${disclosure('image-formats',t('imageFormats'),option('jpg')+option('png'))}<div id="export-result" tabindex="-1" hidden><div class="message success" role="status">${t('downloadReady')}</div><p id="download-filename" class="download-filename"></p><div class="dialog-actions"><button id="download-again" class="button secondary">${t('downloadAgain')}</button><button id="share-file" class="button primary">${t('share')}</button></div><div id="share-help" class="help-card share-help" tabindex="-1" hidden><div><h3>${t('shareHelpTitle')}</h3><ol><li>${t('shareHelpOne')}</li><li>${t('shareHelpTwo')}</li><li>${t('shareHelpThree')}</li></ol><p>${t('shareImageHelp')}</p></div></div></div><p class="muted-note">${t('shareHint')}</p><p class="muted-note">${t('multiPage')}</p><button class="text-button" data-step="9">${icon('arrow-left')} ${t('changeDesign')}</button>`;
 }
 function placePreview(){
  const slot=step===9&&spotlight?$('spotlight-stage'):null;
@@ -511,25 +512,32 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function showShareHelp(){if(mobile?.active){mobile.shareHelp();return;}const help=$('share-help');help.hidden=false;help.focus({preventScroll:true});help.scrollIntoView({block:'center',behavior:'instant'});}
 
+/** A failure with its own explanation; anything else is a connection problem. */
+class ExportProblem extends Error{}
+const downloadDialog=createDownloadDialog(t);
 async function exportFile(kind,paper='original'){
  if(exporting||!$('export-consent')?.checked)return;
  if(!validateForExport())return;
- exporting=true;exportingRevision=revision;$('export-result').hidden=true;document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);$('export-status').textContent=t('loading');$('step-content').setAttribute('aria-busy','true');syncMobileAction();error('');$('export-status').scrollIntoView({block:'nearest',behavior:'instant'});
- const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);
+ exporting=true;exportingRevision=revision;$('export-result').hidden=true;document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);syncMobileAction();error('');
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);let cancelled=false;
+ downloadDialog.working(kind,()=>{cancelled=true;abort.abort();});
  try{
   let blob=kind==='pdf'&&paper==='original'?studio.pdf(exportPayload()):null,ext=kind;
   if(!blob){
    const response=await fetch('/api/export/'+kind+'?paper='+encodeURIComponent(paper),{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify(exportPayload()),signal:abort.signal});
-   if(!response.ok){const payload=await response.json().catch(()=>({error:t('errorNetwork')}));throw new Error(payload.error);}
+   if(!response.ok){const payload=await response.json().catch(()=>({}));throw new ExportProblem(({busy:'exportBusy',pages:'exportPages'})[payload.code]||({400:'exportRefresh',413:'exportTooLarge',429:'exportWait'})[response.status]||'exportFailed');}
    blob=await response.blob();ext=response.headers.get('Content-Type').includes('zip')?'zip':kind;
   }
+  if(cancelled)return;
   const name=buildDocument(profile).name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
   const file=new File([blob],`parichay${name?'-'+name:''}-biodata${paper==='light'?'-light-paper':''}.${ext}`,{type:blob.type});
-  downloadBlob(file,file.name);
-  if(revision===exportingRevision&&step===10){savedFile=file;$('export-result').hidden=false;$('download-filename').textContent=file.name;$('export-status').textContent='';$('export-result').focus({preventScroll:true});$('export-result').scrollIntoView({block:'center',behavior:'instant'});mobile?.active&&mobile.completedDownload();}
-  else toast(t('downloadReady'));
- }catch(e){if(step===10){error(e.name==='TypeError'||e.name==='AbortError'?t('errorNetwork'):e.message);if($('export-status'))$('export-status').textContent='';const retry=document.createElement('button');retry.className='button secondary';retry.dataset.export=kind;retry.dataset.paper=paper;retry.textContent=t('tryAgain');$('form-error').append(retry);$('form-error').tabIndex=-1;$('form-error').focus({preventScroll:true});$('form-error').scrollIntoView({block:'center',behavior:'instant'});}else toast(t('errorNetwork'));}
- finally{clearTimeout(timer);exporting=false;$('step-content').removeAttribute('aria-busy');syncMobileAction();document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!$('export-consent')?.checked);}
+  const shown=downloadDialog.done();downloadBlob(file,file.name);
+  if(revision===exportingRevision&&step===10){
+   savedFile=file;$('export-result').hidden=false;$('download-filename').textContent=file.name;mobile?.active&&mobile.completedDownload();
+   await shown;if(!mobile?.active&&step===10){$('export-result').focus({preventScroll:true});$('export-result').scrollIntoView({block:'center',behavior:'instant'});}
+  }
+ }catch(e){if(cancelled)toast(t('downloadCancelled'));else downloadDialog.failed(t(e instanceof ExportProblem?e.message:'errorNetwork'),()=>exportFile(kind,paper));}
+ finally{clearTimeout(timer);exporting=false;syncMobileAction();document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!$('export-consent')?.checked);}
 }
 
 // Omit hidden values before transmission, not only before rendering on the server.

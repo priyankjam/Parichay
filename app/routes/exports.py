@@ -84,4 +84,6 @@ def export(kind):
         return jsonify(error=str(error)), 422
     except ExportError as error:
         current_app.logger.warning('Export did not complete (%s)', error.code)
-        return jsonify(error=error.public_message), 503
+        # Only reasons a visitor can act on; renderer faults stay in the log.
+        code = error.code if error.code in ('busy', 'pages') else 'failed'
+        return jsonify(error=error.public_message, code=code), 503

@@ -79,6 +79,7 @@ def test_export_service_failure_is_recoverable(client,monkeypatch):
     response=client.post('/api/export/pdf',json=demo_profile())
     assert response.status_code==503
     assert response.json['error']=='Please retry shortly.'
+    assert response.json['code']=='busy'
     assert 'no-store' in response.headers['Cache-Control']
 
 
