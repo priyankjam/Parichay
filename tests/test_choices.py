@@ -82,6 +82,19 @@ def phone(app):
     server.shutdown()
 
 
+# Chromium cannot open a phone keyboard or hear speech in a test, so stand in for both.
+STAND_INS = """(() => {
+  const real = visualViewport, view = new EventTarget(); let keyboard = 0, now;
+  Object.defineProperties(view, {height: {get: () => real.height - keyboard}, width: {get: () => real.width},
+    offsetTop: {get: () => real.offsetTop}, offsetLeft: {get: () => 0}, scale: {get: () => real.scale}});
+  Object.defineProperty(window, 'visualViewport', {get: () => view});
+  window.setKeyboard = height => {keyboard = height; view.dispatchEvent(new Event('resize'));};
+  window.SpeechRecognition = class {start() {now = this;} abort() {window.aborted = true; this.onend();}};
+  window.hear = text => {now.onresult({results: [Object.assign([{transcript: text}], {isFinal: true})]}); now.onend(); return now.lang;};
+  window.failToHear = error => {now.onerror({error}); now.onend();};
+})()"""
+
+
 def tap(page, field, answer, search=None):
     page.locator(f'[id="{field}"]').click()
     if search:
@@ -225,3 +238,91 @@ def test_a_test_copy_starts_blank_on_every_visit_and_refresh(app, phone):
         name.fill('प्रिया शर्मा')
         page.wait_for_timeout(200)
     assert page.errors == []
+
+
+def test_speech_and_names_become_tidy_answers():
+    if not shutil.which('node'):
+        pytest.skip('Node is not installed')
+    script = """
+    const {fromSpeech, nameCase} = await import(process.argv[1]);
+    console.log(JSON.stringify([fromSpeech('प्रिया शर्मा।', 'text'), fromSpeech('९८७६५ 43210', 'tel'), fromSpeech('+91 98765 43210', 'tel'),
+      fromSpeech('27 साल', 'number'), fromSpeech('Priya dot Sharma at gmail dot com', 'email'), fromSpeech('मुझे पढ़ना पसंद है।', 'long'),
+      fromSpeech('कुछ नहीं', 'tel'), nameCase('priyank sahgal'), nameCase("anne-marie d'souza"), nameCase('Ronald McDonald'), nameCase('PRIYA'), nameCase('प्रिया शर्मा')]));
+    """
+    done = subprocess.run(['node', '--input-type=module', '-e', script, (JS / 'voice.js').as_uri()],
+                          capture_output=True, text=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout) == ['प्रिया शर्मा', '9876543210', '+919876543210', '27', 'priya.sharma@gmail.com',
+                                       'मुझे पढ़ना पसंद है।', '', 'Priyank Sahgal', "Anne-Marie D'Souza", 'Ronald McDonald', 'PRIYA', 'प्रिया शर्मा']
+
+
+def test_only_the_editor_may_ask_for_the_microphone(client):
+    assert 'microphone=(self)' in client.get('/create').headers['Permissions-Policy']
+    for path in ('/', '/privacy', '/missing'):
+        assert 'microphone=()' in client.get(path).headers['Permissions-Policy']
+
+
+def test_next_button_and_answer_stay_visible_above_the_keyboard(phone):
+    page, onward = phone, phone.locator('#m-primary-action')
+    page.add_init_script(STAND_INS)
+    page.goto('about:blank')
+    page.goto(page.address)
+    onward.click()
+    for field in ('personal.0.name', 'personal.0.age', 'contact.0.name', 'contact.0.phone', 'contact.0.email'):
+        page.evaluate("""id => {const e = document.getElementById(id); e.scrollIntoView({block: 'end'}); e.focus({preventScroll: true}); setKeyboard(320);}""", field)
+        page.wait_for_timeout(450)
+        place = page.evaluate("""id => {const box = e => e.getBoundingClientRect(), e = document.getElementById(id);
+          return {question: box(e.closest('.m-field')).top, answer: box(e).bottom, button: box(document.querySelector('.m-primary-dock')), seen: visualViewport.height};}""", field)
+        assert place['question'] >= 0 and place['answer'] <= place['button']['top'], (field, place)
+        assert place['button']['bottom'] == pytest.approx(place['seen'], abs=1), (field, place)
+        page.evaluate("document.activeElement.blur(); setKeyboard(0)")
+        page.wait_for_timeout(50)
+        assert page.evaluate("document.querySelector('.m-primary-dock').getBoundingClientRect().bottom") == pytest.approx(740, abs=1)
+    page.locator('[id="contact.0.name"]').fill('rajesh sharma')
+    page.evaluate("document.getElementById('contact.0.name').focus(); setKeyboard(320)")
+    page.wait_for_timeout(450)
+    onward.click()  # Works while the keyboard is open, and keeps what was typed.
+    assert page.url.endswith('section-4')
+    assert saved(page)['sections']['contact']['name'] == 'Rajesh Sharma'
+    assert page.errors == []
+
+
+def test_answers_can_be_spoken(phone):
+    page, onward = phone, phone.locator('#m-primary-action')
+    page.add_init_script(STAND_INS)
+    page.goto('about:blank')
+    page.goto(page.address)
+    onward.click()
+    mic = lambda field: page.locator(f'.m-voice:has([id="{field}"]) .m-mic')
+    assert page.locator('#step-content :is(textarea, input:not([type=time])):visible').count() == page.locator('.m-mic:visible').count()
+    mic('personal.0.name').click()
+    assert mic('personal.0.name').get_attribute('aria-pressed') == 'true'
+    assert 'Google' in page.locator('.m-voice-note').inner_text()
+    assert page.evaluate("hear('प्रिया शर्मा।')") == 'hi-IN'
+    assert page.locator('[id="personal.0.name"]').input_value() == 'प्रिया शर्मा'
+    assert page.locator('.m-voice-note').count() == 0
+    mic('contact.0.phone').click()
+    page.evaluate("hear('98765 43210')")
+    page.locator('[id="personal.0.city"]').click()
+    mic('m-pick-query').click()
+    page.evaluate("hear('जयपुर')")
+    page.locator('.m-options button', has_text='जयपुर').first.click()
+    page.wait_for_function('!document.querySelector("#m-sheet").open')
+    mic('personal.0.name').click()
+    page.evaluate("failToHear('not-allowed')")
+    assert 'माइक बंद है' in page.locator('.m-voice-note').inner_text()
+    mic('personal.0.age').click()
+    onward.click()  # Moving on stops listening.
+    assert page.evaluate('window.aborted') is True
+    s = saved(page)['sections']
+    assert (s['personal']['name'], s['contact']['phone'], s['personal']['city']) == ('प्रिया शर्मा', '9876543210', 'जयपुर, राजस्थान')
+    assert page.errors == []
+
+
+def test_boxes_have_no_microphone_where_speech_is_missing(phone):
+    page = phone
+    page.add_init_script('delete window.SpeechRecognition; delete window.webkitSpeechRecognition;')
+    page.goto('about:blank')
+    page.goto(page.address)
+    page.locator('#m-primary-action').click()
+    assert page.locator('[id="personal.0.name"]').is_visible() and page.locator('.m-mic').count() == 0

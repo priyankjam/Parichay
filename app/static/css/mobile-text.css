@@ -1,0 +1,10 @@
+/* Comfortable reading sizes on phones, loaded last on the public pages. */
+.landing-page .privacy .text-link{color:#fff5ee}
+@media(max-width:767px){
+ .landing-page :is(.lead,.section-heading p,.design-copy>p,.personality p,.privacy p,.finale p,.journey p,.policy p,.policy li):not(.eyebrow,.micro-label,.sample-disclaimer){font-size:17px!important;line-height:1.6}
+ .landing-page .eyebrow{font-size:14px!important;letter-spacing:.02em!important}
+ .landing-page .button{font-size:17px!important}.landing-page .landing-header .header-cta{font-size:13px!important;padding-inline:10px;white-space:nowrap}
+ .landing-page :is(.text-link,.trust-strip span,.privacy-row,.interest-chips span,.language-card button,.hero-caption,.landing-footer p,.landing-footer a:not(.brand)){font-size:16px!important}
+ .landing-page :is(.language-link,.reassurance,.hero-style-switch button,.privacy-fact,.toggle-label,.step-number,.ready-label,.output-chip,.design-showcase figcaption,.sample-disclaimer,.policy-date,.profile-note strong,.profile-note span:not(.initials),.download-visual strong,.download-visual a,.privacy-result>span:not(.micro-label)){font-size:15px!important}
+ .landing-page :is(.hero-collection figcaption small,.design-choices button,.design-choices span,.profile-note small,.micro-label,.form-visual div,.form-visual span,.download-visual span,.ready-card small){font-size:13px!important}
+}

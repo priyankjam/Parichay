@@ -7,13 +7,13 @@
 <title>{{ say('Privacy policy — Parichay','निजता नीति — परिचय') }}</title>
 <meta name="description" content="{{ say('How Parichay handles the details and photos you use to make a marriage biodata.','वैवाहिक बायोडाटा बनाने में दी गई जानकारी और फ़ोटो को परिचय कैसे संभालता है।') }}">
 {{ search_links('editor.privacy', language) }}
-<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"></head>
+<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
 <header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
 <nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="language-link" href="{{ url_for('editor.privacy', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>
 <main id="main" class="policy wrap">
 <h1>{{ say('Privacy policy','निजता नीति') }}</h1>
-<p class="policy-date">{{ say('Last updated: 28 December 2026','अंतिम अपडेट: 28 दिसंबर 2026') }}</p>
+<p class="policy-date">{{ say('Last updated: 30 December 2026','अंतिम अपडेट: 30 दिसंबर 2026') }}</p>
 <section class="policy-summary" aria-labelledby="short"><h2 id="short">{{ say('In short','संक्षेप में') }}</h2><ul>
 <li>{{ say('You don’t need an account, and we don’t keep a database of biodatas.','खाता बनाने की ज़रूरत नहीं है, और हम बायोडाटा का कोई डेटाबेस नहीं रखते।') }}</li>
 <li>{{ say('Your draft and photos are saved in your own browser, on your device.','आपका ड्राफ़्ट और फ़ोटो आपके डिवाइस पर, आपके अपने ब्राउज़र में सहेजे जाते हैं।') }}</li>
@@ -43,6 +43,7 @@
 
 <h2>{{ say('Who else is involved','और कौन शामिल है') }}</h2>
 <p>{{ say('Parichay is hosted by PythonAnywhere, which processes data to run the site. Its servers may be outside India. We don’t give your biodata to matrimonial sites, advertisers or anyone else.','परिचय PythonAnywhere पर होस्ट है, जो साइट चलाने के लिए डेटा संसाधित करता है। इसके सर्वर भारत के बाहर हो सकते हैं। हम आपका बायोडाटा वैवाहिक साइटों, विज्ञापनदाताओं या किसी और को नहीं देते।') }}</p>
+<p>{{ say('If you tap the microphone to speak an answer, your browser asks for permission first. Your voice is turned into text by your browser’s or phone’s speech service, such as Google’s or Apple’s, under that company’s own policy. The recording does not come to our server and we don’t keep it. Only the words that appear in the form become part of your draft. You can always type instead.','यदि आप बोलकर जवाब देने के लिए माइक दबाते हैं, तो ब्राउज़र पहले आपकी अनुमति माँगता है। आपकी आवाज़ को आपके ब्राउज़र या फ़ोन की आवाज़ सेवा, जैसे Google या Apple की, उस कंपनी की अपनी नीति के अनुसार शब्दों में बदलती है। रिकॉर्डिंग हमारे सर्वर पर नहीं आती और हम उसे नहीं रखते। केवल फ़ॉर्म में दिखने वाले शब्द आपके ड्राफ़्ट का हिस्सा बनते हैं। आप चाहें तो हमेशा लिख सकते हैं।') }}</p>
 <p>{{ say('When you share your file, for example on WhatsApp, that service’s own policy applies. We can’t take back a file you’ve sent, and people who receive it can forward it.','जब आप अपनी फ़ाइल साझा करते हैं, जैसे WhatsApp पर, तब उस सेवा की अपनी नीति लागू होती है। भेजी गई फ़ाइल हम वापस नहीं ले सकते, और उसे पाने वाले आगे भेज सकते हैं।') }}</p>
 
 <h2>{{ say('Making a biodata for someone else','किसी और के लिए बायोडाटा बनाना') }}</h2>

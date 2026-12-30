@@ -11,7 +11,7 @@
 <meta name="google-site-verification" content="ZdQlduPpVE0Gb4D_qpj9A-06Q8qa8mH-ZRU-yLvLPsI">
 {{ search_links('editor.index', language) }}
 <link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/hero.css">
-<script src="/static/js/landing.js" defer></script><link rel="stylesheet" href="/static/css/flower-cursor.css"><script src="/static/js/flower-cursor.js" defer></script></head>
+<script src="/static/js/landing.js" defer></script><link rel="stylesheet" href="/static/css/flower-cursor.css"><link rel="stylesheet" href="/static/css/mobile-text.css"><script src="/static/js/flower-cursor.js" defer></script></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
 <header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
 <nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="nav-detail" href="#how-it-works">{{ say('How it works','कैसे काम करता है') }}</a><a class="nav-detail" href="#designs">{{ say('Designs','डिज़ाइन') }}</a><a class="nav-detail" href="#privacy">{{ say('Privacy','निजता') }}</a><a class="language-link" href="{{ url_for('editor.index', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ create }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>

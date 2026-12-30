@@ -57,11 +57,21 @@ Mother|माता|maa mummy
 Self|स्वयं|myself khud
 Brother|भाई|bhai
 Sister|बहन|behan
-Paternal uncle|चाचा|kaka tau ताऊ
+Paternal uncle|चाचा|kaka
+Father’s elder brother|ताऊ|tau uncle
 Maternal uncle|मामा|
 Paternal aunt|बुआ|
 Maternal aunt|मौसी|
-Grandfather|दादा|nana नाना
+Uncle (Phupha)|फूफा|
+Uncle (Mausa)|मौसा|
+Aunt (Chachi)|चाची|
+Aunt (Tai)|ताई|
+Aunt (Mami)|मामी|
+Grandfather|दादा|
+Grandmother|दादी|
+Maternal grandfather|नाना|
+Maternal grandmother|नानी|
+Cousin|चचेरे/ममेरे भाई-बहन|
 Brother-in-law|जीजा|
 Sister-in-law|भाभी|
 Guardian|अभिभावक|

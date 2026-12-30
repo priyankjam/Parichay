@@ -36,7 +36,7 @@ SECTIONS = [
     dict(key='partner', title={'en': 'What I value in a partner', 'hi': 'जीवनसाथी से अपेक्षाएँ'}, fields=[
         field('preferences', 'What matters to you?', 'आपके लिए क्या महत्वपूर्ण है?', 'textarea', limit=4000)]),
     dict(key='contact', title={'en': 'Get in touch', 'hi': 'संपर्क'}, fields=[
-        field('name', 'Contact person', 'संपर्क व्यक्ति', sensitive=True), field('relationship', 'Relationship to you', 'आपसे संबंध', sensitive=True),
+        field('name', 'Contact person', 'संपर्क व्यक्ति', sensitive=True), field('relationship', 'Relationship', 'संबंध', sensitive=True),
         field('phone', 'Phone / WhatsApp', 'फ़ोन / व्हाट्सऐप', 'tel', True), field('email', 'Email', 'ईमेल', 'email', True)])
 ]
 

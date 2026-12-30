@@ -2,6 +2,7 @@
  * Transient views/sheets use browser history; optional-field and progress metadata stay local.
  * No mobile UI state is added to the profile sent to preview/export endpoints.
  */
+import { canListen, fromSpeech, listen, listeningTo, nameCase, stopListening } from './voice.js';
 import {escapeHTML as esc,icon} from './editor-ui.js';
 import {mountPreviewPage} from './document-studio.js';
 import {mobileEvent} from './mobile-analytics.js';
@@ -31,7 +32,7 @@ export function createMobileProduct(api){
  function input(s,k,i=0,optional=false){
   const f=fieldSpec(s,k),id=`${s}.${i}.${k}`,v=value(s,k,i),name=fieldName(s,k),area=f.type==='textarea';
   if(pickers[`${s}.${k}`])return pick(id,name,v,optional?id:'');
-  return `<div class="m-field"><div class="m-label"><label for="${id}">${esc(name)}</label>${optional?`<button class="icon-button" data-m="field-options" data-id="${id}" aria-label="${esc(name)} options">${icon('more')}</button>`:''}</div>${area?`<textarea id="${id}" data-field="${id}" maxlength="${f.limit}" rows="${k==='introduction'?5:3}" aria-describedby="${id}-error">${esc(v)}</textarea>`:`<input id="${id}" data-field="${id}" type="${f.type}" ${['age','year'].includes(k)?'inputmode="numeric"':''} ${k==='age'?'min="18" max="120"':''} value="${esc(v)}" maxlength="${f.limit}" aria-describedby="${id}-error" autocomplete="${k==='email'?'email':k==='phone'?'tel':s==='personal'&&k==='name'&&get().forWhom==='myself'?'name':'off'}" placeholder="${esc(example(s,k))}">`}<p id="${id}-error" class="inline-error" hidden></p></div>`;
+  return `<div class="m-field"><div class="m-label"><label for="${id}">${esc(name)}</label>${optional?`<button class="icon-button" data-m="field-options" data-id="${id}" aria-label="${esc(name)} options">${icon('more')}</button>`:''}</div>${area?`<textarea id="${id}" data-field="${id}" maxlength="${f.limit}" rows="${k==='introduction'?5:3}" aria-describedby="${id}-error">${esc(v)}</textarea>`:`<input id="${id}" data-field="${id}" type="${f.type}" ${['age','year'].includes(k)?'inputmode="numeric"':''} ${k==='age'?'min="18" max="120"':''} value="${esc(v)}" maxlength="${f.limit}" aria-describedby="${id}-error" autocomplete="${k==='email'?'email':k==='phone'?'tel':s==='personal'&&k==='name'&&get().forWhom==='myself'?'name':'off'}" placeholder="${esc(example(s,k))}" autocapitalize="${k==='email'?'none':['name','company'].includes(k)?'words':'sentences'}" enterkeyhint="next">`}<p id="${id}-error" class="inline-error" hidden></p></div>`;
  }
 // The phone form speaks about the person the biodata is for, not always "you".
  const who=()=>({son:'son',daughter:'daughter',myself:'self'}[get().forWhom]||'other');
@@ -40,7 +41,7 @@ export function createMobileProduct(api){
   const names={
    'personal.name':about4(say('Full name','पूरा नाम'),say('Son’s full name','बेटे का पूरा नाम'),say('Daughter’s full name','बेटी का पूरा नाम'),say('Their full name','उनका पूरा नाम')),
    'contact.name':say('Contact person’s name','संपर्क व्यक्ति का नाम'),
-   'contact.relationship':about4(say('How is the contact person related to you?','संपर्क व्यक्ति आपके कौन हैं?'),say('How is the contact person related to your son?','संपर्क व्यक्ति बेटे के कौन हैं?'),say('How is the contact person related to your daughter?','संपर्क व्यक्ति बेटी के कौन हैं?'),say('How is the contact person related to them?','संपर्क व्यक्ति उनके कौन हैं?')),
+   'contact.relationship':about4(say('Relation to you','आपसे रिश्ता'),say('Relation to your son','बेटे से रिश्ता'),say('Relation to your daughter','बेटी से रिश्ता'),say('Relation to them','उनसे रिश्ता')),
    'education.degree':say('Qualification','योग्यता (पढ़ाई)'),'education.institution':say('College, university or school','कॉलेज, विश्वविद्यालय या स्कूल'),'education.specialization':say('Subject','विषय'),'education.year':say('Year of passing','पास होने का वर्ष'),
    'career.role':say('Work or profession','काम या पेशा'),'career.company':say('Company, office or business','कंपनी, दफ़्तर या व्यवसाय का नाम'),'career.location':say('Work city','काम का शहर'),'career.income':say('Yearly income','सालाना आय'),'career.description':say('A little about the work','काम के बारे में'),
    'astrology.manglik':say('Manglik','मांगलिक'),
@@ -99,7 +100,7 @@ export function createMobileProduct(api){
   // Older or longer descriptions keep their own words in the original box.
   if(!p)return input('family',k,0,true);
   const known=!p.name&&isRelation(value('contact','relationship'),father?'Father':'Mother')?value('contact','name'):'';
-  return `<section class="m-group m-parent"><div class="m-label"><h2>${title}</h2>${more(id,title)}</div><div class="m-field"><div class="m-label"><label for="${id}">${say(father?'Father’s name':'Mother’s name',father?'पिता का नाम':'माता का नाम')}</label></div><input id="${id}" data-parent-name="${k}" maxlength="80" autocomplete="off" enterkeyhint="done" value="${esc(p.name)}" placeholder="${father?say('e.g. Rajesh Mehta','जैसे, राजेश मेहता'):say('e.g. Neeta Mehta','जैसे, नीता मेहता')}">${useName(`family.0.${k}`,known)}</div>${pick(`${id}.work`,say(father?'Father’s work':'Mother’s work',father?'पिता का काम':'माता का काम'),p.work)}</section>`;
+  return `<section class="m-group m-parent"><div class="m-label"><h2>${title}</h2>${more(id,title)}</div><div class="m-field"><div class="m-label"><label for="${id}">${say(father?'Father’s name':'Mother’s name',father?'पिता का नाम':'माता का नाम')}</label></div><input id="${id}" data-parent-name="${k}" maxlength="80" autocomplete="off" autocapitalize="words" enterkeyhint="done" value="${esc(p.name)}" placeholder="${father?say('e.g. Rajesh Mehta','जैसे, राजेश मेहता'):say('e.g. Neeta Mehta','जैसे, नीता मेहता')}">${useName(`family.0.${k}`,known)}</div>${pick(`${id}.work`,say(father?'Father’s work':'Mother’s work',father?'पिता का काम':'माता का काम'),p.work)}</section>`;
  }
  function siblings(){
   const raw=value('family','siblings'),title=say('Brothers and sisters','भाई-बहन'),none=Object.values(noSiblings).includes(raw),c=none?parseSiblings(''):parseSiblings(raw);
@@ -129,8 +130,8 @@ export function createMobileProduct(api){
   const focused=document.activeElement,focusSelector=focused?.dataset.template?`[data-template="${focused.dataset.template}"]`:focused?.dataset.designFilter?`[data-design-filter="${focused.dataset.designFilter}"]`:focused?.dataset.unit?`[data-unit="${focused.dataset.unit}"]`:focused?.dataset.for?`[data-for="${focused.dataset.for}"]`:focused?.dataset.language?`[data-language="${focused.dataset.language}"]`:null;
   const step=api.step();if(lastStep!==step){view=null;consent=false;lastStep=step;mobileEvent('section_opened',{section:step});if(step===10)mobileEvent('review_reached',{section:step});}
   document.body.classList.toggle('m-entry-open',Boolean(view));document.body.classList.toggle('m-completion',step===10);
-  root.innerHTML=view?entry():({0:start,3:basics,4:life,5:family,6:culture,7:about,8:photos,9:()=>intro(say('Choose your design.','अपना डिज़ाइन चुनें।'),say('Swipe to explore. Your details stay the same.','स्वाइप करके देखें। आपकी जानकारी वही रहेगी।'))+api.designChoices(),10:review}[step]||start)();
-  root.querySelectorAll('.field-toggle').forEach(el=>el.remove());
+  stopListening();root.innerHTML=view?entry():({0:start,3:basics,4:life,5:family,6:culture,7:about,8:photos,9:()=>intro(say('Choose your design.','अपना डिज़ाइन चुनें।'),say('Swipe to explore. Your details stay the same.','स्वाइप करके देखें। आपकी जानकारी वही रहेगी।'))+api.designChoices(),10:review}[step]||start)();
+  root.querySelectorAll('.field-toggle').forEach(el=>el.remove());addVoice(root);
   sync();paint();if(focusSelector)root.querySelector(focusSelector)?.focus({preventScroll:true});
   if(step===9)requestAnimationFrame(()=>{const rail=root.querySelector('.design-grid'),card=rail?.querySelector('[aria-pressed=true]');if(card)rail.scrollLeft=card.offsetLeft-rail.offsetLeft-20;});
  }
@@ -146,9 +147,40 @@ export function createMobileProduct(api){
  }
  function openView(next,push=true){view=next;if(push)history.pushState({...history.state,section:api.step(),mobileView:next,mobileDepth:(history.state?.mobileDepth||0)+1},'',location.href);render();root.querySelector('h1')?.focus({preventScroll:true});window.scrollTo(0,0);}
  function back(){if(sheet.open){closeSheet();return;}if(history.state?.mobileView||history.state?.mobileDepth>0){history.back();return;}if(view){view=null;render();return;}const i=mobileSteps.indexOf(api.step());if(i>0)api.goTo(mobileSteps[i-1],false);else location.href='/';}
- function primary(){if(view){if(!api.validateCurrent())return;back();return;}const step=api.step();if(api.resume()!==null){api.goTo(api.resume());return;}if(step===10){openSheet('download');return;}if(!api.validateCurrent())return;
+ function primary(){typing()?.blur();if(view){if(!api.validateCurrent())return;back();return;}const step=api.step();if(api.resume()!==null){api.goTo(api.resume());return;}if(step===10){openSheet('download');return;}if(!api.validateCurrent())return;
   if(api.stepHasDetails(step)||step===0||step===9){completed.add(step);skipped.delete(step);mobileEvent(step===0?'start_completed':'section_completed',{section:step});}else{skipped.add(step);mobileEvent('section_skipped',{section:step});}
   api.save();api.goTo(mobileSteps[Math.min(mobileSteps.length-1,mobileSteps.indexOf(step)+1)]);
+ }
+ /** Every box that can be typed in can also be spoken to, where the browser allows it. */
+ function addVoice(area){
+  if(!canListen())return;
+  for(const el of area.querySelectorAll('textarea,input:not([type]),input[type=text],input[type=tel],input[type=email],input[type=number]')){
+   const box=document.createElement('span');box.className='m-voice';el.before(box);
+   const mic=document.createElement('button');mic.type='button';mic.className='m-mic';mic.dataset.m='voice';mic.setAttribute('aria-label',say('Speak your answer','बोलकर भरें'));mic.setAttribute('aria-pressed','false');mic.innerHTML=icon('mic');box.append(el,mic);
+  }
+ }
+ function speak(mic){
+  const box=mic.closest('.m-voice'),el=box.querySelector('input,textarea');if(listeningTo()===el){stopListening();return;}
+  typing()?.blur();
+  const kind=el.tagName==='TEXTAREA'?'long':el.type,before=kind==='long'&&el.value.trim()?el.value.trim()+' ':'';
+  let note=box.nextElementSibling;if(!note?.classList.contains('m-voice-note')){note=document.createElement('p');note.className='m-voice-note';note.setAttribute('role','status');box.after(note);}
+  const show=(strong,small='')=>{note.innerHTML=`<strong>${esc(strong)}</strong>${small?`<small>${esc(small)}</small>`:''}`;};
+  mic.setAttribute('aria-pressed','true');
+  show(say('Listening… please speak','सुन रहे हैं… बोलिए'),say('Your phone’s speech service, such as Google or Apple, turns your voice into text. Parichay never receives the recording.','आपके फ़ोन की आवाज़ सेवा, जैसे Google या Apple, आवाज़ को शब्दों में बदलती है। परिचय को रिकॉर्डिंग नहीं मिलती।'));
+  listen(el,get().language,{
+   heard(text,final){
+    if(!final){show(`“${text}”`);return;}
+    const words=fromSpeech(text,kind);if(!words){show(`“${text}”`,say('That didn’t fit here. Please try again.','यह यहाँ ठीक नहीं बैठा। फिर बोलें।'));return;}
+    el.value=(before+words).slice(0,el.maxLength>0?el.maxLength:undefined);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));note.remove();
+   },
+   done(problem){
+    mic.setAttribute('aria-pressed','false');
+    if(problem==='no-speech')show(say('Nothing was heard. Tap the mic and try again.','कुछ सुनाई नहीं दिया। माइक दबाकर फिर बोलें।'));
+    else if(problem==='not-allowed')show(say('The microphone is turned off for this site.','इस साइट के लिए माइक बंद है।'),say('Allow it in your browser’s settings, or type here.','ब्राउज़र की सेटिंग में अनुमति दें, या यहाँ लिखें।'));
+    else if(problem)show(say('Voice isn’t working here right now.','अभी यहाँ आवाज़ से लिखना नहीं चल रहा।'),say('Check your internet, open this page in Chrome or Safari, or type here.','इंटरनेट जाँचें, पेज Chrome या Safari में खोलें, या यहाँ लिखें।'));
+    else if(!el.value)note.remove();else if(note.isConnected&&note.textContent.includes(say('Listening','सुन रहे')))note.remove();
+   }
+  });
  }
  let pickShown=[],listsFailed=false;
  function pickResults(query=''){
@@ -163,7 +195,7 @@ export function createMobileProduct(api){
  function pickSheet(id){
   const key=pickKey(id),{search}=pickers[key],current=picked(id),[s,,k,part]=id.split('.');
   const name=part?say(k==='father'?'Father’s work':'Mother’s work',k==='father'?'पिता का काम':'माता का काम'):fieldName(s,k);
-  const field=`<label class="m-search"><span class="${search?'sr-only':''}">${search?say('Search or write','खोजें या लिखें'):say('Or write your own','या खुद लिखें')}</span><input id="m-pick-query" maxlength="${fieldSpec(s,k)?.limit>200?80:fieldSpec(s,k).limit}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${search?say('Search or write your own','खोजें या खुद लिखें (हिन्दी या English)'):say('Write here','यहाँ लिखें')}"></label>`;
+  const field=`<label class="m-search"><span class="${search?'sr-only':''}">${search?say('Search or write','खोजें या लिखें'):say('Or write your own','या खुद लिखें')}</span><input id="m-pick-query" maxlength="${fieldSpec(s,k)?.limit>200?80:fieldSpec(s,k).limit}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${search?say('Search or write your own','हिन्दी या English में लिखें'):say('Write here','यहाँ लिखें')}"></label>`;
   const now=current?`<div class="m-current"><span>${say('Chosen:','चुना हुआ:')} <strong>${esc(current)}</strong></span><button type="button" data-m="choose-none">${say('Clear','हटाएँ')}</button></div>`:'';
   return [name,`${search?`<div class="m-search-bar">${field}</div>`:''}${now}<div id="m-pick-results">${pickResults()}</div>${search?'':`<div class="m-write">${field}<button type="button" class="button secondary" data-m="choose-own">${say('Use this','यह चुनें')}</button></div>`}`];
  }
@@ -187,11 +219,37 @@ export function createMobileProduct(api){
   if(kind==='share')return [say('Share on WhatsApp','WhatsApp पर भेजें'),`<ol class="m-share-instructions"><li>${say('Open WhatsApp and choose your conversation.','WhatsApp खोलें और बातचीत चुनें।')}</li><li>${say('Tap Attach, then Document or Gallery.','अटैच दबाएँ, फिर दस्तावेज़ या गैलरी चुनें।')}</li><li>${say('Choose your downloaded biodata and send when ready.','डाउनलोड किया बायोडाटा चुनें और जब चाहें भेजें।')}</li></ol><p>${say('For a ZIP of images, extract it first and select the pages in order.','छवियों की ZIP पहले खोलें, फिर पन्ने क्रम में चुनें।')}</p><button class="button primary" data-m="close-sheet">${say('Got it','समझ गया')}</button>`];
   return [say('Draft not saved yet','ड्राफ़्ट अभी नहीं सहेजा'),`<p>${say('Your current details are still here. Retry saving or download a backup before leaving.','आपकी जानकारी अभी मौजूद है। फिर सहेजें या जाने से पहले बैकअप लें।')}</p><button class="button primary" data-m="retry-save">${say('Retry saving','फिर सहेजें')}</button><button class="button secondary" data-m="backup">${say('Save a backup','बैकअप सहेजें')}</button>`];
  }
- function fillSheet(){const [title,html]=sheetHTML(sheetKind,sheetData);sheet.innerHTML=`<div class="m-sheet-header"><h2 id="m-sheet-title">${esc(title)}</h2><button class="icon-button" data-m="close-sheet" aria-label="${say('Close','बंद करें')}">${icon('x')}</button></div><div class="m-sheet-content">${html}</div>`;sheet.classList.toggle('is-search',sheetKind==='pick'&&Boolean(pickers[pickKey(sheetData.id)].search));}
+ function fillSheet(){const [title,html]=sheetHTML(sheetKind,sheetData);sheet.innerHTML=`<div class="m-sheet-header"><h2 id="m-sheet-title">${esc(title)}</h2><button class="icon-button" data-m="close-sheet" aria-label="${say('Close','बंद करें')}">${icon('x')}</button></div><div class="m-sheet-content">${html}</div>`;addVoice(sheet);sheet.classList.toggle('is-search',sheetKind==='pick'&&Boolean(pickers[pickKey(sheetData.id)].search));}
  function openSheet(kind,data={},push=true){if(!sheet.open)sheetFocus=document.activeElement;sheetKind=kind;sheetData=data;fillSheet();if(!sheet.open){if(push)history.pushState({...history.state,section:api.step(),mobileSheet:kind,mobileSheetData:data,mobileDepth:(history.state?.mobileDepth||0)+1},'',location.href);sheet.showModal();}sheet.scrollTop=0;fitSheet();if(kind==='pick'){const start=sheet.querySelector('.m-options [aria-pressed=true]')||(data.id==='personal.0.height'?sheet.querySelectorAll('.m-options button')[7]:data.id.startsWith('education')&&data.id.endsWith('.year')?sheet.querySelectorAll('.m-options button')[4]:null);start?.scrollIntoView({block:'center'});if(!listsReady())loadLists().then(ok=>{listsFailed=!ok;if(sheet.open&&sheetKind==='pick')refreshPick();});}}
  function refreshPick(){const box=$('m-pick-results');if(box)box.innerHTML=pickResults(pickers[pickKey(sheetData.id)].search?$('m-pick-query').value:'');}
  // Phone keyboards cover fixed sheets; keep the answers above the keyboard.
- function fitSheet(){const v=window.visualViewport;if(!v||!sheet.open)return;sheet.style.setProperty('--m-keyboard',`${Math.max(0,Math.round(innerHeight-v.height-v.offsetTop))}px`);sheet.style.setProperty('--m-visible',`${Math.round(v.height)}px`);}
+ // A fixed marker shows where the browser really puts the bottom edge, which
+ // differs between Android and iPhone once the keyboard or address bar moves.
+ const edge=document.createElement('i');edge.className='m-edge';edge.setAttribute('aria-hidden','true');document.body.append(edge);
+ const typing=()=>document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time])')?document.activeElement:null;
+ function keyboardGap(){const v=window.visualViewport;return !v||v.scale>1.05?0:Math.max(0,Math.round(edge.getBoundingClientRect().bottom-v.height-v.offsetTop));}
+ let settling=0,lastHeight=0;
+ function fitKeyboard(){
+  if(!media.matches)return;const gap=keyboardGap(),open=Boolean(typing())&&gap>120,was=document.body.classList.contains('keyboard-open'),height=Math.round(window.visualViewport?.height||0);
+  document.body.classList.toggle('keyboard-open',open);document.body.style.setProperty('--m-keyboard',`${open?gap:0}px`);
+  if(open&&(!was||height!==lastHeight||typing()!==settled))showTyping();lastHeight=height;
+ }
+ let settled=null;
+ /** Keep the box being filled, with its question, between the top edge and the button. */
+ function showTyping(){
+  settled=typing();clearTimeout(settling);
+  const place=()=>{
+   const el=typing(),v=window.visualViewport;if(!el||!root.contains(el)||!document.body.classList.contains('keyboard-open'))return;
+   const box=(el.closest('.m-field,.m-custom-pair>label')||el).getBoundingClientRect(),own=el.getBoundingClientRect(),top=v.offsetTop+12,bottom=footer.getBoundingClientRect().top-12;
+   if(box.top>=top&&own.bottom<=bottom)return;
+   const start=own.bottom-box.top<=bottom-top?box.top:own.top;window.scrollBy({top:start-top,behavior:'instant'});
+  };
+  settling=setTimeout(()=>{place();settling=setTimeout(place,300);},60); // Again once the browser's own scroll has finished.
+ }
+ window.visualViewport?.addEventListener('scroll',()=>{if(media.matches&&document.body.classList.contains('keyboard-open'))document.body.style.setProperty('--m-keyboard',`${keyboardGap()}px`);});
+ // Keep the keyboard, and so the button, still until the tap has been handled.
+ footer.addEventListener('mousedown',event=>{if(typing())event.preventDefault();});
+ function fitSheet(){const v=window.visualViewport;if(!v||!sheet.open)return;sheet.style.setProperty('--m-keyboard',`${keyboardGap()}px`);sheet.style.setProperty('--m-visible',`${Math.round(v.height)}px`);}
  window.visualViewport?.addEventListener('resize',fitSheet);window.visualViewport?.addEventListener('scroll',fitSheet);
  function closeSheet(after){if(after)pending=after;if(history.state?.mobileSheet){history.back();}else{sheet.close();const fn=pending;pending=null;fn?.();}}
  sheet.addEventListener('cancel',e=>{e.preventDefault();closeSheet();});sheet.addEventListener('click',e=>{if(e.target===sheet){const r=sheet.getBoundingClientRect();if(e.clientY<r.top)closeSheet();}});
@@ -229,6 +287,7 @@ export function createMobileProduct(api){
   if(b.dataset.template)mobileEvent('template_selected',{section:9,template:b.dataset.template});if(b.id==='share-file')mobileEvent('share_started',{section:10});
   const action=b.dataset.m;if(!action)return;
   if(action==='close-sheet')closeSheet();
+  if(action==='voice')speak(b);
   if(action==='start-new')api.startNew();
   if(action==='for'){get().forWhom=b.dataset.for;if(b.dataset.for==='son')get().gender='male';if(b.dataset.for==='daughter')get().gender='female';api.change();render();}
   if(action==='go')api.goTo(Number(b.dataset.target));
@@ -295,6 +354,12 @@ export function createMobileProduct(api){
   if(el.id==='m-pick-query'&&pickers[pickKey(sheetData.id)].search){refreshPick();sheet.scrollTop=0;}
   if(el.dataset.parentName)setParent(el.dataset.parentName,el.value,parent(el.dataset.parentName)?.work||'');
  });
+ document.addEventListener('focusout',event=>{
+  const el=event.target;if(!media.matches||!el.dataset?.parentName||nameCase(el.value)===el.value)return;
+  el.value=nameCase(el.value);setParent(el.dataset.parentName,el.value,parent(el.dataset.parentName)?.work||'');
+ });
+ sheet.addEventListener('close',stopListening);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();});
  document.addEventListener('change',event=>{
   if(!media.matches)return;const el=event.target;
   if(el.dataset.birth)changeBirth(el.dataset.birth,el.value);
@@ -306,7 +371,7 @@ export function createMobileProduct(api){
  window.addEventListener('pagehide',()=>{if(media.matches&&api.step()!==10&&!completed.has(api.step())&&!skipped.has(api.step()))mobileEvent('section_abandoned',{section:api.step()});});
  media.addEventListener('change',()=>{if(sheet.open)sheet.close();view=null;document.body.classList.toggle('mobile-product',media.matches);if(!media.matches){document.body.classList.remove('m-entry-open','m-completion');$('crop-dialog').querySelector('.dialog-close').innerHTML=icon('x');}api.breakpoint();});
  if(media.matches)loadLists();
- return {get active(){return media.matches;},order:mobileSteps,render,sync,paint,handlePop,reveal,decorateDialogs,
+ return {get active(){return media.matches;},order:mobileSteps,render,sync,paint,fitKeyboard,handlePop,reveal,decorateDialogs,
   snapshot:()=>({chosen:[...chosen],completed:[...completed],skipped:[...skipped],workOnly:{...workOnly}}),
   stepFor:(section,field)=>field==='birthDate'?3:undefined,
   restore(data){if(!data)return;(Array.isArray(data.chosen)?data.chosen:[]).filter(id=>typeof id==='string'&&/^[a-z]+\.\d+\.[a-zA-Z]+$/.test(id)).slice(0,150).forEach(id=>chosen.add(id));completed=new Set((Array.isArray(data.completed)?data.completed:[]).filter(id=>mobileSteps.includes(id)));skipped=new Set((Array.isArray(data.skipped)?data.skipped:[]).filter(id=>mobileSteps.includes(id)));for(const key of ['father','mother'])if(typeof data.workOnly?.[key]==='string')workOnly[key]=data.workOnly[key].slice(0,80);},

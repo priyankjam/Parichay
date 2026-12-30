@@ -30,7 +30,9 @@ def create_app(test_config=None):
         # Flask-WTF requires a same-origin Referer for HTTPS POSTs. Do not send
         # it to other sites, but retain it for our preview/export requests.
         response.headers['Referrer-Policy'] = 'same-origin'
-        response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+        # Only the editor offers speaking instead of typing; the browser still asks first.
+        microphone = '(self)' if request.endpoint == 'editor.create' else '()'
+        response.headers['Permissions-Policy'] = f'camera=(), microphone={microphone}, geolocation=()'
         response.headers['Content-Security-Policy'] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; "
