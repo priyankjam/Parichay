@@ -231,7 +231,7 @@ export function createMobileProduct(api){
  // Near the end of a page Android slides the view up instead of scrolling, so an
  // open keyboard is recognised by the lost height, not by the gap below the view.
  function keyboardOpen(){const v=window.visualViewport;return Boolean(v&&v.scale<=1.05&&typing()&&edge.getBoundingClientRect().bottom-v.height>120);}
- let settling=0,lastHeight=0;
+ let settling=0,settleUntil=0,lastHeight=0;
  function fitKeyboard(){
   if(!media.matches)return;const gap=keyboardGap(),open=keyboardOpen(),was=document.body.classList.contains('keyboard-open'),height=Math.round(window.visualViewport?.height||0);
   document.body.classList.toggle('keyboard-open',open);document.body.style.setProperty('--m-keyboard',`${open?gap:0}px`);
@@ -240,15 +240,19 @@ export function createMobileProduct(api){
  let settled=null;
  /** Keep the box being filled, with its question, between the top edge and the button. */
  function showTyping(){
-  settled=typing();clearTimeout(settling);
-  const place=()=>{
+  settled=typing();settleUntil=performance.now()+1500;placeWhenStill();
+ }
+ // Browsers run their own scroll as the keyboard opens and would undo an earlier one,
+ // so act once movement has stopped, and never against the person's own finger.
+ function placeWhenStill(){clearTimeout(settling);if(performance.now()<settleUntil)settling=setTimeout(placeTyping,140);}
+ function placeTyping(){
    const el=typing(),v=window.visualViewport;if(!el||!root.contains(el)||!document.body.classList.contains('keyboard-open'))return;
    const box=(el.closest('.m-field,.m-custom-pair>label')||el).getBoundingClientRect(),own=el.getBoundingClientRect(),top=v.offsetTop+12,bottom=footer.getBoundingClientRect().top-12;
    if(box.top>=top&&own.bottom<=bottom)return;
    const start=own.bottom-box.top<=bottom-top?box.top:own.top;window.scrollBy({top:start-top,behavior:'instant'});
-  };
-  settling=setTimeout(()=>{place();settling=setTimeout(place,300);},60); // Again once the browser's own scroll has finished.
  }
+ window.addEventListener('scroll',placeWhenStill,{passive:true});window.visualViewport?.addEventListener('scroll',placeWhenStill);
+ document.addEventListener('touchstart',()=>{settleUntil=0;clearTimeout(settling);},{passive:true});
  window.visualViewport?.addEventListener('scroll',()=>{if(media.matches&&document.body.classList.contains('keyboard-open'))document.body.style.setProperty('--m-keyboard',`${keyboardGap()}px`);});
  // Keep the keyboard, and so the button, still until the tap has been handled.
  footer.addEventListener('mousedown',event=>{if(typing())event.preventDefault();});

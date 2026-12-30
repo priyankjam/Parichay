@@ -278,6 +278,13 @@ def test_next_button_and_answer_stay_visible_above_the_keyboard(phone):
         page.evaluate("document.activeElement.blur(); setKeyboard(0)")
         page.wait_for_timeout(50)
         assert page.evaluate("document.querySelector('.m-primary-dock').getBoundingClientRect().bottom") == pytest.approx(740, abs=1)
+    # A browser scroll that finishes late must not leave the box under the button.
+    page.evaluate("document.getElementById('contact.0.name').focus(); setKeyboard(320)")
+    page.wait_for_timeout(500)
+    page.evaluate("scrollBy({top: document.getElementById('contact.0.name').getBoundingClientRect().bottom - document.querySelector('.m-primary-dock').getBoundingClientRect().top - 40, behavior: 'instant'})")
+    page.wait_for_timeout(400)
+    assert page.evaluate("document.getElementById('contact.0.name').getBoundingClientRect().bottom <= document.querySelector('.m-primary-dock').getBoundingClientRect().top")
+    page.evaluate("document.activeElement.blur(); setKeyboard(0)")
     # Android slides the view up by most of the keyboard's height at the end of a page.
     page.evaluate("document.getElementById('contact.0.email').focus(); setKeyboard(320, 260)")
     page.wait_for_timeout(450)
