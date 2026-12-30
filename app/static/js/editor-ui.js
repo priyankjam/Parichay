@@ -3,9 +3,8 @@ export const escapeHTML = (text='') => String(text).replace(/[&<>"']/g, c => ({'
 export const icon = (name) => `<svg class="ui-icon ${name.startsWith('arrow-')?'directional':''}" aria-hidden="true" focusable="false"><use href="/static/icons.svg#${escapeHTML(name)}"></use></svg>`;
 export const localeDirection = (language) => ['ur','ar','fa'].includes(language.split('-')[0]) ? 'rtl' : 'ltr';
 export const personalGroups = [
- {key:'basics',title:'basicDetails',fields:['name','age','height','motherTongue']},
- {key:'location',title:'whereYouLive',fields:['city','nativePlace']},
- {key:'morePersonal',title:'morePersonal',fields:['maritalStatus','nationality'],optional:true}
+ {key:'basics',title:'basicDetails',fields:['name','age','height','maritalStatus','motherTongue']},
+ {key:'location',title:'whereYouLive',fields:['city','nativePlace','nationality']}
 ];
 export const sectionSteps = {personal:3,contact:3,education:4,career:4,family:5,culture:6,astrology:6,about:7,partner:7,photos:8};
 export function disclosure(key, title, content, open=false, hint=''){

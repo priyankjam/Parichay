@@ -1,5 +1,7 @@
 import {createDownloadDialog} from './download-dialog.js';
-import {translateAnswers,loadLists} from './choices.js';
+import {translateAnswers,loadLists,pickers} from './choices.js';
+import {createAnswers} from './answers.js';
+import {createChoiceBoxes} from './choice-boxes.js';
 import {createMobileProduct, isMobileProduct, mobileSteps} from './mobile-product.js';
 import { hobbies, hobbyLabel, selectedHobbies, hobbyText } from './hobbies.js';
 import { DocumentStudio, mountPreviewPage } from './document-studio.js';
@@ -16,11 +18,11 @@ const clone = value => structuredClone(value);
 let profile = clone(config.empty), step = 0, visited = new Set([0]), store, previewTimer, previewDeadline, noticeTimer, exporting = false, savedFile = null;
 let saving = false, saveVersion = 0;
 let exportingRevision = 0, revision = 0, cropSource = null, rotation = 0, cropIndex = -1;
-let designRequested = false, resumeStep = null; // Where a returning phone visitor left off, until they choose what to do.
+let designRequested = false, resumeStep = null; // Where a returning visitor left off, until they choose what to do.
 let failedStorage = false, restoring = true, recoveryBlocked = false, deleting = false;
 let previewFocus = null, replacementPhoto = -1;
 let previewZoom = false, designFilter='all', spotlight=false;
-let studio, mobile;
+let studio, mobile, answers;
 const demoPortraits=new Map();
 let genderChange=0;
 async function demoPortrait(gender=profile.gender){
@@ -29,7 +31,7 @@ async function demoPortrait(gender=profile.gender){
  return demoPortraits.get(key);
 }
 async function sampleProfile(){
- const sample=clone(config.demo);sample.gender=profile.gender;sample.language=profile.language;sample.template=profile.template;sample.presentation=clone(profile.presentation);
+ const sample=clone(config.demo);sample.forWhom=profile.forWhom;sample.gender=profile.gender;sample.language=profile.language;sample.template=profile.template;sample.presentation=clone(profile.presentation);
  if(profile.gender==='female'){sample.sections.personal.name=profile.language==='hi'?'अनन्या मेहता':'Ananya Mehta';sample.sections.contact={name:sample.sections.personal.name,email:'ananya@example.com'};}else if(profile.language==='hi'){sample.sections.personal.name='आरव मेहता';sample.sections.contact.name='आरव मेहता';}
  sample.photos=[await demoPortrait(sample.gender)];return sample;
 }
@@ -39,7 +41,7 @@ $('preview-panel').before(previewHome);
 
 
 const steps = [
- ['A thoughtful beginning.','Let’s get started.','Choose your gender and preferred language to get started.','शुरुआत एक परिचय से।','आइए शुरुआत करें।','शुरुआत करने के लिए अपना लिंग और पसंदीदा भाषा चुनें।'],
+ ['A thoughtful beginning.','Let’s get started.','Tell us who the biodata is for, and choose a language.','शुरुआत एक परिचय से।','आइए शुरुआत करें।','बताएँ कि बायोडाटा किसके लिए है, और भाषा चुनें।'],
  ['FIND YOUR EXPRESSION','A style that feels right.','Choose a starting point. You can change designs at any time.','अपनी शैली चुनें','आपकी पसंद की शैली।','यह शुरुआत है। आप डिज़ाइन कभी भी बदल सकते हैं।'],
  ['IN YOUR OWN WORDS','A familiar language.','Create comfortably in the language you prefer.','आपकी अपनी भाषा में','एक परिचित भाषा।','अपनी पसंद की भाषा में सहजता से बायोडाटा बनाएँ।'],
  ['THE ESSENTIALS','Let’s start with you.','Just the details you’d like someone to know. Everything is optional.','ज़रूरी बातें','शुरुआत आपके बारे में।','केवल वह जानकारी भरें जो आप बताना चाहते हैं। सब वैकल्पिक है।'],
@@ -51,7 +53,7 @@ const steps = [
  ['YOUR DESIGN','Choose a style.','Compare designs with your details. Find the one that feels right.','आपका डिज़ाइन','अपनी पसंद का डिज़ाइन चुनें।','अपनी जानकारी के साथ डिज़ाइन देखें और मनपसंद चुनें।'],
  ['A NEW BEGINNING','Ready to make an introduction.','Take one last look. Then choose the format that works for you.','एक नई शुरुआत','परिचय के लिए तैयार।','एक बार फिर देख लें। फिर अपनी पसंद का प्रारूप चुनें।']
 ];
-const navNames = {en:['Gender & language','Style preference','Language','Personal & contact','Education & career','Family','Culture & birth details','About you','Photos','Design & preview','Download & share'],hi:['लिंग और भाषा','शैली','भाषा','व्यक्तिगत और संपर्क','शिक्षा और करियर','परिवार','संस्कृति और जन्म विवरण','आपके बारे में','फ़ोटो','डिज़ाइन और प्रीव्यू','डाउनलोड और साझा करें']};
+const navNames = {en:['Start','Style preference','Language','Personal & contact','Education & career','Family','Culture & birth details','About you','Photos','Design & preview','Download & share'],hi:['शुरुआत','शैली','भाषा','व्यक्तिगत और संपर्क','शिक्षा और करियर','परिवार','संस्कृति और जन्म विवरण','आपके बारे में','फ़ोटो','डिज़ाइन और प्रीव्यू','डाउनलोड और साझा करें']};
 // Keep section IDs stable for existing drafts and bookmarked editor links.
 const stepOrder=[0,1,3,4,5,6,7,8,9,10];
 const normalizeStep=id=>id===2?0:isMobileProduct()&&id===1?9:Math.max(0,Math.min(10,id));
@@ -100,8 +102,8 @@ async function save(){
 function toast(message){clearTimeout(noticeTimer);$('toast').textContent=message;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,5000);}
 function error(message,focus=false){const note=$('form-error');note.textContent=message;note.hidden=!message;if(message&&focus){note.tabIndex=-1;note.focus({preventScroll:true});note.scrollIntoView({block:'center',behavior:'instant'});}}
 function heading(){
- const s=steps[step],o=profile.language==='hi'?3:0;
- return `<p class="step-eyebrow">${s[o]}</p><h1 class="step-heading">${s[o+1]}</h1><p class="step-description">${s[o+2]}</p>`;
+ const s=steps[step],o=profile.language==='hi'?3:0,[name,note]=answers.heading(step)||[s[o+1],s[o+2]];
+ return `<p class="step-eyebrow">${s[o]}</p><h1 class="step-heading">${name}</h1><p class="step-description">${note}</p>`;
 }
 function sectionHasDetails(key){
  if(key==='photos')return profile.photos.length>0;
@@ -118,7 +120,8 @@ function renderNav(){
 }
 function languageChoices(){return `<div class="choice-grid">${[['en','English','Create in English'],['hi','हिन्दी','हिन्दी में बनाएँ']].map(([id,name,desc])=>`<button class="choice-card ${profile.language===id?'selected':''}" data-language="${id}" aria-pressed="${profile.language===id}"><span class="choice-icon">${id==='hi'?'अ':'A'}</span><strong>${name}</strong><small>${desc}</small>${profile.language===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><div class="help-card"><span>अ</span><p>${t('languageNote')}</p></div>`;}
 function startChoices(){
- return `<section class="setup-group"><h2>${t('genderLabel')}</h2><div class="choice-grid gender-choices" role="group" aria-label="${t('genderLabel')}">${[['male','male'],['female','female']].map(([id,key])=>`<button class="choice-card ${profile.gender===id?'selected':''}" data-gender="${id}" aria-pressed="${profile.gender===id}"><span class="choice-icon" aria-hidden="true">${icon('user')}</span><strong>${t(key)}</strong><small>${t('sampleGenderHint')}</small>${profile.gender===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><p class="muted-note">${t('genderOptional')}</p></section><section class="setup-group setup-language"><h2>${profile.language==='hi'?'भाषा':'Language'}</h2>${languageChoices()}</section><button class="text-button start-details" data-step="3">${t('startDetails')} ${icon('arrow-right')}</button><button id="use-demo" class="demo-button">${t('demo')}</button>`;
+ const {say}=answers,known=['son','daughter'].includes(profile.forWhom);
+ return `<section class="setup-group"><h2>${say('Who is it for?','किसके लिए?')}</h2><div class="choice-grid person-choices" role="group" aria-label="${say('Who is it for?','किसके लिए?')}">${[['myself',say('Myself','अपने लिए')],['son',say('My son','मेरे बेटे')],['daughter',say('My daughter','मेरी बेटी')],['other',say('Someone else','किसी और के लिए')]].map(([id,name])=>`<button class="choice-card ${profile.forWhom===id?'selected':''}" data-for-whom="${id}" aria-pressed="${profile.forWhom===id}"><strong>${name}</strong>${profile.forWhom===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div></section>${known?'':`<section class="setup-group"><h2>${t('genderLabel')}</h2><div class="choice-grid gender-choices" role="group" aria-label="${t('genderLabel')}">${[['male','male'],['female','female']].map(([id,key])=>`<button class="choice-card ${profile.gender===id?'selected':''}" data-gender="${id}" aria-pressed="${profile.gender===id}"><span class="choice-icon" aria-hidden="true">${icon('user')}</span><strong>${t(key)}</strong><small>${t('sampleGenderHint')}</small>${profile.gender===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><p class="muted-note">${t('genderOptional')}</p></section>`}<section class="setup-group setup-language"><h2>${profile.language==='hi'?'भाषा':'Language'}</h2>${languageChoices()}</section><button class="text-button start-details" data-step="3">${t('startDetails')} ${icon('arrow-right')}</button><button id="use-demo" class="demo-button">${t('demo')}</button>`;
 }
 function designChoices(){
  const groups=['all','floral','simple','royal','regional','devotional','faith'];
@@ -131,12 +134,26 @@ function fieldVisibility(id,name){
  return `<button type="button" class="field-toggle" data-field-visibility="${esc(id)}" data-field-name="${esc(name)}" aria-label="${esc(name)}: ${t(excluded?'restoreBiodata':'removeBiodata')}" title="${t(excluded?'restoreBiodata':'removeBiodata')}">${icon(excluded?'eye':'eye-off')}<span>${t(excluded?'addBack':'remove')}</span></button>`;
 }
 function fieldMarkup(section,field,entry,index){
- const id=`${section.key}.${index}.${field.key}`, value=entry[field.key]||'', isArea=field.type==='textarea'&&(section.key!=='family'||value.includes('\n')||value.length>200);
+ const id=`${section.key}.${index}.${field.key}`, key=`${section.key}.${field.key}`, name=answers.fieldName(section.key,field.key), value=entry[field.key]||'', isArea=field.type==='textarea'&&(section.key!=='family'||value.includes('\n')||value.length>200);
  if(section.key==='about'&&field.key==='interests')return hobbiesMarkup(id,value);
- const hint=field.key==='height'?t('heightHelp'):field.key==='introduction'?t('aboutHelp'):field.key==='income'?t('incomeHelp'):field.sensitive?t('sensitiveHelp'):'';
- const placeholder=section.key==='family'?t('family_'+field.key):field.key==='name'?(profile.language==='hi'?'जैसे, आरव मेहता':'e.g. Aarav Mehta'):field.key==='height'?'178 cm':field.key==='introduction'?(profile.language==='hi'?'आपके स्वभाव, खुशियों और मूल्यों के बारे में…':'What brings you joy? What do you value? What does a good weekend look like?'):'';
- return `<div class="field ${profile.hiddenFields.includes(id)?'field-excluded':''} ${isArea||section.key==='family'&&field.key==='siblings'?'wide':''}"><div class="field-heading"><label for="${id}">${esc(label(field))}${field.sensitive?`<span class="sensitive-tag">${t('optional')}</span>`:''}</label>${fieldVisibility(id,label(field))}</div>${isArea?`<textarea id="${id}" data-field="${id}" aria-describedby="${id}-error${hint?' '+id+'-hint':''}" maxlength="${field.limit}" placeholder="${esc(placeholder)}" rows="${field.key==='introduction'?5:3}">${esc(value)}</textarea>`:`<input id="${id}" data-field="${id}" aria-describedby="${id}-error${hint?' '+id+'-hint':''}" type="${field.type==='textarea'?'text':field.type}" enterkeyhint="next" value="${esc(value)}" maxlength="${field.limit}" ${field.type==='number'?'min="18" max="120" inputmode="numeric"':''} ${field.type==='email'?'autocomplete="email"':field.type==='tel'?'autocomplete="tel"':section.key==='personal'&&field.key==='name'?'autocomplete="name"':''} placeholder="${esc(placeholder)}">`}${hint?`<p class="field-hint" id="${id}-hint">${esc(hint)}</p>`:''}<p class="inline-error" id="${id}-error" hidden></p></div>`;
+ const hint=field.key==='introduction'?t('aboutHelp'):field.key==='income'?t('incomeHelp'):'';
+ const placeholder=field.key==='introduction'&&answers.who()==='self'?(profile.language==='hi'?'आपके स्वभाव, खुशियों और मूल्यों के बारे में…':'What brings you joy? What do you value? What does a good weekend look like?'):section.key==='family'?t('family_'+field.key):answers.example(section.key,field.key);
+ const described=`aria-describedby="${id}-error${hint?' '+id+'-hint':''}"`;
+ const box=pickers[key]?choiceBox(id,value,field.limit,described):isArea?`<textarea id="${id}" data-field="${id}" ${described} maxlength="${field.limit}" placeholder="${esc(placeholder)}" rows="${field.key==='introduction'?5:3}">${esc(value)}</textarea>`:`<input id="${id}" data-field="${id}" ${described} type="${field.type==='textarea'?'text':field.type}" enterkeyhint="next" value="${esc(value)}" maxlength="${field.limit}" ${field.type==='number'?'min="18" max="120" inputmode="numeric"':''} autocomplete="${field.type==='email'?'email':field.type==='tel'?'tel':key==='personal.name'&&answers.who()==='self'?'name':'off'}" placeholder="${esc(placeholder)}">`;
+ return `<div class="field ${fieldState(id)} ${isArea||['family.siblings','personal.name'].includes(key)?'wide':''}"><div class="field-heading"><label for="${id}">${esc(name)}${field.sensitive?`<span class="sensitive-tag">${t('optional')}</span>`:''}</label>${fieldVisibility(id,name)}</div>${box}${key==='contact.name'?`<div id="m-contact-suggestion">${answers.contactSuggestion()}</div>`:''}${hint?`<p class="field-hint" id="${id}-hint">${esc(hint)}</p>`:''}<p class="inline-error" id="${id}-error" hidden></p></div>`;
 }
+const fieldState=id=>profile.hiddenFields.includes(id)?'field-excluded':'';
+/** A box to type in that also offers answers; anything typed is kept as it is. */
+function choiceBox(id,value,limit,described=''){
+ const field=id.split('.').length===3?`data-field="${id}"`:'';
+ return `<div class="choice-box"><input id="${id}" ${field} data-pick="${id}" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" ${described} autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(value)}" maxlength="${limit}" placeholder="${answers.say('Choose or type','चुनें या लिखें')}"><button type="button" class="choice-open" data-open-choices tabindex="-1" aria-label="${esc(answers.fieldLabel(id))}: ${answers.say('show answers','जवाब दिखाएँ')}">${icon('chevron-down')}</button></div>`;
+}
+/** How this form draws the family questions it shares with the phone form. */
+const familyForm={
+ input:(section,key)=>{const spec=config.sections.find(s=>s.key===section);return `<div class="field-grid">${fieldMarkup(spec,spec.fields.find(f=>f.key===key),profile.sections[section],0)}</div>`;},
+ pick:(id,name,value)=>`<div class="m-field field"><label for="${id}">${esc(name)}</label>${choiceBox(id,value,80)}</div>`,
+ more:fieldVisibility,state:fieldState
+};
 function hobbiesMarkup(id,value){
  const chosen=selectedHobbies(value),extra=chosen.filter(v=>!hobbies.some(h=>h[0]===v));
  const choices=[...hobbies.map(h=>h[0]),...extra];
@@ -144,7 +161,7 @@ function hobbiesMarkup(id,value){
 }
 function updateHobbies(values,focusValue){
  profile.sections.about.interests=hobbyText(values,profile.language);change();
- const container=document.querySelector('.hobby-field');container.outerHTML=hobbiesMarkup('about.0.interests',profile.sections.about.interests);
+ const container=document.querySelector('.hobby-field');container.outerHTML=hobbiesMarkup('about.0.interests',profile.sections.about.interests);answers.addVoice(document.querySelector('.hobby-field'));
  const button=[...document.querySelectorAll('[data-hobby]')].find(b=>b.dataset.hobby===focusValue);
  (button||$('custom-hobby'))?.focus({preventScroll:true});
 }
@@ -158,18 +175,21 @@ function addCustomHobby(){
 }
 function optionalEditor(key,hint=t('optionalGroup')){
  const spec=config.sections.find(s=>s.key===key);
- return disclosure(key,title(spec),sectionEditor(key),disclosureState.get(key)??sectionHasDetails(key),hint);
+ return disclosure(key,title(spec),sectionEditor(key),disclosureState.get(key)??true,hint);
 }
 function entryName(key,entry,i){return entry.degree||entry.role||entry.institution||entry.company||`${t('newEntry')} ${i+1}`;}
 function sectionEditor(key){
  const spec=config.sections.find(s=>s.key===key),hidden=profile.hiddenSections.includes(key),value=profile.sections[key];
  const entries=spec.repeat?value:[value];
- const grid=(fields,entry,i)=>`<div class="field-grid">${fields.map(f=>fieldMarkup(spec,f,entry,i)).join('')}</div>`;
+ const grid=(fields,entry,i)=>`<div class="field-grid">${fields.map(f=>fieldMarkup(spec,f,entry,i)+(key==='personal'&&f.key==='name'?answers.birthDate(fieldVisibility('astrology.0.birthDate',answers.say('Date of birth','जन्म तिथि')),`wide ${fieldState('astrology.0.birthDate')}`):'')).join('')}</div>`;
  return `<section class="section-editor" data-section="${key}"><div class="section-editor-header"><h2>${title(spec)}</h2><label class="hide-section"><input type="checkbox" data-hide="${key}" ${hidden?'checked':''}>${t('hide')}</label></div><p class="muted-note section-hidden-note" ${hidden?'':'hidden'}>${t('sectionHidden')}</p>${entries.map((entry,i)=>{
  let fields;
- if(key==='personal')fields=personalGroups.map(g=>{const markup=grid(spec.fields.filter(f=>g.fields.includes(f.key)),entry,i);return g.optional?disclosure(g.key,t(g.title),markup,disclosureState.get(g.key)??g.fields.some(k=>entry[k]),t('optionalGroup')):`<div class="field-group"><h3>${t(g.title)}</h3>${markup}</div>`;}).join('');
- else if(key==='career')fields=grid(spec.fields.filter(f=>!['income','description'].includes(f.key)),entry,i)+disclosure(`work-${i}`,profile.language==='hi'?'काम और आय के बारे में और':'More about your work & income',grid(spec.fields.filter(f=>['income','description'].includes(f.key)),entry,i),disclosureState.get(`work-${i}`)??Boolean(entry.income||entry.description),t('optionalGroup'));
- else fields=grid(spec.fields,entry,i);
+ if(key==='personal')fields=personalGroups.map(g=>`<div class="field-group"><h3>${t(g.title)}</h3>${grid(g.fields.map(k=>spec.fields.find(f=>f.key===k)),entry,i)}</div>`).join('');
+ else if(key==='career')fields=grid(spec.fields.filter(f=>!['income','description'].includes(f.key)),entry,i)+disclosure(`work-${i}`,profile.language==='hi'?'काम और आय के बारे में और':'More about your work & income',grid(spec.fields.filter(f=>['income','description'].includes(f.key)),entry,i),disclosureState.get(`work-${i}`)??true,t('optionalGroup'));
+ else if(key==='family')fields=answers.parentFields('father',familyForm)+answers.parentFields('mother',familyForm)+answers.siblings(familyForm);
+ else if(key==='contact')fields=grid(['relationship','name','phone','email'].map(k=>spec.fields.find(f=>f.key===k)),entry,i);
+ else if(key==='about')fields=grid(spec.fields.slice(0,1),entry,i)+answers.prompts()+grid(spec.fields.slice(1),entry,i);
+ else fields=grid(spec.fields.filter(f=>f.key!=='birthDate'),entry,i);
  if(!spec.repeat)return fields;
  return `<details class="entry-card" data-entry="${key}:${i}" ${(activeEntries.get(key)??0)===i?'open':''}><summary><span><small>${title(spec)} ${i+1}</small><strong class="entry-name">${esc(entryName(key,entry,i))}</strong></span><span class="disclosure-chevron" aria-hidden="true">${icon('plus')}</span></summary><div class="entry-content">${fields}<div class="entry-actions"><button class="text-button" data-move-entry="${key}:${i}:-1" ${i===0?'disabled':''}>${icon('arrow-up')} ${t('moveUp')}</button><button class="text-button" data-move-entry="${key}:${i}:1" ${i===entries.length-1?'disabled':''}>${icon('arrow-down')} ${t('moveDown')}</button><button class="remove-entry" data-remove-entry="${key}:${i}">${t('remove')}</button></div></div></details>`;
  }).join('')}${spec.repeat&&entries.length<12?`<button class="add-entry" data-add-entry="${key}">${icon('plus')} ${t(key==='education'?'addEducation':'addCareer')}</button>`:''}</section>`;
@@ -205,12 +225,13 @@ function renderStep(focus=false){
  document.body.classList.toggle('spotlight-mode',step===9&&spotlight);
  history.replaceState({...history.state,section:step},'',`#section-${step}`);
  document.body.classList.toggle('design-stage',step===1||step===9);
- const focused=document.activeElement,focusKey=focused?.dataset.template?'[data-template="'+focused.dataset.template+'"]':focused?.dataset.gender?'[data-gender="'+focused.dataset.gender+'"]':focused?.dataset.language?'[data-language="'+focused.dataset.language+'"]':null;
+ const focused=document.activeElement,focusKey=focused?.dataset.template?'[data-template="'+focused.dataset.template+'"]':focused?.dataset.gender?'[data-gender="'+focused.dataset.gender+'"]':focused?.dataset.forWhom?'[data-for-whom="'+focused.dataset.forWhom+'"]':focused?.dataset.language?'[data-language="'+focused.dataset.language+'"]':null;
  translatePage();renderNav();error('');
  let content='';
- if(step===0)content=startChoices();
+ const returning=step===0&&resumeStep!==null;
+ if(step===0)content=returning?answers.welcomeBack((name,note)=>`<h1 class="step-heading">${name}</h1><p class="step-description">${note}</p>`):startChoices();
  if(step===1||step===9)content=(step===9&&spotlight?'<div id="spotlight-stage"></div>':'')+designChoices();
- if(step===3)content=sectionEditor('personal')+`<button class="text-button" data-birth-shortcut>${t('birthShortcut')} ${icon('arrow-right')}</button>`+optionalEditor('contact',t('contactHint'));
+ if(step===3)content=sectionEditor('personal')+optionalEditor('contact',t('contactHint'));
  if(step===4)content=sectionEditor('education')+sectionEditor('career');
  if(step===5)content=sectionEditor('family');
  if(step===6)content=sectionEditor('culture')+sectionEditor('astrology');
@@ -218,14 +239,14 @@ function renderStep(focus=false){
  if(step===8)content=photosEditor();
  if(step===7)content+=disclosure('custom',t('custom'),customEditor(),disclosureState.get('custom')??profile.customSections.length>0,t('customHint'));
  if(step===10)content=exportEditor();
- $('step-content').innerHTML=heading()+(step===9?`<button id="spotlight-toggle" class="button secondary design-mode-toggle" aria-pressed="${spotlight}">${t(spotlight?'galleryMode':'spotlightMode')}</button>`:'')+content;
- placePreview();
+ $('step-content').innerHTML=(returning?'':heading())+(step===9?`<button id="spotlight-toggle" class="button secondary design-mode-toggle" aria-pressed="${spotlight}">${t(spotlight?'galleryMode':'spotlightMode')}</button>`:'')+content;
+ answers.addVoice($('step-content'));placePreview();
  $('step-content').querySelector('h1').tabIndex=-1;
  updateKeyHints();
  document.querySelectorAll('[data-disclosure]').forEach(el=>el.addEventListener('toggle',()=>disclosureState.set(el.dataset.disclosure,el.open)));
  document.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('toggle',()=>{if(el.open){const [key,i]=el.dataset.entry.split(':');activeEntries.set(key,Number(i));}}));
- $('back').disabled=step===0;$('skip').hidden=step>=9;$('next').hidden=step===10;
- $('next').innerHTML=`<span>${step===9?t('nextExport'):t('continue')}</span>${icon('arrow-right')}`;
+ $('back').disabled=step===0;$('skip').hidden=step>=9||returning;$('next').hidden=step===10;
+ $('next').innerHTML=`<span>${returning?answers.say('Continue this biodata','इसी बायोडाटा को आगे बढ़ाएँ'):step===9?t('nextExport'):t('continue')}</span>${icon('arrow-right')}`;
  if(focus){$('step-content').querySelector('h1').focus({preventScroll:true});document.querySelector('.editor-main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
  if(!focus&&focusKey)$('step-content').querySelector(focusKey)?.focus({preventScroll:true});
  renderPreview();updateStatus();syncMobileAction();scrollSelectedCategory();requestAnimationFrame(()=>{centerSelectedDesign();scalePreview();});
@@ -290,7 +311,7 @@ window.addEventListener('popstate',()=>{
  if(history.state?.preview&&!$('preview-dialog').open)openPreview(false);
  if(mobile?.active)mobile.handlePop();
 });
-function syncMobileAction(){ if(mobile?.active){mobile.sync();return;} const button=$('mobile-next');button.disabled=step===10&&(!$('export-consent')?.checked||exporting);button.setAttribute('aria-busy',String(exporting&&step===10));button.textContent=step===10?t(exporting?'loading':'pdf'):step===9?t('nextExport'):t('continue'); }
+function syncMobileAction(){ if(mobile?.active){mobile.sync();return;} const button=$('mobile-next');button.disabled=step===10&&(!$('export-consent')?.checked||exporting);button.setAttribute('aria-busy',String(exporting&&step===10));button.textContent=step===10?t(exporting?'loading':'pdf'):step===9?t('nextExport'):resumeStep!==null?answers.say('Continue this biodata','इसी बायोडाटा को आगे बढ़ाएँ'):t('continue'); }
 function showFieldError(el){
  const key=el.dataset.field?.split('.').at(-1),message=fieldError(key,el.value,t);
  el.setCustomValidity(message);el.setAttribute('aria-invalid',String(Boolean(message)));
@@ -308,7 +329,7 @@ async function setLanguage(language){
  if(profile.language===language&&translateAnswers(profile,language)){change();renderStep();}
 }
 function validateCurrent(){
- if(mobile?.active&&!mobile.validateBirth())return false;
+ if(!answers.validateBirth())return false;
  const invalid=[...$('step-content').querySelectorAll('[data-field]')].filter(el=>showFieldError(el));
  if(invalid.length){error(t('checkFields'));focusField(invalid[0]);return false;}return true;
 }
@@ -316,7 +337,7 @@ function validateForExport(){
  const payload=exportPayload();
  for(const spec of config.sections){const rows=spec.repeat?payload.sections[spec.key]:[payload.sections[spec.key]];
   for(let i=0;i<rows.length;i++)for(const field of spec.fields){if(fieldError(field.key,rows[i][field.key]||'',t)){
-   if(spec.repeat)activeEntries.set(spec.key,i);goTo(mobile?.active&&mobile.stepFor(spec.key,field.key)||sectionSteps[spec.key]);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
+   if(spec.repeat)activeEntries.set(spec.key,i);goTo(field.key==='birthDate'?3:sectionSteps[spec.key]);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(field.key==='birthDate'?'m-birth-day':`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
   }}
  }
  const doc=buildDocument(profile);if(!doc.name&&!doc.sections.length){error(t('noExportDetails'));$('form-error').scrollIntoView({block:'center'});return false;}
@@ -380,8 +401,9 @@ $('preview-zoom').onclick=()=>{
 $('section-jump').onchange=event=>goTo(Number(event.target.value));
 
 // One event path for reusable field components, including entries added at runtime.
+const typedFields=()=>[...$('step-content').querySelectorAll(mobile?.active?'[data-field]':'[data-field],[data-pick],[data-parent-name]')].filter(el=>el.getClientRects().length);
 function updateKeyHints(){
- const fields=[...$('step-content').querySelectorAll('[data-field]')].filter(el=>el.getClientRects().length);
+ const fields=typedFields();
  fields.forEach((el,i)=>el.setAttribute('enterkeyhint',i===fields.length-1?'done':'next'));
 }
 $('step-content').addEventListener('toggle',updateKeyHints,true);
@@ -397,9 +419,10 @@ $('step-content').addEventListener('keydown',event=>{
   const next=event.key==='Home'?0:event.key==='End'?cards.length-1:Math.max(0,Math.min(cards.length-1,i+({ArrowRight:1,ArrowLeft:-1,ArrowDown:2,ArrowUp:-2}[event.key]||0)));
   cards[next].focus({preventScroll:true});cards[next].scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});return;
  }
+ if(event.defaultPrevented)return;
  if(event.key==='Enter'&&event.target.id==='custom-hobby'&&!event.isComposing){event.preventDefault();addCustomHobby();return;}
- if(event.key!=='Enter'||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||!event.target.matches('input[data-field]:not([type=date]):not([type=time])'))return;
- const fields=[...$('step-content').querySelectorAll('[data-field]')].filter(el=>el.getClientRects().length),index=fields.indexOf(event.target);
+ if(event.key!=='Enter'||event.isComposing||event.ctrlKey||event.altKey||event.metaKey||!event.target.matches(mobile?.active?'input[data-field]:not([type=time])':'input:is([data-field],[data-pick],[data-parent-name]):not([type=time])'))return;
+ const fields=typedFields(),index=fields.indexOf(event.target);
  event.preventDefault();if(showFieldError(event.target))return;
  if(fields[index+1])focusField(fields[index+1]);else event.target.blur();
 });
@@ -416,11 +439,11 @@ $('step-content').addEventListener('change',event=>{
 document.addEventListener('click',async event=>{
  const b=event.target.closest('button');if(!b)return;
  if(b.dataset.step!==undefined)goTo(Number(b.dataset.step));
- if(b.hasAttribute('data-birth-shortcut')){disclosureState.set('astrology',true);goTo(6);focusField($('astrology.0.birthDate'));}
  if(b.id==='spotlight-toggle'){spotlight=!spotlight;renderStep();$('spotlight-toggle').focus({preventScroll:true});}
  if(b.dataset.designFilter){designFilter=b.dataset.designFilter;renderStep();document.querySelector(`[data-design-filter="${designFilter}"]`)?.focus({preventScroll:true});}
- if(b.dataset.gender){
-  const token=++genderChange;profile.gender=b.dataset.gender;change();renderStep();
+ if(b.dataset.forWhom)profile.forWhom=b.dataset.forWhom;
+ if(b.dataset.gender||b.dataset.forWhom){
+  const token=++genderChange;profile.gender=b.dataset.gender||{son:'male',daughter:'female'}[profile.forWhom]||profile.gender;change();renderStep();
   if(profile.photos.length){try{
    const [male,female]=await Promise.all([demoPortrait('male'),demoPortrait('female')]);
    if(token!==genderChange)return;
@@ -440,7 +463,7 @@ document.addEventListener('click',async event=>{
   toggleList('hiddenFields',id,excluded);
   document.querySelectorAll('[data-field-visibility]').forEach(control=>{
    if(control.dataset.fieldVisibility!==id)return;
-   control.closest('.field')?.classList.toggle('field-excluded',excluded);
+   control.closest('.field,.m-birth,.m-parent,.m-siblings')?.classList.toggle('field-excluded',excluded);
    const focused=document.activeElement===control,name=control.dataset.fieldName;
    control.innerHTML=`${icon(excluded?'eye':'eye-off')}<span>${t(excluded?'addBack':'remove')}</span>`;
    control.setAttribute('aria-label',`${name}: ${t(excluded?'restoreBiodata':'removeBiodata')}`);
@@ -467,7 +490,7 @@ document.addEventListener('click',async event=>{
  if(b.id==='share-file'&&savedFile){try{if(navigator.canShare?.({files:[savedFile]}))await navigator.share({files:[savedFile],title:'Biodata'});else showShareHelp();}catch(e){if(e.name!=='AbortError')showShareHelp();}}
 });
 function reindexHidden(section,removed){profile.hiddenFields=profile.hiddenFields.flatMap(id=>{if(!id.startsWith(section+'.'))return[id];const parts=id.split('.'),i=Number(parts[1]);if(i===removed)return[];if(i>removed)parts[1]=String(i-1);return[parts.join('.')];});}
-$('next').onclick=()=>{if(validateCurrent())goTo(adjacentStep(1));};
+$('next').onclick=()=>{if(resumeStep!==null){goTo(resumeStep);return;}if(validateCurrent())goTo(adjacentStep(1));};
 $('mobile-next').onclick=()=>{if(step===10)exportFile('pdf');else $('next').click();};
 $('back').onclick=()=>goTo(adjacentStep(-1));$('skip').onclick=()=>goTo(adjacentStep(1));
 $('language').onchange=e=>setLanguage(e.target.value);
@@ -604,6 +627,7 @@ function validateBackup(raw){
 }
 $('import-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>18*1024*1024)throw new Error(t('invalidBackup'));const draft=validateBackup(JSON.parse(await file.text()));confirmAction('restoreTitle','restoreBody','restoreConfirm',()=>{profile=draft;mobile?.reset();resumeStep=null;step=3;visited=new Set([0,3]);recoveryBlocked=false;change();renderStep(true);});}catch(e){toast(e.message||t('invalidBackup'));}event.target.value='';closeDraftMenu();};
 
+function startNew(){confirmAction('newTitle',isMobileProduct()?'newBody':'newBodyComputer','newConfirm',async()=>{const design=profile.template;await emptyDraft();if(designRequested){profile.template=design;renderStep();}window.scrollTo(0,0);});}
 async function initialize(){
  const arrival=performance.getEntriesByType('navigation')[0]?.type,blank=config.startBlank&&arrival!=='back_forward';
  try{store=await openDraftStore();const saved=await store.get();if(blank){await store.clear();if(['en','hi'].includes(saved?.profile?.language))profile.language=saved.profile.language;}else if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
@@ -617,8 +641,8 @@ async function initialize(){
  const reloading=arrival==='reload'||blank,leftOff=step;
  const sectionHash=location.hash.match(/^#section-(\d+)$/);
  if(reloading)step=0;else if(sectionHash)step=normalizeStep(Number(sectionHash[1]));
- // On a phone, never reopen earlier answers unasked: offer to continue or start new.
- if(isMobileProduct()&&arrival!=='back_forward'&&!recoveryBlocked&&hasContent()){resumeStep=leftOff||3;step=0;}
+ // Never reopen earlier answers unasked: offer to continue or start new.
+ if(arrival!=='back_forward'&&!recoveryBlocked&&hasContent()){resumeStep=leftOff||3;step=0;}
  const entryURL=new URL(location.href);entryURL.searchParams.delete('design');entryURL.searchParams.delete('lang');entryURL.hash=`section-${step}`;
  history.replaceState({section:step,...(isMobileProduct()?{mobileDepth:0}:{})},'',entryURL.pathname+entryURL.search+entryURL.hash);
  restoring=false;renderStep();
@@ -631,15 +655,17 @@ async function initialize(){
  }
  document.fonts.ready.then(scalePreview);
 }
+answers=createAnswers({config,profile:()=>profile,change,phone:isMobileProduct,render:()=>mobile?.active?mobile.render():renderStep(),startNew});
+createChoiceBoxes({root:$('step-content'),answers,language:()=>profile.language});
 mobile=createMobileProduct({
- config,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
+ config,answers,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
  status:()=>$('save-status').dataset.state||'ready',previewResult:()=>studio?.cache.get(studio.selected),previewZoom:()=>previewZoom,
  document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,
  designChoices,hobbiesMarkup,customEditor,validateCurrent,openPreview,closePreview,openCrop,exportFile,reindexHidden,
  clearFile:()=>{savedFile=null;},confirmRemove:action=>removeSafely(true,action),
  replacePhoto:index=>{replacementPhoto=index;$('photo-input').value='';$('photo-input').click();},
  removePhoto:index=>removeSafely(true,()=>{profile.photos.splice(index,1);change();renderStep();}),
- resume:()=>resumeStep,startNew:()=>confirmAction('newTitle','newBody','newConfirm',async()=>{const design=profile.template;await emptyDraft();if(designRequested){profile.template=design;renderStep();}window.scrollTo(0,0);}),
+ resume:()=>resumeStep,
  loadSample:()=>confirmAction('demoTitle','demoBody','demoConfirm',async()=>{profile=await sampleProfile();mobile?.reset();resumeStep=null;step=3;revision++;change();renderStep(true);}),
  breakpoint:()=>{step=normalizeStep(step);spotlight=false;renderStep();}
 });
