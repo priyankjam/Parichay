@@ -84,11 +84,11 @@ def phone(app):
 
 # Chromium cannot open a phone keyboard or hear speech in a test, so stand in for both.
 STAND_INS = """(() => {
-  const real = visualViewport, view = new EventTarget(); let keyboard = 0, now;
+  const real = visualViewport, view = new EventTarget(); let keyboard = 0, slid = 0, now;
   Object.defineProperties(view, {height: {get: () => real.height - keyboard}, width: {get: () => real.width},
-    offsetTop: {get: () => real.offsetTop}, offsetLeft: {get: () => 0}, scale: {get: () => real.scale}});
+    offsetTop: {get: () => real.offsetTop + slid}, offsetLeft: {get: () => 0}, scale: {get: () => real.scale}});
   Object.defineProperty(window, 'visualViewport', {get: () => view});
-  window.setKeyboard = height => {keyboard = height; view.dispatchEvent(new Event('resize'));};
+  window.setKeyboard = (height, slide = 0) => {keyboard = height; slid = slide; view.dispatchEvent(new Event('resize'));};
   window.SpeechRecognition = class {start() {now = this;} abort() {window.aborted = true; this.onend();}};
   window.hear = text => {now.onresult({results: [Object.assign([{transcript: text}], {isFinal: true})]}); now.onend(); return now.lang;};
   window.failToHear = error => {now.onerror({error}); now.onend();};
@@ -278,6 +278,12 @@ def test_next_button_and_answer_stay_visible_above_the_keyboard(phone):
         page.evaluate("document.activeElement.blur(); setKeyboard(0)")
         page.wait_for_timeout(50)
         assert page.evaluate("document.querySelector('.m-primary-dock').getBoundingClientRect().bottom") == pytest.approx(740, abs=1)
+    # Android slides the view up by most of the keyboard's height at the end of a page.
+    page.evaluate("document.getElementById('contact.0.email').focus(); setKeyboard(320, 260)")
+    page.wait_for_timeout(450)
+    slid = page.evaluate("document.querySelector('.m-primary-dock').getBoundingClientRect().bottom")
+    assert slid == pytest.approx(740 - 320 + 260, abs=1)
+    page.evaluate("document.activeElement.blur(); setKeyboard(0)")
     page.locator('[id="contact.0.name"]').fill('rajesh sharma')
     page.evaluate("document.getElementById('contact.0.name').focus(); setKeyboard(320)")
     page.wait_for_timeout(450)

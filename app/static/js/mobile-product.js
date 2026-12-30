@@ -228,9 +228,12 @@ export function createMobileProduct(api){
  const edge=document.createElement('i');edge.className='m-edge';edge.setAttribute('aria-hidden','true');document.body.append(edge);
  const typing=()=>document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=range]):not([type=file]):not([type=time])')?document.activeElement:null;
  function keyboardGap(){const v=window.visualViewport;return !v||v.scale>1.05?0:Math.max(0,Math.round(edge.getBoundingClientRect().bottom-v.height-v.offsetTop));}
+ // Near the end of a page Android slides the view up instead of scrolling, so an
+ // open keyboard is recognised by the lost height, not by the gap below the view.
+ function keyboardOpen(){const v=window.visualViewport;return Boolean(v&&v.scale<=1.05&&typing()&&edge.getBoundingClientRect().bottom-v.height>120);}
  let settling=0,lastHeight=0;
  function fitKeyboard(){
-  if(!media.matches)return;const gap=keyboardGap(),open=Boolean(typing())&&gap>120,was=document.body.classList.contains('keyboard-open'),height=Math.round(window.visualViewport?.height||0);
+  if(!media.matches)return;const gap=keyboardGap(),open=keyboardOpen(),was=document.body.classList.contains('keyboard-open'),height=Math.round(window.visualViewport?.height||0);
   document.body.classList.toggle('keyboard-open',open);document.body.style.setProperty('--m-keyboard',`${open?gap:0}px`);
   if(open&&(!was||height!==lastHeight||typing()!==settled))showTyping();lastHeight=height;
  }

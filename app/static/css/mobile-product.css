@@ -27,6 +27,8 @@
  .mobile-product .m-primary-dock{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:25;gap:12px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:#fffcf8f5;border-top:1px solid #e5d9dd;backdrop-filter:blur(8px)}
  .mobile-product .m-primary-dock[hidden],.mobile-product .m-primary-dock button[hidden],.mobile-product #m-review-image[hidden],.mobile-product #m-review-loading[hidden]{display:none!important}
  .m-primary-dock>.button{min-height:52px;font-size:18px;border-radius:12px;flex:1;justify-content:center}#m-primary-action{flex:1.6}.mobile-product .button.primary{background:#6a2945;border-color:#6a2945;color:#fff9f1}.mobile-product .button.secondary{background:#fffdf9;border-color:#bdabb3;color:#613149}.mobile-product .button{min-height:48px;font-size:17px;border-radius:10px}
+ /* Titles receive focus only so screen readers announce the new page; they are not controls. */
+ .mobile-product .m-heading h1:focus{outline:none}
  .m-edge{position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;pointer-events:none}
  /* While typing, the button sits just above the keyboard and the bars scroll away to leave room. */
  .mobile-product.keyboard-open .m-primary-dock{bottom:var(--m-keyboard,0px);padding-block:8px}.mobile-product.keyboard-open .m-primary-dock>.button{min-height:48px}
