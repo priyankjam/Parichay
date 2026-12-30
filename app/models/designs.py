@@ -4,7 +4,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGMA_DESIGNS = json.loads((ROOT / 'biodata_templates/figma.json').read_text())
+# Every other design made for the project; see docs/design-inventory.md.
+PAGE_DESIGNS = json.loads((ROOT / 'biodata_templates/pages.json').read_text())
 FONT_FILES = {
+    'DM Sans': [('DMSans.ttf', '100 1000', 'normal')],
+    'DM Serif': [('DMSerifDisplay.ttf', '400', 'normal')],
     'Inria Sans': [('InriaSans-Regular.ttf', '400', 'normal'), ('InriaSans-Bold.ttf', '700', 'normal')],
     'Figtree': [('Figtree[wght].ttf', '300 900', 'normal')],
     'Poppins': [('Poppins-Medium.ttf', '500', 'normal'), ('Poppins-SemiBold.ttf', '600', 'normal'), ('Poppins-Bold.ttf', '700', 'normal')],
@@ -13,7 +17,7 @@ FONT_FILES = {
 }
 
 def find_design(template):
-    return next((d for d in FIGMA_DESIGNS if d['id'] == template), None)
+    return next((d for d in [*FIGMA_DESIGNS, *PAGE_DESIGNS] if d['id'] == template), None)
 
 
 def design_css(d):

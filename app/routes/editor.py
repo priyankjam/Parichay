@@ -1,6 +1,5 @@
 from flask import Blueprint, Response, current_app, render_template, jsonify, request, url_for
 from app.models.catalog import SECTIONS, TEMPLATES, AVAILABLE_TEMPLATES, empty_profile, demo_profile
-from app.models.collection import COLLECTION
 
 bp = Blueprint('editor', __name__)
 
@@ -40,7 +39,9 @@ def robots():
 
 @bp.get('/create')
 def create():
-    designs = [*COLLECTION, *(d for d in TEMPLATES if not d['id'].startswith('craft-'))]
+    keys = ('id', 'number', 'name', 'hi', 'group', 'color', 'retired', 'thumbnail',
+            'base_template_id', 'variant_sacred_art', 'variant_salutation')
+    designs = [{k: d[k] for k in keys if k in d} for d in TEMPLATES]
     return render_template('editor.html', config_data=dict(startBlank=current_app.config['START_BLANK'], sections=SECTIONS, templates=designs,
                            empty=empty_profile(), demo=demo_profile(), demoPhoto=url_for('static', filename='artwork/demo-portrait.jpg'),
                            demoPhotos={'male': url_for('static', filename='artwork/demo-portrait.jpg'),

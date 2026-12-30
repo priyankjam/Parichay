@@ -1,0 +1,2116 @@
+[
+ {
+  "id": "editorial",
+  "name": "Minimal Editorial",
+  "hi": "मिनिमल एडिटोरियल",
+  "group": "simple",
+  "color": "#2f4945",
+  "ink": "#27302e",
+  "paper": "#ffffff",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    50,
+    48,
+    44,
+    48
+   ],
+   "photo": [
+    128,
+    164
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "row",
+   "subtitle": true,
+   "headings": "rule",
+   "rule": "#b9c6c2",
+   "label": "#5f6d69",
+   "nameGap": 20,
+   "photoLine": "#d5ddda",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "professional",
+  "name": "Modern Professional",
+  "hi": "मॉडर्न प्रोफ़ेशनल",
+  "group": "simple",
+  "color": "#344e6a",
+  "ink": "#26323f",
+  "paper": "#fcfdfe",
+  "body": "DM Sans",
+  "heading": "DM Sans",
+  "page": {
+   "safe": [
+    26,
+    44,
+    40,
+    44
+   ],
+   "photo": [
+    136,
+    136
+   ],
+   "name": 33,
+   "heading": 14,
+   "body": 12.5,
+   "gap": 8,
+   "nameWeight": 700,
+   "layout": "row",
+   "headerFixed": true,
+   "headerHeight": 188,
+   "subtitle": true,
+   "headings": "bar",
+   "tint": "#e6edf4",
+   "career": true,
+   "order": [
+    "career",
+    "personal"
+   ],
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 4,
+   "label": "#5a6b7d",
+   "next": [
+    44,
+    44,
+    40,
+    44
+   ]
+  }
+ },
+ {
+  "id": "warm",
+  "name": "Warm Indian",
+  "hi": "वॉर्म इंडियन",
+  "group": "simple",
+  "color": "#a95739",
+  "ink": "#3d2a22",
+  "paper": "#fff8f1",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    54,
+    46,
+    48,
+    50
+   ],
+   "photo": [
+    136,
+    176
+   ],
+   "name": 38,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": "70pt 70pt 0 0",
+   "photoLine": "#a95739",
+   "headings": "side",
+   "rule": "#e0a98e",
+   "label": "#7d5a4b",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "traditional",
+  "name": "Elegant Traditional",
+  "hi": "एलिगेंट ट्रेडिशनल",
+  "group": "royal",
+  "color": "#763c43",
+  "ink": "#3a2528",
+  "paper": "#fffaf3",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    52,
+    62,
+    52,
+    62
+   ],
+   "photo": [
+    112,
+    140
+   ],
+   "name": 34,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "portrait",
+   "headings": "center",
+   "rule": "#c79a9f",
+   "photoLine": "#8a4a50",
+   "photoRing": true,
+   "nameGap": 14,
+   "bodyWeight": 700,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "ivory",
+  "name": "Premium Ivory",
+  "hi": "प्रीमियम आइवरी",
+  "group": "simple",
+  "color": "#7a6848",
+  "ink": "#3b3427",
+  "paper": "#faf6e9",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "nameFont": "DM Serif",
+  "page": {
+   "safe": [
+    56,
+    50,
+    46,
+    50
+   ],
+   "photo": [
+    138,
+    180
+   ],
+   "name": 38,
+   "heading": 13,
+   "body": 11.5,
+   "gap": 12,
+   "layout": "row",
+   "split": true,
+   "subtitle": true,
+   "headings": "caps",
+   "rule": "#cdbb92",
+   "career": true,
+   "photoLine": "#b59f70",
+   "label": "#7d7056",
+   "labelWidth": 92,
+   "grow": false,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-editorial-ivory",
+  "name": "Editorial Ivory",
+  "hi": "एडिटोरियल आइवरी",
+  "group": "simple",
+  "color": "#6a2945",
+  "ink": "#292329",
+  "paper": "#f8f3ea",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    52,
+    44,
+    46,
+    58
+   ],
+   "photo": [
+    140,
+    184
+   ],
+   "name": 42,
+   "heading": 20,
+   "body": 11.5,
+   "gap": 12,
+   "layout": "row",
+   "subtitle": true,
+   "split": true,
+   "career": true,
+   "headings": "rule",
+   "rule": "#c9aab6",
+   "label": "#75616b",
+   "labelWidth": 92,
+   "grow": false,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-modern-mono",
+  "name": "Modern Mono",
+  "hi": "मॉडर्न मोनो",
+  "group": "simple",
+  "color": "#242629",
+  "ink": "#2b2d30",
+  "paper": "#fafaf7",
+  "body": "DM Sans",
+  "heading": "DM Sans",
+  "page": {
+   "safe": [
+    46,
+    44,
+    44,
+    44
+   ],
+   "photo": [
+    156,
+    196
+   ],
+   "name": 42,
+   "heading": 13,
+   "body": 12.5,
+   "gap": 8,
+   "nameWeight": 700,
+   "layout": "lead",
+   "subtitle": true,
+   "career": true,
+   "headings": "rail",
+   "rule": "#242629",
+   "label": "#666c70",
+   "labelWidth": 104
+  }
+ },
+ {
+  "id": "craft-sage-botanical",
+  "name": "Sage Botanical",
+  "hi": "सेज बोटैनिकल",
+  "group": "floral",
+  "color": "#4e6651",
+  "ink": "#333c34",
+  "paper": "#faf7ee",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    74,
+    46,
+    50,
+    70
+   ],
+   "photo": [
+    144,
+    190
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": 12,
+   "photoLine": "#9db09f",
+   "measure": 350,
+   "labelWidth": 108,
+   "next": [
+    74,
+    46,
+    50,
+    70
+   ],
+   "nextMeasure": 400,
+   "label": "#5d6f5f",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-terracotta-arch",
+  "name": "Terracotta Arch",
+  "hi": "टेराकोटा आर्च",
+  "group": "simple",
+  "color": "#a14f32",
+  "ink": "#4a2f26",
+  "paper": "#fdf6ee",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    62,
+    66,
+    46,
+    66
+   ],
+   "photo": [
+    124,
+    150
+   ],
+   "name": 36,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 218,
+   "photoRadius": "62pt 62pt 0 0",
+   "photoLine": "#b5603f",
+   "headings": "center",
+   "rule": "#dba88f",
+   "next": [
+    56,
+    56,
+    50,
+    56
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-midnight-art-deco",
+  "name": "Midnight Art Deco",
+  "hi": "मिडनाइट आर्ट डेको",
+  "group": "royal",
+  "color": "#20394d",
+  "ink": "#24313c",
+  "paper": "#fbf8f0",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    60,
+    66,
+    62,
+    66
+   ],
+   "photo": [
+    118,
+    118
+   ],
+   "name": 36,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "portrait",
+   "photoRadius": "50%",
+   "photoLine": "#a08550",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "center",
+   "rule": "#bda673",
+   "nameGap": 14,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-paper-and-ink",
+  "name": "Paper & Ink",
+  "hi": "पेपर और इंक",
+  "group": "simple",
+  "color": "#9f5746",
+  "ink": "#2d2925",
+  "paper": "#f8f1e6",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "nameFont": "DM Serif",
+  "page": {
+   "safe": [
+    54,
+    50,
+    46,
+    50
+   ],
+   "photo": [
+    130,
+    130
+   ],
+   "name": 46,
+   "heading": 21,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "row",
+   "subtitle": true,
+   "photoRadius": "50%",
+   "photoLine": "#c99a86",
+   "order": [
+    "about",
+    "personal"
+   ],
+   "measure": 430,
+   "nextMeasure": 430,
+   "label": "#7a675c",
+   "headerInk": "#2d2925",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-southern-kolam",
+  "name": "Southern Kolam",
+  "hi": "दक्षिणी कोलम",
+  "group": "regional",
+  "color": "#a8431a",
+  "ink": "#4a3022",
+  "paper": "#fdf7ec",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    84,
+    62,
+    78,
+    66
+   ],
+   "photo": [
+    128,
+    168
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#c8602f",
+   "photoLineWidth": 2,
+   "nameGap": 24,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-bengal-alpana",
+  "name": "Bengal Alpana",
+  "hi": "बंगाल अल्पना",
+  "group": "regional",
+  "color": "#a8322f",
+  "ink": "#3a2623",
+  "paper": "#fdfaf3",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    140,
+    54,
+    50,
+    60
+   ],
+   "photo": [
+    126,
+    164
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoRadius": 8,
+   "photoLine": "#a8322f",
+   "photoLineWidth": 2,
+   "nameGap": 12,
+   "next": [
+    56,
+    54,
+    50,
+    60
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-gujarat-patola",
+  "name": "Gujarat Patola",
+  "hi": "गुजरात पटोला",
+  "group": "regional",
+  "color": "#853d46",
+  "ink": "#303040",
+  "paper": "#fbf5e9",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    56,
+    46,
+    46,
+    86
+   ],
+   "photo": [
+    142,
+    186
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoLine": "#af823d",
+   "photoLineWidth": 2,
+   "headings": "rule",
+   "rule": "#d5b483",
+   "labelWidth": 122,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-paithani-peacock",
+  "name": "Paithani Peacock",
+  "hi": "पैठणी मयूर",
+  "group": "regional",
+  "color": "#1f5a4c",
+  "ink": "#2b3a35",
+  "paper": "#fbf6ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    62,
+    54,
+    54,
+    56
+   ],
+   "photo": [
+    138,
+    182
+   ],
+   "name": 38,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "bodyWeight": 700,
+   "photoLine": "#ad8a50",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "measure": 352,
+   "labelWidth": 112,
+   "next": [
+    62,
+    56,
+    56,
+    56
+   ],
+   "nextMeasure": 410,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-rajasthani-miniature",
+  "name": "Rajasthani Miniature",
+  "hi": "राजस्थानी मिनिएचर",
+  "group": "regional",
+  "color": "#9b4f4b",
+  "ink": "#3f4a3a",
+  "paper": "#fcf3e5",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    214,
+    56,
+    48,
+    58
+   ],
+   "photo": [
+    122,
+    158
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoRadius": "61pt 61pt 0 0",
+   "photoLine": "#516956",
+   "photoLineWidth": 2,
+   "nameGap": 10,
+   "next": [
+    116,
+    56,
+    48,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-braj-krishna",
+  "name": "Braj Krishna",
+  "hi": "ब्रज कृष्ण",
+  "group": "devotional",
+  "color": "#3e6183",
+  "ink": "#32414f",
+  "paper": "#fbf7ec",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Shri Krishna",
+  "page": {
+   "safe": [
+    60,
+    52,
+    54,
+    54
+   ],
+   "photo": [
+    140,
+    186
+   ],
+   "name": 38,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "bodyWeight": 700,
+   "photoRadius": 8,
+   "photoLine": "#a58a55",
+   "photoLineWidth": 2,
+   "measure": 350,
+   "labelWidth": 112,
+   "next": [
+    60,
+    54,
+    54,
+    54
+   ],
+   "nextMeasure": 410,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-braj-lotus",
+  "name": "Braj Lotus",
+  "hi": "ब्रज कमल",
+  "group": "floral",
+  "color": "#3e6183",
+  "ink": "#32414f",
+  "paper": "#f9f6ec",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    60,
+    48,
+    50,
+    56
+   ],
+   "photo": [
+    144,
+    190
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": 10,
+   "photoLine": "#b27589",
+   "measure": 366,
+   "labelWidth": 112,
+   "nextMeasure": 400,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-ganesha-ivory",
+  "name": "Ganesha Illustrated",
+  "hi": "गणेश चित्रित",
+  "group": "devotional",
+  "color": "#9a5a1e",
+  "ink": "#46301c",
+  "paper": "#fdf8ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Shri Ganesha",
+  "page": {
+   "safe": [
+    188,
+    58,
+    46,
+    60
+   ],
+   "photo": [
+    124,
+    162
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#b98b3d",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "nameGap": 10,
+   "next": [
+    108,
+    58,
+    46,
+    60
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-ivory-saffron",
+  "name": "Ivory & Saffron",
+  "hi": "आइवरी और केसर",
+  "group": "simple",
+  "color": "#b85f1b",
+  "ink": "#46321f",
+  "paper": "#fdf8ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    62,
+    50,
+    52,
+    56
+   ],
+   "photo": [
+    140,
+    184
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "bodyWeight": 700,
+   "photoLine": "#d9772b",
+   "photoLineWidth": 2,
+   "headings": "rule",
+   "rule": "#e9bd8c",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-rama-heritage",
+  "name": "Rama Heritage",
+  "hi": "राम हेरिटेज",
+  "group": "devotional",
+  "color": "#6c4a1f",
+  "ink": "#3c4431",
+  "paper": "#fbf5e6",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Shri Rama",
+  "page": {
+   "safe": [
+    58,
+    50,
+    46,
+    54
+   ],
+   "photo": [
+    138,
+    182
+   ],
+   "name": 38,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "bodyWeight": 700,
+   "photoLine": "#b98b3d",
+   "photoLineWidth": 2,
+   "measure": 345,
+   "labelWidth": 108,
+   "next": [
+    58,
+    52,
+    46,
+    54
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-heritage-parchment",
+  "name": "Heritage Parchment",
+  "hi": "हेरिटेज पार्चमेंट",
+  "group": "royal",
+  "color": "#7a4a1c",
+  "ink": "#43301c",
+  "paper": "#f5e8cd",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    84,
+    64,
+    64,
+    64
+   ],
+   "photo": [
+    128,
+    166
+   ],
+   "name": 38,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "title": {
+    "en": "Bio Data",
+    "hi": "बायोडाटा"
+   },
+   "titleTop": 48,
+   "bodyWeight": 700,
+   "photoLine": "#7c5528",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-sikh-phulkari",
+  "name": "Sikh Phulkari",
+  "hi": "सिख फुलकारी",
+  "group": "faith",
+  "color": "#69364e",
+  "ink": "#3c2731",
+  "paper": "#fdf7ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    92,
+    52,
+    84,
+    56
+   ],
+   "photo": [
+    132,
+    172
+   ],
+   "name": 38,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#ae873d",
+   "photoLineWidth": 2,
+   "nameGap": 14,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-phulkari-ik-onkar",
+  "name": "Phulkari · Ik Onkar",
+  "hi": "फुलकारी · इक ओंकार",
+  "group": "faith",
+  "color": "#69364e",
+  "ink": "#3c2731",
+  "paper": "#fdf7ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Ik Onkar",
+  "page": {
+   "safe": [
+    112,
+    52,
+    76,
+    56
+   ],
+   "photo": [
+    132,
+    172
+   ],
+   "name": 38,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoRadius": 8,
+   "photoLine": "#ae873d",
+   "photoLineWidth": 2,
+   "nameGap": 12,
+   "next": [
+    52,
+    52,
+    76,
+    56
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-phulkari-khanda",
+  "name": "Phulkari · Khanda",
+  "hi": "फुलकारी · खंडा",
+  "group": "faith",
+  "color": "#23406b",
+  "ink": "#2c3344",
+  "paper": "#fdf7ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Khanda",
+  "page": {
+   "safe": [
+    112,
+    70,
+    44,
+    72
+   ],
+   "photo": [
+    122,
+    160
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#ae873d",
+   "photoLineWidth": 2,
+   "nameGap": 12,
+   "labelWidth": 116,
+   "next": [
+    56,
+    70,
+    44,
+    72
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-nikah-nocturne",
+  "name": "Nikah Nocturne",
+  "hi": "निकाह नॉक्टर्न",
+  "group": "faith",
+  "color": "#1f4a3a",
+  "ink": "#26352e",
+  "paper": "#fbf7ea",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    92,
+    100,
+    46,
+    102
+   ],
+   "photo": [
+    96,
+    114
+   ],
+   "name": 31,
+   "heading": 17,
+   "body": 12,
+   "gap": 5.5,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 196,
+   "bodyWeight": 700,
+   "photoRadius": "52pt 52pt 0 0",
+   "photoLine": "#aa8c54",
+   "photoLineWidth": 2,
+   "headings": "center",
+   "rule": "#c9b27f",
+   "labelWidth": 108,
+   "next": [
+    60,
+    60,
+    54,
+    60
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-christian-cathedral-ivory",
+  "name": "Cathedral Ivory",
+  "hi": "कैथेड्रल आइवरी",
+  "group": "faith",
+  "color": "#713c4b",
+  "ink": "#33403a",
+  "paper": "#fcf9ef",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    108,
+    98,
+    48,
+    100
+   ],
+   "photo": [
+    100,
+    120
+   ],
+   "name": 32,
+   "heading": 18,
+   "body": 12,
+   "gap": 6,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 196,
+   "bodyWeight": 700,
+   "photoRadius": "54pt 54pt 0 0",
+   "photoLine": "#ad9565",
+   "photoLineWidth": 2,
+   "headings": "center",
+   "rule": "#cbb98f",
+   "labelWidth": 106,
+   "next": [
+    56,
+    58,
+    52,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-cathedral-cross",
+  "name": "Cathedral · Cross",
+  "hi": "कैथेड्रल · क्रॉस",
+  "group": "faith",
+  "color": "#713c4b",
+  "ink": "#33403a",
+  "paper": "#fcf9ef",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Christian cross",
+  "page": {
+   "safe": [
+    172,
+    108,
+    44,
+    112
+   ],
+   "photo": [
+    104,
+    136
+   ],
+   "name": 31,
+   "heading": 17,
+   "body": 12,
+   "gap": 6,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#ad9565",
+   "photoLineWidth": 2,
+   "nameGap": 22,
+   "labelWidth": 104,
+   "next": [
+    54,
+    58,
+    50,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-jain-ahimsa",
+  "name": "Jain Ahimsa",
+  "hi": "जैन अहिंसा",
+  "group": "faith",
+  "color": "#925037",
+  "ink": "#43302a",
+  "paper": "#fef9ef",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    182,
+    54,
+    48,
+    58
+   ],
+   "photo": [
+    124,
+    162
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoRadius": 14,
+   "photoLine": "#c79a4e",
+   "photoLineWidth": 2,
+   "nameGap": 10,
+   "next": [
+    110,
+    54,
+    48,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-dhamma-lotus",
+  "name": "Dhamma Lotus",
+  "hi": "धम्म कमल",
+  "group": "faith",
+  "color": "#384e70",
+  "ink": "#303b4b",
+  "paper": "#fbf7ed",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    60,
+    48,
+    46,
+    56
+   ],
+   "photo": [
+    142,
+    188
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": 10,
+   "photoLine": "#a57b36",
+   "photoLineWidth": 1.5,
+   "measure": 350,
+   "labelWidth": 110,
+   "nextMeasure": 410,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-dhamma-wheel",
+  "name": "Dhamma · Wheel",
+  "hi": "धम्म · चक्र",
+  "group": "faith",
+  "color": "#8a6223",
+  "ink": "#303b4b",
+  "paper": "#fbf7ed",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Dharma wheel",
+  "page": {
+   "safe": [
+    122,
+    54,
+    48,
+    56
+   ],
+   "photo": [
+    128,
+    166
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#a57b36",
+   "photoLineWidth": 2,
+   "nameGap": 12,
+   "measure": 410,
+   "next": [
+    56,
+    54,
+    48,
+    56
+   ],
+   "nextMeasure": 430,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-ambedkarite-blue",
+  "name": "Ambedkarite Blue",
+  "hi": "आंबेडकराइट ब्लू",
+  "group": "faith",
+  "color": "#1d4a88",
+  "ink": "#27323f",
+  "paper": "#fbfcfe",
+  "body": "Figtree",
+  "heading": "DM Sans",
+  "invocation": "Dr. B. R. Ambedkar",
+  "page": {
+   "safe": [
+    22,
+    40,
+    50,
+    172
+   ],
+   "photo": [
+    116,
+    152
+   ],
+   "name": 30,
+   "heading": 17,
+   "body": 12.5,
+   "gap": 8,
+   "nameWeight": 700,
+   "layout": "row",
+   "headerFixed": true,
+   "headerHeight": 152,
+   "subtitle": true,
+   "headerGap": 42,
+   "headerInk": "#ffffff",
+   "subtitleInk": "#d8e4f4",
+   "photoLine": "#c9a24d",
+   "photoLineWidth": 2,
+   "career": true,
+   "order": [
+    "career",
+    "personal"
+   ],
+   "headings": "rule",
+   "rule": "#a9c0de",
+   "bodyInset": -128,
+   "next": [
+    44,
+    44,
+    44,
+    44
+   ]
+  }
+ },
+ {
+  "id": "craft-equality-blue",
+  "name": "Equality Blue",
+  "hi": "इक्वैलिटी ब्लू",
+  "group": "faith",
+  "color": "#1d4a88",
+  "ink": "#27323f",
+  "paper": "#f9fbfe",
+  "body": "Figtree",
+  "heading": "DM Sans",
+  "page": {
+   "safe": [
+    56,
+    46,
+    46,
+    66
+   ],
+   "photo": [
+    144,
+    188
+   ],
+   "name": 37,
+   "heading": 17,
+   "body": 12.5,
+   "gap": 8,
+   "nameWeight": 700,
+   "photoLine": "#c9a24d",
+   "photoLineWidth": 2,
+   "headings": "bar",
+   "tint": "#e6eef8",
+   "career": true,
+   "order": [
+    "career",
+    "personal"
+   ]
+  }
+ },
+ {
+  "id": "craft-ambedkarite-jai-bhim",
+  "name": "Ambedkarite Blue · Jai Bhim",
+  "hi": "आंबेडकराइट ब्लू · जय भीम",
+  "group": "faith",
+  "color": "#1d4a88",
+  "ink": "#27323f",
+  "paper": "#fbfcfe",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "invocation": "Dr. B. R. Ambedkar",
+  "page": {
+   "safe": [
+    180,
+    54,
+    46,
+    56
+   ],
+   "photo": [
+    122,
+    158
+   ],
+   "name": 34,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6,
+   "greeting": "जय भीम",
+   "layout": "center",
+   "bodyWeight": 700,
+   "photoLine": "#c9a24d",
+   "photoLineWidth": 2,
+   "nameGap": 10,
+   "next": [
+    56,
+    54,
+    46,
+    56
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "craft-equality-jai-bhim",
+  "name": "Equality Blue · Jai Bhim",
+  "hi": "इक्वैलिटी ब्लू · जय भीम",
+  "group": "faith",
+  "color": "#1d4a88",
+  "ink": "#27323f",
+  "paper": "#f9fbfe",
+  "body": "Figtree",
+  "heading": "DM Sans",
+  "page": {
+   "safe": [
+    96,
+    46,
+    50,
+    48
+   ],
+   "photo": [
+    144,
+    188
+   ],
+   "name": 37,
+   "heading": 17,
+   "body": 12.5,
+   "gap": 8,
+   "nameWeight": 700,
+   "title": {
+    "en": "जय भीम",
+    "hi": "जय भीम"
+   },
+   "titleTop": 13,
+   "titleSize": 24,
+   "titleInk": "#ffffff",
+   "photoLine": "#c9a24d",
+   "photoLineWidth": 2,
+   "next": [
+    48,
+    46,
+    50,
+    48
+   ]
+  }
+ },
+ {
+  "id": "vivah-maroon",
+  "name": "Royal Maroon",
+  "hi": "रॉयल मरून",
+  "group": "royal",
+  "color": "#8b1a1a",
+  "ink": "#3c2420",
+  "paper": "#fffaf4",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    62,
+    54,
+    44,
+    54
+   ],
+   "photo": [
+    108,
+    108
+   ],
+   "name": 31,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 158,
+   "headerGap": 36,
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 3,
+   "headerInk": "#ffffff",
+   "nameGap": 0,
+   "headings": "rule",
+   "next": [
+    48,
+    54,
+    44,
+    54
+   ],
+   "rule": "#dcb5a8",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-ivory",
+  "name": "Ivory Classic",
+  "hi": "आइवरी क्लासिक",
+  "group": "royal",
+  "color": "#8b1a1a",
+  "ink": "#3a2010",
+  "paper": "#f9f1e2",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    60,
+    62,
+    54,
+    62
+   ],
+   "photo": [
+    116,
+    116
+   ],
+   "name": 35,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "portrait",
+   "bodyWeight": 700,
+   "photoRadius": "50%",
+   "photoLine": "#8b1a1a",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "center",
+   "rule": "#c98f80",
+   "nameGap": 12,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-midnight",
+  "name": "Midnight",
+  "hi": "मिडनाइट",
+  "group": "royal",
+  "color": "#ecd59a",
+  "ink": "#f3edd8",
+  "paper": "#0d0b3a",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    98,
+    58,
+    50,
+    58
+   ],
+   "photo": [
+    118,
+    118
+   ],
+   "name": 35,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6.5,
+   "layout": "portrait",
+   "photoRadius": "50%",
+   "photoLine": "#ecd59a",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "center",
+   "rule": "#ecd59a",
+   "nameGap": 12,
+   "next": [
+    56,
+    58,
+    50,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-emerald",
+  "name": "Emerald Grace",
+  "hi": "एमराल्ड ग्रेस",
+  "group": "royal",
+  "color": "#e8cf8c",
+  "ink": "#f1efdc",
+  "paper": "#0a3828",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    98,
+    58,
+    50,
+    58
+   ],
+   "photo": [
+    118,
+    118
+   ],
+   "name": 35,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6.5,
+   "layout": "portrait",
+   "photoRadius": "50%",
+   "photoLine": "#e8cf8c",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "center",
+   "rule": "#e8cf8c",
+   "nameGap": 12,
+   "next": [
+    56,
+    58,
+    50,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-champagne",
+  "name": "Champagne Gold",
+  "hi": "शैंपेन गोल्ड",
+  "group": "royal",
+  "color": "#856508",
+  "ink": "#3d351e",
+  "paper": "#fffdf6",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    62,
+    54,
+    44,
+    54
+   ],
+   "photo": [
+    108,
+    108
+   ],
+   "name": 31,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 158,
+   "headerGap": 36,
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 3,
+   "headerInk": "#ffffff",
+   "nameGap": 0,
+   "headings": "rule",
+   "next": [
+    48,
+    54,
+    44,
+    54
+   ],
+   "rule": "#dfcb8c",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-slate",
+  "name": "Slate Blue",
+  "hi": "स्लेट ब्लू",
+  "group": "royal",
+  "color": "#28405a",
+  "ink": "#26313d",
+  "paper": "#fafcfe",
+  "body": "Figtree",
+  "heading": "DM Sans",
+  "page": {
+   "safe": [
+    62,
+    54,
+    44,
+    54
+   ],
+   "photo": [
+    108,
+    108
+   ],
+   "name": 31,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 158,
+   "headerGap": 36,
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 3,
+   "headerInk": "#ffffff",
+   "nameGap": 0,
+   "headings": "rule",
+   "next": [
+    48,
+    54,
+    44,
+    54
+   ],
+   "rule": "#b5c6d8"
+  }
+ },
+ {
+  "id": "vivah-blush",
+  "name": "Blush Floral",
+  "hi": "ब्लश फ्लोरल",
+  "group": "floral",
+  "color": "#b25a48",
+  "ink": "#4a302a",
+  "paper": "#fff9f6",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    62,
+    54,
+    44,
+    54
+   ],
+   "photo": [
+    108,
+    108
+   ],
+   "name": 31,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 158,
+   "headerGap": 36,
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 3,
+   "headerInk": "#ffffff",
+   "nameGap": 0,
+   "headings": "rule",
+   "next": [
+    48,
+    54,
+    44,
+    54
+   ],
+   "rule": "#eec3b6",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "vivah-obsidian",
+  "name": "Obsidian",
+  "hi": "ऑब्सीडियन",
+  "group": "royal",
+  "color": "#e2c27e",
+  "ink": "#f2eadb",
+  "paper": "#151110",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    98,
+    58,
+    50,
+    58
+   ],
+   "photo": [
+    118,
+    118
+   ],
+   "name": 35,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 6.5,
+   "layout": "portrait",
+   "photoRadius": "50%",
+   "photoLine": "#e2c27e",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "center",
+   "rule": "#e2c27e",
+   "nameGap": 12,
+   "next": [
+    56,
+    58,
+    50,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "studio-minimal",
+  "name": "Studio Minimal",
+  "hi": "स्टूडियो मिनिमल",
+  "group": "simple",
+  "color": "#1d4ed8",
+  "ink": "#1f2937",
+  "paper": "#ffffff",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    44,
+    56,
+    42,
+    56
+   ],
+   "photo": [
+    138,
+    138
+   ],
+   "name": 36,
+   "heading": 17,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "portrait",
+   "subtitle": true,
+   "photoRadius": "50%",
+   "photoLine": "#ffffff",
+   "photoLineWidth": 5,
+   "headings": "rule",
+   "rule": "#d5dbe5",
+   "headerInk": "#111827",
+   "subtitleInk": "#4b5563",
+   "nameGap": 14,
+   "label": "#5b6472",
+   "headerFixed": true,
+   "headerHeight": 222,
+   "headerGap": 14,
+   "headerBare": 158,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "studio-rajwadi",
+  "name": "Rajwadi",
+  "hi": "राजवाड़ी",
+  "group": "royal",
+  "color": "#7a1022",
+  "ink": "#3d0511",
+  "paper": "#fdf6f0",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    116,
+    44,
+    90,
+    44
+   ],
+   "photo": [
+    140,
+    180
+   ],
+   "name": 36,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "title": {
+    "en": "विवाह परिचय पत्र",
+    "hi": "विवाह परिचय पत्र"
+   },
+   "titleTop": 42,
+   "titleSize": 23,
+   "titleInk": "#ecd189",
+   "bodyWeight": 700,
+   "photoLine": "#b8923a",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "headings": "rule",
+   "rule": "#d8bb78",
+   "next": [
+    64,
+    44,
+    50,
+    44
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "studio-flora",
+  "name": "Flora",
+  "hi": "फ्लोरा",
+  "group": "floral",
+  "color": "#2f6f6d",
+  "ink": "#2c3a38",
+  "paper": "#fdf8f7",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    18,
+    56,
+    44,
+    56
+   ],
+   "photo": [
+    104,
+    104
+   ],
+   "name": 32,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "nameMeasure": 350,
+   "layout": "portrait",
+   "headerFixed": true,
+   "headerHeight": 190,
+   "headerGap": 22,
+   "photoRadius": "50%",
+   "photoLine": "#2f6f6d",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "subtitle": true,
+   "subtitleInk": "#9b5e57",
+   "headings": "center",
+   "rule": "#e2b7b0",
+   "next": [
+    48,
+    56,
+    46,
+    56
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "studio-editorial",
+  "name": "Magazine Editorial",
+  "hi": "मैगज़ीन एडिटोरियल",
+  "group": "simple",
+  "color": "#111827",
+  "ink": "#1f2937",
+  "paper": "#fafafa",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    50,
+    40,
+    42,
+    244
+   ],
+   "photo": [
+    186,
+    250
+   ],
+   "name": 30,
+   "heading": 18,
+   "body": 12,
+   "gap": 8,
+   "layout": "panel",
+   "subtitle": true,
+   "headerInk": "#ffffff",
+   "subtitleInk": "#ecc866",
+   "headings": "rule",
+   "rule": "#daa520",
+   "labelWidth": 98,
+   "next": [
+    46,
+    44,
+    42,
+    56
+   ],
+   "nameGap": 16,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "studio-classic",
+  "name": "Classic Navy",
+  "hi": "क्लासिक नेवी",
+  "group": "royal",
+  "color": "#003366",
+  "ink": "#0a1628",
+  "paper": "#f4f7fb",
+  "body": "DM Sans",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    16,
+    46,
+    54,
+    46
+   ],
+   "photo": [
+    118,
+    146
+   ],
+   "name": 37,
+   "heading": 18,
+   "body": 12.5,
+   "gap": 8,
+   "layout": "lead",
+   "headerFixed": true,
+   "headerHeight": 146,
+   "headerGap": 36,
+   "subtitle": true,
+   "headerInk": "#ecd58f",
+   "subtitleInk": "#dbe5f1",
+   "photoLine": "#c8a951",
+   "photoLineWidth": 2,
+   "headings": "rule",
+   "rule": "#c8a951",
+   "next": [
+    48,
+    46,
+    44,
+    46
+   ],
+   "nameGap": 0,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "shaadi-minimal-ivory",
+  "name": "Minimal Ivory",
+  "hi": "मिनिमल आइवरी",
+  "group": "simple",
+  "color": "#94692f",
+  "ink": "#45382a",
+  "paper": "#fdf9f1",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    62,
+    56,
+    54,
+    56
+   ],
+   "photo": [
+    142,
+    186
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": 14,
+   "photoLine": "#d8bb8c",
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "shaadi-floral-soft",
+  "name": "Floral Soft",
+  "hi": "फ्लोरल सॉफ्ट",
+  "group": "floral",
+  "color": "#a04f5a",
+  "ink": "#463538",
+  "paper": "#fdf6f2",
+  "body": "Figtree",
+  "heading": "DM Serif",
+  "page": {
+   "safe": [
+    60,
+    54,
+    52,
+    54
+   ],
+   "photo": [
+    142,
+    186
+   ],
+   "name": 40,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoRadius": 14,
+   "photoLine": "#d99aa2",
+   "measure": 358,
+   "nextMeasure": 440,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "shaadi-royal-maroon",
+  "name": "Maroon & Gold",
+  "hi": "मरून और गोल्ड",
+  "group": "royal",
+  "color": "#ecd08a",
+  "ink": "#f8ecd6",
+  "paper": "#6b1020",
+  "body": "Inria Sans",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    142,
+    56,
+    52,
+    58
+   ],
+   "photo": [
+    124,
+    162
+   ],
+   "name": 36,
+   "heading": 19,
+   "body": 12.5,
+   "gap": 7,
+   "layout": "center",
+   "photoRadius": 10,
+   "photoLine": "#cfaf4d",
+   "photoLineWidth": 2,
+   "photoRing": true,
+   "nameGap": 12,
+   "next": [
+    58,
+    56,
+    52,
+    58
+   ],
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ },
+ {
+  "id": "shaadi-botanical-ink",
+  "name": "Botanical Ink",
+  "hi": "बोटैनिकल इंक",
+  "group": "floral",
+  "color": "#2f3a33",
+  "ink": "#363b37",
+  "paper": "#fbf9f4",
+  "body": "Figtree",
+  "heading": "Tiro Sanskrit",
+  "page": {
+   "safe": [
+    74,
+    48,
+    48,
+    76
+   ],
+   "photo": [
+    140,
+    184
+   ],
+   "name": 38,
+   "heading": 20,
+   "body": 12.5,
+   "gap": 8,
+   "photoLine": "#4a4f4a",
+   "measure": 346,
+   "labelWidth": 106,
+   "nextMeasure": 380,
+   "headingWeight": 400,
+   "nameWeight": 400
+  }
+ }
+]

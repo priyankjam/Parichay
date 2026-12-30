@@ -1,7 +1,7 @@
 // Human-editable UI dictionaries. User-authored content is never translated.
 export const words = {
   "en": {
-    "category_floral":"Floral", "category_simple":"Simple", "category_ganesha":"Ganesha",
+    "category_floral":"Floral", "category_simple":"Simple", "category_royal":"Royal", "category_regional":"Regional art", "category_devotional":"Devotional", "category_faith":"Faith & community",
     "thumbnailSampleUpdating": "Sample · adding your details…",
     "thumbnailSampleError": "Sample · select to retry preview",
     "removeBiodata": "Remove from biodata (keeps your value)",
@@ -228,7 +228,7 @@ export const words = {
     "previewProcessing": "Included details are processed temporarily to preview and download. Nothing is published."
   },
   "hi": {
-    "category_floral":"फूलों वाले", "category_simple":"सादे", "category_ganesha":"गणेश जी",
+    "category_floral":"फूलों वाले", "category_simple":"सादे", "category_royal":"शाही", "category_regional":"क्षेत्रीय कला", "category_devotional":"भक्ति", "category_faith":"धर्म और समुदाय",
     "thumbnailSampleUpdating": "नमूना · आपकी जानकारी जुड़ रही है…",
     "thumbnailSampleError": "नमूना · प्रीव्यू के लिए चुनें",
     "removeBiodata": "बायोडाटा से हटाएँ (जानकारी सुरक्षित रहेगी)",

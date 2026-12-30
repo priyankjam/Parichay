@@ -1,6 +1,6 @@
 # Parichay
 
-A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 14 document designs from the owner’s Figma file, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
+A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 66 document designs, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
 
 ## Run locally
 
@@ -35,7 +35,7 @@ The product UI uses **Paper & Plum**: warm paper surfaces, plum actions, editori
 - Optional contact, culture, astrology, income and partner groups open on demand. Personal details use meaningful groups; About focuses on your introduction. Custom sections live in Design.
 - Collapsible education/career entries have named summaries and move controls. Removing filled entries, photos or custom content asks for confirmation. Reordering preserves hidden-field flags.
 - Inline validation links export errors back to the relevant field. Export review lists included sections, design, language and photos; PDF is the primary format. Progress counts sections containing details, not mandatory completion.
-- Forty-seven selectable designs across the original, illustrated, contemporary, regional and cultural collections; two retired designs remain compatible with saved drafts. Shared category filters and full-bleed thumbnails in both design steps, gender-aware sample portraits, and instant template switching. Template selection never sets cultural information.
+- Sixty-six selectable designs in six categories. Shared category filters and full-bleed thumbnails in both design steps, gender-aware sample portraits, and instant template switching. Template selection never sets cultural information.
 - Repeatable education and career entries; three consistent optional family inputs for father, mother and siblings; expanded optional culture/astrology sections and optional contact/partner information. Interests offer translated choices and up to five selections.
 - Per-field inclusion and section hiding; custom sections and custom fields.
 - Five photos, local crop/zoom/position/rotation, primary-photo selection, image validation and compression. No appearance manipulation.
@@ -78,7 +78,7 @@ The design studio requests escaped HTML and lays out fixed-ratio A4 sheets in th
 
 ### Offered designs
 
-The 14 offered designs are the owner's Figma pages: full artwork, a `label : value` column and a portrait. `services/figma_documents.py` arranges the answers, `figma.json` (`page`) holds each page's safe area and type sizes, and `css/figma-pages.css` holds the layout. A usual biodata tightens slightly to stay on one page; a longer one continues on the same artwork. `OFFERED` in `models/catalog.py` decides which designs can be chosen. All other designs remain in the project, so older drafts still open in them. Rebuild sample pictures with `python scripts/build_figma_gallery.py`.
+All 66 designs made for the project are offered for the owner's review; `docs/design-inventory.md` lists each one with its number and origin. `services/page_documents.py` arranges the answers and `css/pages.css` holds the layouts. `figma.json` and `pages.json` (`page`) hold each design's safe area, type sizes and header style. A usual biodata fits one page: text grows a little to use spare room or tightens a little to stay on the sheet. A longer one continues on a quieter version of the same artwork. Add an ID to `RETIRED` in `models/catalog.py` to stop offering a design; drafts already using it still open. Rebuild artwork with `python scripts/build_page_artwork.py` and sample pictures with `python scripts/build_gallery.py` (both accept `--only id,id`).
 
 ### Routes
 

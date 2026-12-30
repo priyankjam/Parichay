@@ -30,7 +30,7 @@ def test_identity_does_not_select_design_or_header():
 
 
 def test_each_card_has_one_fixed_version_and_ltr_layout():
-    assert len(COLLECTION) == 30 and len(TEMPLATES) == 49
+    assert len(COLLECTION) == 30
     for d in COLLECTION:
         result=resolve_presentation(d,{'sacred_art':'cross','direction':'rtl','salutation':True})
         assert result['id']==d['variant_sacred_art']

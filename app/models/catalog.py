@@ -49,18 +49,16 @@ TEMPLATES = [
 ]
 
 
-from app.models.designs import FIGMA_DESIGNS
-TEMPLATES.extend(FIGMA_DESIGNS)
 from app.models.collection import COLLECTION
-TEMPLATES.extend(COLLECTION)
-from app.models.repair import REGISTRY as REPAIR_DESIGNS
-# The designs offered for a new choice. Every other ID stays in the project, so an
-# existing draft still opens in it; add an ID here to offer that design again.
-OFFERED = {design['id'] for design in FIGMA_DESIGNS}
-for template in TEMPLATES:
-    repaired = REPAIR_DESIGNS[template['id']]
-    template['designSubtitle'] = repaired.get('subtitle', repaired.get('variant_family', ''))
-    template['retired'] = repaired.get('retired', False) or template['id'] not in OFFERED
+from app.models.designs import FIGMA_DESIGNS, PAGE_DESIGNS
+# Older entries keep their stored choices; the page files decide how each one looks.
+_known = {template['id']: template for template in [*TEMPLATES, *COLLECTION]}
+TEMPLATES = [{**_known.get(design['id'], {}), **design} for design in [*FIGMA_DESIGNS, *PAGE_DESIGNS]]
+# Add an ID here to stop offering a design. A draft already using it still opens.
+RETIRED = set()
+for number, template in enumerate(TEMPLATES, 1):
+    template['number'] = number
+    template['retired'] = template['id'] in RETIRED
     template['thumbnail'] = f"/static/artwork/thumbnails/{template['id']}.webp"
 
 # Retired IDs can still restore an existing draft, but cannot be newly selected.

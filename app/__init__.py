@@ -42,7 +42,7 @@ def create_app(test_config=None):
         # files, errors and any page added later stay out by default.
         if request.endpoint not in ('editor.index', 'editor.privacy') or response.status_code != 200:
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
-        if request.path.startswith(('/static/artwork/collection-v1/', '/static/artwork/collection-gallery-v1/', '/static/artwork/collection-gallery-v2/', '/static/artwork/repair-gallery-v2/', '/static/artwork/figma-gallery-v1/')):
+        if request.path.startswith(('/static/artwork/collection-v1/', '/static/artwork/collection-gallery-v1/', '/static/artwork/collection-gallery-v2/', '/static/artwork/repair-gallery-v2/', '/static/artwork/design-gallery-v1/')):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         elif request.path.startswith('/static/fonts/'):
             response.headers['Cache-Control'] = 'public, max-age=86400'

@@ -753,7 +753,7 @@
     "node": "1:965",
     "name": "Ganesha Ivory",
     "hi": "गणेश आइवरी",
-    "group": "ganesha",
+    "group": "devotional",
     "color": "#9f6320",
     "ink": "#121212",
     "padding": [
@@ -830,7 +830,7 @@
     "node": "1:1048",
     "name": "Ganesha Rose",
     "hi": "गणेश रोज़",
-    "group": "ganesha",
+    "group": "devotional",
     "color": "#a7785a",
     "ink": "#2f2f2f",
     "padding": [
@@ -942,7 +942,7 @@
     "node": "1:1137",
     "name": "Ganesha Maroon",
     "hi": "गणेश मरून",
-    "group": "ganesha",
+    "group": "devotional",
     "color": "#d29464",
     "ink": "#ffe0a9",
     "padding": [
@@ -1025,7 +1025,7 @@
     "node": "1:1217",
     "name": "Ganesha Festive",
     "hi": "गणेश उत्सव",
-    "group": "ganesha",
+    "group": "devotional",
     "color": "#d29464",
     "ink": "#ffe0a9",
     "padding": [

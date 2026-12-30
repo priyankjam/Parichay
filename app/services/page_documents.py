@@ -1,0 +1,196 @@
+"""Every biodata page: full-page artwork, `label : value` rows and a portrait.
+
+The layout follows the owner's Figma pages. Sizes are in points because those
+frames are A4 at 595 units wide.
+"""
+import base64
+import re
+from copy import deepcopy
+from functools import lru_cache
+from pathlib import Path
+
+from flask import current_app, render_template, url_for
+
+from app.models.designs import FONT_FILES, find_design
+from app.services.collection import SCRIPT_FONTS, file_uri
+
+# Reading order of the original pages: birth and community first, then home and work.
+PERSONAL = ['birthDate', 'birthTime', 'birthPlace', 'age', 'height', 'religion', 'community', 'caste', 'subCaste',
+            'gotra', 'rashi', 'nakshatra', 'manglik', 'motherTongue', 'maritalStatus', 'city', 'nativePlace', 'nationality']
+WORDS = {
+    'en': dict(personal='Personal Details', family='Family Details', contact='Contact Details', heading='Bio Data',
+               education='Education', work='Occupation', career='Education & Career', income='Income', father='Father’s Name', mother='Mother’s Name',
+               continued='continued', page='Page', another='Another glimpse', photo='Profile photo', extra='Additional photo',
+               manglik='Manglik', about_work='About my work'),
+    'hi': dict(personal='व्यक्तिगत विवरण', family='पारिवारिक विवरण', contact='संपर्क विवरण', heading='बायोडाटा',
+               education='शिक्षा', work='व्यवसाय', career='शिक्षा और करियर', income='आय', father='पिता का नाम', mother='माता का नाम',
+               continued='जारी', page='पृष्ठ', another='एक और झलक', photo='प्रोफ़ाइल फ़ोटो', extra='अतिरिक्त फ़ोटो',
+               manglik='मांगलिक', about_work='काम के बारे में'),
+}
+
+
+@lru_cache(maxsize=32)
+def image_uri(filename):
+    return 'data:image/jpeg;base64,' + base64.b64encode(Path(filename).read_bytes()).decode('ascii')
+
+
+def arrange(document, page=None):
+    """Regroup visible answers as the Figma pages do. Entered words are never altered."""
+    page = page or {}
+    words = WORDS[document['language']]
+    groups = {s['key']: s['groups'] for s in document['sections']}
+    row = lambda key, label, value, prose=False: dict(key=key, label=label, value=value, prose=prose)
+    facts = {r['key']: r for key in ('personal', 'culture', 'astrology') for g in groups.get(key, []) for r in g}
+    personal = [dict(facts[k], label=words.get(k, facts[k]['label'])) for k in PERSONAL if k in facts]
+    # Some designs give study and work a section of their own.
+    career = [] if page.get('career') else personal
+    for entry in groups.get('education', []):
+        career.append(row('education', words['education'], ', '.join(r['value'] for r in entry)))
+    for entry in groups.get('career', []):
+        job = [r['value'] for r in entry if r['key'] in ('role', 'company', 'location')]
+        if job:
+            career.append(row('career', words['work'], ', '.join(job)))
+        for r in entry:
+            if r['key'] == 'income':
+                career.append(dict(r, label=words['income']))
+            elif r['key'] == 'description':
+                career.append(dict(r, label=words['about_work']))
+    family = []
+    for r in (r for g in groups.get('family', []) for r in g):
+        # The form stores "Name · Work"; the Figma page gives each its own line.
+        parts = [p.strip() for p in r['value'].split(' · ')]
+        if r['key'] in ('father', 'mother') and len(parts) == 2 and all(parts) and '\n' not in r['value']:
+            family += [row(r['key'], words[r['key']], parts[0]), row(r['key'] + 'Work', words['work'], parts[1])]
+        else:
+            family.append(dict(r, prose=len(r['value']) > 160))
+    sections = []
+
+    def add(key, title, rows):
+        if rows:
+            sections.append(dict(key=key, title=title, groups=[rows]))
+    add('personal', words['personal'], personal)
+    if career is not personal:
+        add('career', words['career'], career)
+    add('family', words['family'], family)
+    for s in document['sections']:
+        if s['key'] in ('about', 'partner'):
+            rows = [r for g in s['groups'] for r in g]
+            # The section title already asks the question for a single long answer.
+            add(s['key'], s['title'], [dict(r, bare=i == 0 and r['key'] in ('introduction', 'preferences')) for i, r in enumerate(rows)])
+        elif s['key'].startswith('custom-'):
+            add(s['key'], s['title'], [dict(r, prose=len(r['value']) > 160) for g in s['groups'] for r in g])
+    add('contact', words['contact'], [r for g in groups.get('contact', []) for r in g])
+    order = page.get('order', [])
+    sections.sort(key=lambda s: order.index(s['key']) if s['key'] in order else len(order))
+    number = 0
+    for section in sections:
+        for r in section['groups'][0]:
+            r['render_id'] = number
+            number += 1
+    return sections
+
+
+def split_lanes(sections):
+    """Facts on the left; everything else joins whichever side is shorter."""
+    lanes, height = ([], []), [0, 0]
+    for section in sections:
+        rows = section['groups'][0]
+        size = 45 + sum(20 + 15 * (len(r['value']) // 24) for r in rows)
+        side = {'personal': 0, 'career': 1, 'family': 1}.get(section['key'], int(height[1] < height[0]))
+        lanes[side].append(section)
+        height[side] += size
+    return [lane for lane in lanes if lane]
+
+
+def subtitle(document):
+    """The visible job and city, for headers that introduce the person."""
+    values = {(s['key'], r['key']): r['value'] for s in reversed(document['sections']) for g in reversed(s['groups']) for r in g if 'key' in r}
+    parts = [values.get(('career', 'role'), ''), values.get(('personal', 'city'), '')]
+    return ' · '.join(p for p in parts if p and len(p) < 60)
+
+
+def name_size(name, page, has_photo):
+    """A long name becomes a little smaller before it is allowed to wrap."""
+    top, right, _, left = page['safe']
+    room = 595 - left - right - (page['photo'][0] + 20 if has_photo and page.get('layout', 'side') in ('side', 'row', 'lead') else 10)
+    if page.get('layout') == 'panel':
+        room = page['photo'][0]
+    measure = lambda text: sum(.62 if c.isupper() else .3 if c in ' il' or not c.isalpha() else .52 for c in text) * page['name']
+    width, word = measure(name) or 1, max(map(measure, name.split()), default=0) or 1
+    # Two lines are fine, but a single long word should not be broken in half.
+    return round(page['name'] * max(.45, min(1, room / word, max(.62, room / width))), 1)
+
+
+def build_page_html(document, *, inline_fonts=True):
+    """`inline_fonts` embeds every asset for the isolated PDF browser; previews link to them."""
+    doc = deepcopy(document)
+    design = deepcopy(find_design(doc['template']))
+    if design['id'] == 'figma-ganesha-maroon' and doc.get('print_treatment') == 'light':
+        # Ink-saving print: the same devotional page on its ivory artwork.
+        design = deepcopy(find_design('figma-ganesha-ivory'))
+    page = design['page']
+    layout = page.get('layout', 'center' if design.get('center') else 'side')
+    root = Path(current_app.static_folder)
+    words = WORDS[doc['language']]
+    sections = arrange(doc, page)
+    lanes = split_lanes(sections) if page.get('split') else [sections]
+    name = design.get('nameFont', page.get('nameFamily', design['heading']))
+    css = (root / 'css/pages.css').read_text()
+
+    def font(filename):
+        if inline_fonts:
+            return file_uri(str(root / 'fonts' / filename))
+        browser = Path(filename).with_suffix('.woff2').name
+        return url_for('static', filename='fonts/' + (browser if (root / 'fonts' / browser).exists() else filename))
+    for family in dict.fromkeys([design['body'], design['heading'], name]):
+        for filename, weight, style in FONT_FILES[family]:
+            css += f'\n@font-face{{font-family:"{family}";src:url("{font(filename)}");font-weight:{weight};font-style:{style}}}'
+    fallback = []
+    text = str([doc['name'], sections, words, page.get('greeting')])
+    for family, pattern, characters in SCRIPT_FONTS:
+        if re.search('[' + characters + ']', text):
+            css += f'\n@font-face{{font-family:"{family}";src:url("{font(next((root / "fonts").glob(pattern)).name)}");font-weight:100 900}}'
+            fallback.append(f'"{family}"')
+    fallback = ','.join(fallback + ['sans-serif'])
+    pt = lambda value: value if isinstance(value, str) else f'{value}pt'
+    top, right, bottom, left = page['safe']
+    later = page.get('next', page['safe'])
+    size = name_size(doc['name'], page, bool(doc['photos']))
+    values = {
+        'paper': design['paper'], 'accent': design['color'], 'ink': design['ink'], 'label': page.get('label', design['ink']),
+        'rule': page.get('rule', design['color']), 'tint': page.get('tint', 'transparent'),
+        'header-ink': page.get('headerInk', design['color']), 'subtitle-ink': page.get('subtitleInk', page.get('headerInk', design['ink'])),
+        'header-height': pt(page.get('headerHeight', 0)), 'title-top': pt(page.get('titleTop', top - 34)),
+        'title-ink': page.get('titleInk', design['color']),
+        'photo-line': page.get('photoLine', 'transparent'), 'photo-line-width': pt(page.get('photoLineWidth', 1)),
+        'photo-radius': pt(page.get('photoRadius', 0)),
+        'photo-ring': f".75pt solid {page['photoLine']}" if page.get('photoRing') else 'none',
+        'body-font': f'"{design["body"]}",{fallback}', 'heading-font': f'"{design["heading"]}",{fallback}', 'name-font': f'"{name}",{fallback}',
+        'name-size': pt(size), 'running-size': pt(min(size, page['name'] * .6)), 'name-weight': page.get('nameWeight', 500),
+        'name-style': 'italic' if design.get('italic') else 'normal',
+        'heading-size': pt(page['heading']), 'heading-weight': page.get('headingWeight', 700),
+        'body-size': pt(page['body']), 'body-weight': page.get('bodyWeight', 500), 'row-gap': pt(page['gap']),
+        'label-width': pt(page.get('labelWidth', 80 if page.get('split') else 132)),
+        'photo-width': pt(page['photo'][0]), 'photo-height': pt(page['photo'][1]),
+        'name-gap': pt(page.get('nameGap', 20)), 'running-gap': pt(page.get('runningGap', 12)),
+        'top': pt(top), 'right': pt(right), 'bottom': pt(bottom), 'left': pt(left),
+        'next-top': pt(later[0]), 'next-right': pt(later[1]), 'next-bottom': pt(later[2]), 'next-left': pt(later[3]),
+        'header-bare': pt(page.get('headerBare', page.get('headerHeight', 0))), 'name-measure': pt(page['nameMeasure']) if 'nameMeasure' in page else 'none',
+        'header-gap': pt(page.get('headerGap', 0)), 'title-size': pt(page.get('titleSize', 18)),
+        'body-inset': pt(page.get('bodyInset', 0)),
+        'measure': pt(page['measure']) if 'measure' in page else 'none',
+        'next-measure': pt(page['nextMeasure']) if 'nextMeasure' in page else ('none' if 'next' in page or 'measure' not in page else pt(page['measure'])),
+    }
+    css += '\n.biodata-pages{' + ''.join(f'--{k}:{v};' for k, v in values.items()) + '}'
+    folder = root / 'artwork/templates'
+    following = f"{design['id']}-next" if (folder / f"{design['id']}-next.webp").exists() else design['id']
+
+    def artwork(stem):
+        # JPEG keeps textured artwork small inside the PDF.
+        return image_uri(str(folder / f'{stem}.jpg')) if inline_fonts else url_for('static', filename=f'artwork/templates/{stem}.webp')
+    title = page.get('title')
+    return render_template('page-document.html', doc=doc, design=design, page=page, layout=layout, lanes=lanes, words=words,
+                           subtitle=subtitle(doc) if page.get('subtitle') else '',
+                           title=title.get(doc['language']) if isinstance(title, dict) else words['heading'] if title else '',
+                           background=artwork(design['id']), following=artwork(following),
+                           invocation=design.get('invocation', 'श्री गणेशाय नमः' if design.get('sacred') else ''), css=css)

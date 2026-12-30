@@ -12,7 +12,7 @@ bp = Blueprint('exports', __name__, url_prefix='/api')
 @limiter.limit('120 per minute')
 def html_preview():
     """Escaped, private document markup; pagination runs in the user's browser."""
-    from app.services.repaired_documents import build_repaired_html
+    from app.services.page_documents import build_page_html
     raw = request.get_json(silent=True)
     if not isinstance(raw, dict):
         return jsonify(error='Choose a valid preview request.'), 422
@@ -20,7 +20,7 @@ def html_preview():
         document = Profile.parse(raw.get('profile')).document()
         if not document['name'] and not document['sections']:
             raise ValidationError('Add at least one included detail to preview your biodata.')
-        return jsonify(html=build_repaired_html(document, inline_fonts=False),
+        return jsonify(html=build_page_html(document, inline_fonts=False),
                        accessible={'name': document['name'], 'sections': document['sections']})
     except ValidationError as error:
         return jsonify(error=str(error)), 422

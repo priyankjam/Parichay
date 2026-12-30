@@ -6,17 +6,19 @@ from app.services.rendering import build_document_html
 
 
 def test_all_saved_template_ids_have_explicit_compositions():
-    assert set(REGISTRY)=={t['id'] for t in TEMPLATES}
+    assert set(REGISTRY)<={t['id'] for t in TEMPLATES}
     assert len(REGISTRY)==49
     assert len({(x['layout'],x['header'],x['style']) for x in REGISTRY.values()})==49
 
 
-def test_only_the_figma_designs_are_offered_but_old_drafts_still_open():
+def test_every_design_is_offered_once_and_opens():
     from app.models.catalog import AVAILABLE_TEMPLATES
     offered={d['id'] for d in AVAILABLE_TEMPLATES}
-    assert len(offered)==14 and all(id.startswith('figma-') for id in offered)
+    assert len(offered)==len(AVAILABLE_TEMPLATES)==66
+    assert len({d['name'] for d in TEMPLATES})==len({d['hi'] for d in TEMPLATES})==66
+    assert [d['number'] for d in TEMPLATES]==list(range(1,67))
     assert demo_profile()['template'] in offered
-    for id in {t['id'] for t in TEMPLATES}-offered:
+    for id in {t['id'] for t in TEMPLATES}:
         raw=demo_profile();raw['template']=id
         assert Profile.parse(raw).data['template']==id
 

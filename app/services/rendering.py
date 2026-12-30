@@ -88,8 +88,8 @@ def preview_document(document, thumbnail=False):
 
 
 def build_document_html(document):
-    from app.services.repaired_documents import build_repaired_html
-    return build_repaired_html(document)
+    from app.services.page_documents import build_page_html
+    return build_page_html(document)
 
 
 def export_document(document, kind):

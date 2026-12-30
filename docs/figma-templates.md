@@ -1,6 +1,6 @@
 # Imported biodata designs
 
-> Current behaviour: these fourteen designs are the only ones offered, drawn by `services/figma_documents.py` to match the Figma pages. See "Offered designs" in the README. The notes below record how the artwork was imported.
+> Current behaviour: these fourteen designs are offered with the others in `design-inventory.md`, drawn by `services/page_documents.py` to match the Figma pages. See "Offered designs" in the README. The notes below record how the artwork was imported.
 
 The app first had 19 selectable designs: five existing themes and fourteen distinct designs from Figma file `ZdHTDaQEF4JXKcir1B7xsj`. The two identical Blossom frames are one selectable design. Background-only frames and unrelated reference screenshots are not additional templates.
 

@@ -86,6 +86,12 @@ window.paginateDocument = (targetDocument) => {
  const steps=(root.dataset.fit||'').split(' ').filter(Boolean);
  for(const step of steps.slice(1)){if(pages.length===1)break;operations=0;root.style.setProperty('--fit',step);pages=run(1);}
  if(steps.length&&pages.length>1){operations=0;root.style.setProperty('--fit',steps[2]);pages=run(1);}
+ // A short biodata uses the space it has: the largest comfortable size that
+ // still fits one sheet, never beyond the first listed step.
+ const grow=(root.dataset.grow||'').split(' ').filter(Boolean);
+ if(grow.length&&pages.length===1&&!root.style.getPropertyValue('--fit')){
+  for(const step of [...grow,'1']){operations=0;root.style.setProperty('--fit',step);pages=run(1);if(pages.length===1)break;}
+ }
  const natural=pages.length;
  // Reclaim a sparse final sheet by balancing actual heights, never font scaling.
  if(natural>1){
