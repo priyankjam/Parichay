@@ -1,6 +1,6 @@
 {% set hi = language == 'hi' %}
 {% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
-{% from 'components.html' import icon, brand, search_links, site_footer with context %}
+{% from 'components.html' import icon, brand, search_links, site_footer, site_icons with context %}
 {% set create = url_for('editor.create', lang=language) %}
 {% set langcode = 'hi' if hi else 'en' %}
 {% macro cta() %}<a class="button primary" href="{{ create }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }} {{ icon('arrow-right') }}</a>{% endmacro %}
@@ -11,11 +11,11 @@
 {% set home = url_for('editor.index', _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else 'http') %}<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@graph': [
  {'@type': 'WebSite', 'name': 'Biodata Mitra', 'alternateName': ['बायोडाटा मित्र', 'BiodataMitra'], 'url': home, 'inLanguage': ['en', 'hi']},
  {'@type': 'WebApplication', 'name': 'Biodata Mitra', 'url': home, 'applicationCategory': 'LifestyleApplication', 'operatingSystem': 'Any', 'inLanguage': ['en', 'hi'], 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'INR'}}]}|tojson }}</script>
-<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/hero.css"><link rel="stylesheet" href="/static/css/guide.css">
+{{ site_icons() }}<link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/hero.css"><link rel="stylesheet" href="/static/css/guide.css">
 <script src="/static/js/landing.js" defer></script><link rel="stylesheet" href="/static/css/flower-cursor.css"><link rel="stylesheet" href="/static/css/mobile-text.css"><script src="/static/js/flower-cursor.js" defer></script></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
-<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
-<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="nav-detail" href="#how-it-works">{{ say('How it works','कैसे काम करता है') }}</a><a class="nav-detail" href="#designs">{{ say('Designs','डिज़ाइन') }}</a><a class="nav-detail" href="#privacy">{{ say('Privacy','निजता') }}</a><a class="language-link" href="{{ url_for('editor.index', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ create }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>
+<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), language) }}
+<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="nav-detail" href="#how-it-works">{{ say('How it works','कैसे काम करता है') }}</a><a class="nav-detail" href="#designs">{{ say('Designs','डिज़ाइन') }}</a><a class="nav-detail" href="#privacy">{{ say('Privacy','निजता') }}</a><a class="language-link" href="{{ url_for('editor.index', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" aria-label="{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}" href="{{ create }}">{% if language == 'hi' %}<span class="cta-more">अपना बायोडाटा </span>बनाएँ{% else %}Create<span class="cta-more"> my biodata</span>{% endif %}</a></nav></header>
 <main id="main">
 <section class="hero wrap editorial-hero" aria-labelledby="hero-heading" data-art-variant="architectural">
 <div class="hero-paper" aria-hidden="true"></div>

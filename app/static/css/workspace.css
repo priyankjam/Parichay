@@ -84,8 +84,7 @@
 #preview-dialog #preview-zoom{display:inline-flex}
 body.preview-open{overflow:hidden}
 .text-size-probe{position:absolute;block-size:1rem;inline-size:0;overflow:hidden;pointer-events:none}
-.editor-page .brand{font-size:26px;gap:var(--space-2)}
-.editor-page .brand-symbol{inline-size:30px;block-size:34px;font-size:17px;padding-block-start:5px}
+.editor-page .brand{--brand-height:44px}
 .step-check{margin-inline-start:auto;color:var(--sage);flex-shrink:0;display:flex}
 .step-check .ui-icon{inline-size:14px;block-size:14px}
 .step-label{min-inline-size:0}
@@ -119,7 +118,7 @@ body.preview-open{overflow:hidden}
 }
 @media(max-width:400px){
  /* Keep language and draft controls reachable when text is enlarged. */
- .compact-workspace .brand>span:not(.brand-symbol){display:none}
+ .compact-workspace .brand-name{display:none!important}
 }
 @media(min-width:1280px) and (min-height:700px){.editor-page:not(.compact-workspace){block-size:100dvh;overflow:clip;--header-height:60px}
  .editor-page:not(.compact-workspace) .workspace{block-size:calc(100dvh - var(--header-height));min-block-size:0;display:grid;grid-template-columns:190px minmax(400px,1fr) minmax(380px,1fr)}

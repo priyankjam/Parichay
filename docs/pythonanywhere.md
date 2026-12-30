@@ -27,7 +27,7 @@ development file):
 ```dotenv
 APP_ENV=production
 SECRET_KEY=replace-with-a-new-random-secret
-TRUSTED_HOSTS=priyankjam.pythonanywhere.com
+TRUSTED_HOSTS=www.biodatamitra.in,priyankjam.pythonanywhere.com
 CHROMIUM_EXECUTABLE=/usr/bin/chromium
 CHROMIUM_SANDBOX=false
 RENDER_PYTHON_EXECUTABLE=/home/priyankjam/.virtualenvs/myenv/bin/python
@@ -44,7 +44,7 @@ For additional domains, add their exact hostnames separated by commas, without
 ## WSGI configuration
 
 Replace the starter contents of
-`/var/www/priyankjam_pythonanywhere_com_wsgi.py` (Web tab → WSGI configuration)
+`/var/www/www_biodatamitra_in_wsgi.py` (Web tab → WSGI configuration)
 with:
 
 ```python

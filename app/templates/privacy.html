@@ -1,14 +1,14 @@
 {% set hi = language == 'hi' %}
 {% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
-{% from 'components.html' import icon, brand, search_links, site_footer with context %}
+{% from 'components.html' import icon, brand, search_links, site_footer, site_icons with context %}
 {% macro contact() %}{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<mark>{{ say('[contact email to be added]','[संपर्क ईमेल जोड़ा जाना है]') }}</mark>{% endif %}{% endmacro %}
 <!doctype html><html lang="{{ language }}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {{ search_links('editor.privacy', language, say('Privacy policy — Biodata Mitra','निजता नीति — बायोडाटा मित्र'), say('How Biodata Mitra handles the details and photos you use to make a marriage biodata.','वैवाहिक बायोडाटा बनाने में दी गई जानकारी और फ़ोटो को बायोडाटा मित्र कैसे संभालता है।')) }}
-<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
+{{ site_icons() }}<link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
-<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
-<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="language-link" href="{{ url_for('editor.privacy', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>
+<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), language) }}
+<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="language-link" href="{{ url_for('editor.privacy', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" aria-label="{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}" href="{{ url_for('editor.create', lang=language) }}">{% if language == 'hi' %}<span class="cta-more">अपना बायोडाटा </span>बनाएँ{% else %}Create<span class="cta-more"> my biodata</span>{% endif %}</a></nav></header>
 <main id="main" class="policy wrap">
 <h1>{{ say('Privacy policy','निजता नीति') }}</h1>
 <p class="policy-date">{{ say('Last updated: 30 December 2026','अंतिम अपडेट: 30 दिसंबर 2026') }}</p>

@@ -17,10 +17,11 @@ button:disabled{cursor:not-allowed}
 .ui-icon.directional:dir(rtl){transform:scaleX(-1)}
 /* Brand: a quiet paper monogram, with editorial lettering. */
 .app-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);background:var(--paper);border-block-end:1px solid var(--border);position:relative}
-.brand{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--space-3);font:400 30px/1 var(--serif);letter-spacing:var(--tracking-heading);color:var(--plum-900);flex-shrink:0}
-.brand-symbol{position:relative;display:grid;place-items:center;inline-size:40px;block-size:44px;border:1px solid var(--plum-800);border-radius:var(--radius-xs);font:500 24px/1.5 'Noto Devanagari',sans-serif}
-.brand-symbol::after{content:'';position:absolute;inset-block-start:-1px;inset-inline-end:-1px;inline-size:var(--space-2);block-size:var(--space-2);background:var(--paper);border-inline-start:1px solid var(--plum-800);border-block-end:1px solid var(--plum-800);border-end-start-radius:2px}
-.brand-caption{display:block;font:500 8px/1.5 var(--sans);letter-spacing:.15em;margin-block-start:var(--space-2);color:var(--ink-secondary)}
+.brand{--brand-height:48px;display:inline-flex;align-items:center;gap:calc(var(--brand-height)*.2);flex-shrink:0}
+.brand img{display:block;inline-size:auto}.brand-symbol{block-size:var(--brand-height)}
+.brand-name-en{block-size:calc(var(--brand-height)*.5)}.brand-name-hi{block-size:calc(var(--brand-height)*.62)}
+.brand-name-en+.brand-name-hi,:root:lang(hi) .brand-name-en:not(:last-child){display:none}:root:lang(hi) .brand-name-en+.brand-name-hi{display:block}
+.brand-full img{inline-size:min(260px,70vw);block-size:auto}
 .header-right{display:flex;align-items:center;gap:var(--space-5)}
 .guest-label{font-size:var(--type-caption);color:var(--ink-secondary)}
 .language-control{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-body-sm)}
@@ -181,7 +182,7 @@ dialog p{font-size:var(--type-body-sm);line-height:var(--leading-body);color:var
 .error-page .button{margin-block-start:var(--space-4)}
 .noscript{position:fixed;inset:0;z-index:var(--z-skip);padding:var(--space-16);background:var(--paper)}
 @media(max-width:599px){
- .brand{font-size:26px;gap:var(--space-2)}.brand-caption{display:none}.brand-symbol{inline-size:32px;block-size:36px;font-size:19px}
+ .brand{--brand-height:42px}
  .guest-label,.language-control>span{display:none}.header-right{gap:var(--space-1)}
  .field-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-5)}.field.wide{grid-column:auto}
  .choice-card{padding:var(--space-4);min-block-size:132px}.choice-card strong{font-size:var(--type-body-sm)}.wide-choice{min-block-size:var(--space-16)}
@@ -189,7 +190,7 @@ dialog p{font-size:var(--type-body-sm);line-height:var(--leading-body);color:var
  .crop-controls label{gap:var(--space-3);font-size:var(--type-caption)}
  dialog{padding:var(--space-6)}.dialog-actions .button{flex:1}.draft-menu{inset-inline-end:var(--space-4)}
 }
-@media(max-width:359px){.choice-grid{grid-template-columns:minmax(0,1fr)}.choice-card{min-block-size:0;display:grid;grid-template-columns:var(--space-6) 1fr;gap:var(--space-1) var(--space-3);align-items:center}.choice-card .choice-icon{margin:0;grid-row:span 2}.choice-card small{grid-column:2}.design-grid{grid-template-columns:minmax(0,1fr)}.design-card{padding:0}.brand{font-size:24px}}
+@media(max-width:359px){.choice-grid{grid-template-columns:minmax(0,1fr)}.choice-card{min-block-size:0;display:grid;grid-template-columns:var(--space-6) 1fr;gap:var(--space-1) var(--space-3);align-items:center}.choice-card .choice-icon{margin:0;grid-row:span 2}.choice-card small{grid-column:2}.design-grid{grid-template-columns:minmax(0,1fr)}.design-card{padding:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .hobby-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-weight:500}

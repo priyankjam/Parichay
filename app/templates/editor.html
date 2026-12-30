@@ -1,4 +1,4 @@
-{% from 'components.html' import icon, brand, link_preview with context %}
+{% from 'components.html' import icon, brand, link_preview, site_icons with context %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,7 +7,7 @@
   <title>Make your marriage biodata, free | Biodata Mitra</title>
   {% set description = 'Fill in a few details in English or Hindi, choose a design and download your marriage biodata. Free, with no account.' %}<meta name="description" content="{{ description }}">
   {{ link_preview('Make your marriage biodata, free', description, url_for('editor.create', _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else 'http')) }}
-  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  {{ site_icons() }}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css') }}">
@@ -19,7 +19,7 @@
 <body class="editor-page">
 <a class="skip-link" href="#step-content">Skip to editor</a>
 <header class="app-header">
-  {{ brand(caption=false) }}
+  {{ brand(language='both') }}
   <div class="header-right"><span class="guest-label" data-i18n="guest">Guest workspace</span><label class="language-control"><select id="language" aria-label="Interface and document language"><option value="en">English</option><option value="hi">हिन्दी</option></select></label><button id="more-button" class="icon-button" aria-label="Draft options" aria-expanded="false" aria-controls="draft-menu">{{ icon('more') }}</button></div>
   <div id="draft-menu" class="draft-menu" hidden><button id="backup-button" data-i18n="backup">Download editable backup</button><button id="import-button" data-i18n="import">Restore a backup</button><input type="file" id="import-file" accept="application/json,.json" hidden><button id="menu-privacy" data-i18n="privacy">How your data is handled</button><button id="clear-button" class="danger" data-i18n="delete">Delete this draft</button></div>
 </header>
