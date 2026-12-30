@@ -2,6 +2,7 @@
 export function openDraftStore(){
  return new Promise((resolve,reject)=>{
   if(!globalThis.indexedDB){reject(new Error('Storage unavailable'));return;}
+  // The site's first name. Renaming this would hide every biodata people have already saved.
   const request=indexedDB.open('parichay-local');
   request.onupgradeneeded=()=>request.result.createObjectStore('drafts');
   request.onerror=()=>reject(request.error);

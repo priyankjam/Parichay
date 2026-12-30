@@ -66,7 +66,7 @@ def test_popup_covers_the_page_until_the_file_is_ready(ready):
     assert 'काम जारी है' in popup.inner_text()
     with page.expect_download() as download:
         reply(page, **PDF)
-    assert download.value.suggested_filename == 'parichay-Priya-Sharma-biodata.pdf'
+    assert download.value.suggested_filename == 'Priya-Sharma-biodata.pdf'
     page.locator('#export-dialog[data-state="done"]').wait_for()
     assert 'फ़ाइल तैयार है' in popup.inner_text()
     page.clock.run_for(1500)

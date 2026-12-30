@@ -501,7 +501,7 @@ $('more-button').onclick=()=>{const menu=$('draft-menu');menu.hidden=!menu.hidde
 $('privacy-button').onclick=showPrivacy;$('menu-privacy').onclick=showPrivacy;
  $('storage-backup').onclick=()=>$('backup-button').click();
  $('import-button').onclick=()=>$('import-file').click();
-$('backup-button').onclick=()=>{downloadBlob(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}),'parichay-private-backup.json');closeDraftMenu();};
+$('backup-button').onclick=()=>{downloadBlob(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}),'biodata-mitra-private-backup.json');closeDraftMenu();};
 async function emptyDraft(){const language=profile.language;deleting=true;studio.clear();try{await store?.clear();}catch{deleting=false;throw new Error('Delete failed');}profile=clone(config.empty);profile.language=language;mobile?.reset();resumeStep=null;step=0;visited=new Set([0]);savedFile=null;recoveryBlocked=false;failedStorage=false;revision++;renderStep();updateStatus();deleting=false;}
 $('clear-button').onclick=()=>{closeDraftMenu();confirmAction('clearTitle','clearBody','clearConfirm',emptyDraft);};
 document.querySelectorAll('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
@@ -547,7 +547,7 @@ async function exportFile(kind,paper='original'){
   }
   if(cancelled)return;
   const name=buildDocument(profile).name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
-  const file=new File([blob],`parichay${name?'-'+name:''}-biodata${paper==='light'?'-light-paper':''}.${ext}`,{type:blob.type});
+  const file=new File([blob],`${name||'marriage'}-biodata${paper==='light'?'-light-paper':''}.${ext}`,{type:blob.type});
   const shown=downloadDialog.done();downloadBlob(file,file.name);
   if(revision===exportingRevision&&step===10){
    savedFile=file;$('export-result').hidden=false;$('download-filename').textContent=file.name;mobile?.active&&mobile.completedDownload();
@@ -650,7 +650,7 @@ async function initialize(){
  if(failedStorage)toast(t('savedError'));
  if(recoveryBlocked){
   openInfo(`<h2>${profile.language==='hi'?'ड्राफ़्ट बहाल नहीं हो सका':'Your saved draft needs attention'}</h2><p>${profile.language==='hi'?'पुराने ड्राफ़्ट को बदला नहीं गया है। पहले उसकी प्रति डाउनलोड करें।':'Your existing draft has not been overwritten. Download a recovery copy before starting again.'}</p><div class="dialog-actions"><button id="recover-copy" class="button secondary">${t('backup')}</button><button id="recover-reset" class="button primary">${profile.language==='hi'?'नया ड्राफ़्ट शुरू करें':'Start a new draft'}</button></div>`);
-  $('recover-copy').onclick=async()=>{const raw=await store.get();downloadBlob(new Blob([JSON.stringify(raw)],{type:'application/json'}),'parichay-recovery.json');};
+  $('recover-copy').onclick=async()=>{const raw=await store.get();downloadBlob(new Blob([JSON.stringify(raw)],{type:'application/json'}),'biodata-mitra-recovery.json');};
   $('recover-reset').onclick=async()=>{await store.clear();recoveryBlocked=false;failedStorage=false;$('info-dialog').close();updateStatus();};
  }
  document.fonts.ready.then(scalePreview);

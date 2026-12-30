@@ -1,4 +1,6 @@
-# Parichay
+# Biodata Mitra
+
+A free marriage biodata maker in English and Hindi. It was called Parichay until December 2026; the repository, the browser database (`parichay-local`) and the internal font names keep the old name on purpose.
 
 A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 66 document designs, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
 

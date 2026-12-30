@@ -1,5 +1,5 @@
 const status=document.getElementById('status');
-function open(version){return new Promise((resolve,reject)=>{const r=version?indexedDB.open('parichay-local',version):indexedDB.open('parichay-local');r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('drafts'))r.result.createObjectStore('drafts');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>{status.textContent='Close other Parichay editor tabs to finish clearing this draft.';};});}
+function open(version){return new Promise((resolve,reject)=>{const r=version?indexedDB.open('parichay-local',version):indexedDB.open('parichay-local');r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('drafts'))r.result.createObjectStore('drafts');};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.onblocked=()=>{status.textContent='Close other Biodata Mitra editor tabs to finish clearing this draft.';};});}
 try{
  const previous=await open();const version=previous.version+1;previous.close();
  // Upgrading closes old editor connections so stale tabs cannot save the deleted draft again.

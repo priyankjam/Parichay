@@ -85,3 +85,16 @@ def test_sample_pictures_may_be_listed_but_other_files_may_not(client):
         assert result.status_code == 200 and 'X-Robots-Tag' not in result.headers
     for path in ('/static/artwork/guides/none.webp', '/static/js/editor.js', '/not-a-guide'):
         assert client.get(path).headers['X-Robots-Tag'] == 'noindex, nofollow'
+
+
+@pytest.mark.parametrize('path', ['/', '/?lang=hi', '/create', '/privacy', '/privacy?lang=hi', '/missing', *PATHS])
+def test_only_the_new_name_is_shown(client, path):
+    text = client.get(path).get_data(as_text=True)
+    assert 'parichay' not in text.lower()
+    assert 'Biodata Mitra' in text
+    title = one(r'<title>(.*?)</title>', text)
+    assert 'Biodata Mitra' in title or 'बायोडाटा मित्र' in title
+
+
+def test_drafts_saved_under_the_old_name_still_open():
+    assert "indexedDB.open('parichay-local')" in (STATIC / 'js/storage.js').read_text()

@@ -17,8 +17,8 @@ button:disabled{cursor:not-allowed}
 .ui-icon.directional:dir(rtl){transform:scaleX(-1)}
 /* Brand: a quiet paper monogram, with editorial lettering. */
 .app-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);background:var(--paper);border-block-end:1px solid var(--border);position:relative}
-.brand{display:inline-flex;align-items:center;gap:var(--space-3);font:400 30px/1 var(--serif);letter-spacing:var(--tracking-heading);color:var(--plum-900);flex-shrink:0}
-.brand-symbol{position:relative;display:grid;place-items:center;inline-size:40px;block-size:44px;border:1px solid var(--plum-800);border-radius:var(--radius-xs);font:500 28px/1.5 'Noto Devanagari',sans-serif}
+.brand{white-space:nowrap;display:inline-flex;align-items:center;gap:var(--space-3);font:400 30px/1 var(--serif);letter-spacing:var(--tracking-heading);color:var(--plum-900);flex-shrink:0}
+.brand-symbol{position:relative;display:grid;place-items:center;inline-size:40px;block-size:44px;border:1px solid var(--plum-800);border-radius:var(--radius-xs);font:500 24px/1.5 'Noto Devanagari',sans-serif}
 .brand-symbol::after{content:'';position:absolute;inset-block-start:-1px;inset-inline-end:-1px;inline-size:var(--space-2);block-size:var(--space-2);background:var(--paper);border-inline-start:1px solid var(--plum-800);border-block-end:1px solid var(--plum-800);border-end-start-radius:2px}
 .brand-caption{display:block;font:500 8px/1.5 var(--sans);letter-spacing:.15em;margin-block-start:var(--space-2);color:var(--ink-secondary)}
 .header-right{display:flex;align-items:center;gap:var(--space-5)}
@@ -181,7 +181,7 @@ dialog p{font-size:var(--type-body-sm);line-height:var(--leading-body);color:var
 .error-page .button{margin-block-start:var(--space-4)}
 .noscript{position:fixed;inset:0;z-index:var(--z-skip);padding:var(--space-16);background:var(--paper)}
 @media(max-width:599px){
- .brand{font-size:26px;gap:var(--space-2)}.brand-caption{display:none}.brand-symbol{inline-size:32px;block-size:36px;font-size:24px}
+ .brand{font-size:26px;gap:var(--space-2)}.brand-caption{display:none}.brand-symbol{inline-size:32px;block-size:36px;font-size:19px}
  .guest-label,.language-control>span{display:none}.header-right{gap:var(--space-1)}
  .field-grid{grid-template-columns:minmax(0,1fr);gap:var(--space-5)}.field.wide{grid-column:auto}
  .choice-card{padding:var(--space-4);min-block-size:132px}.choice-card strong{font-size:var(--type-body-sm)}.wide-choice{min-block-size:var(--space-16)}

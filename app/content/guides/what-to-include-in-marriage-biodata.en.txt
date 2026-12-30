@@ -1,4 +1,4 @@
-title: What to Include in a Marriage Biodata: Checklist | Parichay
+title: What to Include in a Marriage Biodata: Checklist | Biodata Mitra
 description: A simple checklist of what to include in a marriage biodata, what is optional, and what you should never write. For boys and girls, any religion.
 short: What to include
 
@@ -39,7 +39,7 @@ You don’t have to explain on paper. “Divorced, no children” or “Happy to
 - A claim you would have to explain away when you meet
 
 ## How long should it be?
-One page is best. If two pages are needed, put work, education and family on the first. In Parichay you can hide any line without deleting it, which makes it easy to trim.
+One page is best. If two pages are needed, put work, education and family on the first. In Biodata Mitra you can hide any line without deleting it, which makes it easy to trim.
 
 ## Does it change for a boy or a girl?
 The facts are the same. The emphasis and the safety advice differ, so there is a separate [format for a boy](marriage-biodata-format-for-boy) and [format for a girl](marriage-biodata-format-for-girl).

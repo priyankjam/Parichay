@@ -1,4 +1,4 @@
-/** Speaking instead of typing. The browser's own speech service does the listening; no audio reaches Parichay. */
+/** Speaking instead of typing. The browser's own speech service does the listening; no audio reaches Biodata Mitra. */
 const Recognition=globalThis.SpeechRecognition||globalThis.webkitSpeechRecognition;
 export const canListen=()=>Boolean(Recognition&&globalThis.isSecureContext);
 const latinDigits=text=>text.replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d));

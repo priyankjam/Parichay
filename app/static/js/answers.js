@@ -60,7 +60,7 @@ export function createAnswers(api){
   const b=birthParts(),given=[b.day,b.month,b.year].filter(Boolean).length;if(!given)return '';
   if(given<3)return say('Choose the day, month and year, or clear all three.','दिन, महीना और साल तीनों चुनें, या तीनों खाली छोड़ें।');
   const age=ageOn(`${b.year}-${b.month}-${b.day}`);
-  return age===null?say('This date does not exist. Please check the day and month.','यह तारीख मौजूद नहीं है। दिन और महीना जाँचें।'):age<18||age>120?say('Parichay is for adults aged 18 or over.','परिचय केवल 18 वर्ष या उससे अधिक उम्र के लिए है।'):'';
+  return age===null?say('This date does not exist. Please check the day and month.','यह तारीख मौजूद नहीं है। दिन और महीना जाँचें।'):age<18||age>120?say('Biodata Mitra is for adults aged 18 or over.','बायोडाटा मित्र केवल 18 वर्ष या उससे अधिक उम्र के लिए है।'):'';
  }
  function showBirthProblem(){const text=birthProblem(),note=$('m-birth-error');if(note){note.textContent=text;note.hidden=!text;root.querySelectorAll('[data-birth]').forEach(el=>el.setAttribute('aria-invalid',String(Boolean(text))));}return text;}
  function changeBirth(part,v){
@@ -103,7 +103,7 @@ export function createAnswers(api){
   let note=box.nextElementSibling;if(!note?.classList.contains('m-voice-note')){note=document.createElement('p');note.className='m-voice-note';note.setAttribute('role','status');box.after(note);}
   const show=(strong,small='')=>{note.innerHTML=`<strong>${esc(strong)}</strong>${small?`<small>${esc(small)}</small>`:''}`;};
   mic.setAttribute('aria-pressed','true');
-  show(say('Listening… please speak','सुन रहे हैं… बोलिए'),api.phone()?say('Your phone’s speech service, such as Google or Apple, turns your voice into text. Parichay never receives the recording.','आपके फ़ोन की आवाज़ सेवा, जैसे Google या Apple, आवाज़ को शब्दों में बदलती है। परिचय को रिकॉर्डिंग नहीं मिलती।'):say('Your browser’s speech service, such as Google or Apple, turns your voice into text. Parichay never receives the recording.','आपके ब्राउज़र की आवाज़ सेवा, जैसे Google या Apple, आवाज़ को शब्दों में बदलती है। परिचय को रिकॉर्डिंग नहीं मिलती।'));
+  show(say('Listening… please speak','सुन रहे हैं… बोलिए'),api.phone()?say('Your phone’s speech service, such as Google or Apple, turns your voice into text. Biodata Mitra never receives the recording.','आपके फ़ोन की आवाज़ सेवा, जैसे Google या Apple, आवाज़ को शब्दों में बदलती है। बायोडाटा मित्र को रिकॉर्डिंग नहीं मिलती।'):say('Your browser’s speech service, such as Google or Apple, turns your voice into text. Biodata Mitra never receives the recording.','आपके ब्राउज़र की आवाज़ सेवा, जैसे Google या Apple, आवाज़ को शब्दों में बदलती है। बायोडाटा मित्र को रिकॉर्डिंग नहीं मिलती।'));
   listen(el,get().language,{
    heard(text,final){
     if(!final){show(`“${text}”`);return;}

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Make your marriage biodata, free | Parichay</title>
+  <title>Make your marriage biodata, free | Biodata Mitra</title>
   {% set description = 'Fill in a few details in English or Hindi, choose a design and download your marriage biodata. Free, with no account.' %}<meta name="description" content="{{ description }}">
   {{ link_preview('Make your marriage biodata, free', description, url_for('editor.create', _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else 'http')) }}
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">

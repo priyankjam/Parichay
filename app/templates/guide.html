@@ -11,7 +11,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {{ search_links('editor.guide', language, page.title, page.description, slug=page.slug) }}
 <script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
- {'@type': 'ListItem', 'position': 1, 'name': 'परिचय' if hi else 'Parichay', 'item': url_for('editor.index', lang=lang, _external=true, _scheme=scheme)},
+ {'@type': 'ListItem', 'position': 1, 'name': 'बायोडाटा मित्र' if hi else 'Biodata Mitra', 'item': url_for('editor.index', lang=lang, _external=true, _scheme=scheme)},
  {'@type': 'ListItem', 'position': 2, 'name': page.short, 'item': url_for('editor.guide', slug=page.slug, lang=lang, _external=true, _scheme=scheme)}]}|tojson }}</script>
 <link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/guide.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
 <body class="landing-page guide-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>

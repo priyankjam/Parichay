@@ -79,7 +79,7 @@ def export(kind):
             raise ValidationError('Add at least one visible detail before exporting.')
         payload, mimetype, extension = export_document(document, kind)
         return send_file(io.BytesIO(payload), mimetype=mimetype, as_attachment=True,
-                         download_name=f'parichay-biodata.{extension}', max_age=0)
+                         download_name=f'marriage-biodata.{extension}', max_age=0)
     except ValidationError as error:
         return jsonify(error=str(error)), 422
     except ExportError as error:
