@@ -14,6 +14,9 @@ def uri(path):
 
 
 def build_repaired_html(document, *, inline_fonts=True):
+    if document['template'].startswith('figma-'):
+        from app.services.figma_documents import build_figma_html
+        return build_figma_html(document,inline_fonts=inline_fonts)
     doc=deepcopy(document); design=deepcopy(REGISTRY[doc['template']]); n=design['number']
     if n==48 and doc.get('print_treatment')=='light':
         design.update(paper='#fffcf0',ink='#421927',accent='#76512a',label='#655d54')

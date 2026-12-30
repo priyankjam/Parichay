@@ -116,7 +116,7 @@ export class DocumentStudio {
    mountPreviewPage(live,result);image.hidden=true;
   }else{
    if(live){pageResize.unobserve(live);observedHosts.delete(live);live.remove();}
-   const src=`/static/artwork/repair-gallery-v2/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
+   const src=`/static/artwork/${card.dataset.thumbnail.startsWith('figma-')?'figma-gallery-v1':'repair-gallery-v2'}/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
    if(image.getAttribute('src')!==src)image.src=src;
    image.loading='lazy';image.decoding='async';image.hidden=false;
   }

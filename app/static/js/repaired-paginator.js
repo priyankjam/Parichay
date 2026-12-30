@@ -80,7 +80,13 @@ window.paginateDocument = (targetDocument) => {
   if(!pages.length)addPage();
   return pages;
  };
- let pages=run(1),natural=pages.length;
+ let pages=run(1);
+ // The Figma pages may tighten slightly to stay on one sheet. A longer biodata
+ // keeps a comfortable size and continues on a second page instead.
+ const steps=(root.dataset.fit||'').split(' ').filter(Boolean);
+ for(const step of steps.slice(1)){if(pages.length===1)break;operations=0;root.style.setProperty('--fit',step);pages=run(1);}
+ if(steps.length&&pages.length>1){operations=0;root.style.setProperty('--fit',steps[2]);pages=run(1);}
+ const natural=pages.length;
  // Reclaim a sparse final sheet by balancing actual heights, never font scaling.
  if(natural>1){
   let lastRatio=1;
@@ -101,6 +107,7 @@ window.paginateDocument = (targetDocument) => {
  source.remove();root.querySelector('#r-continuation').remove();
  const violations=[];
  pages.forEach((page,i)=>{
+  page.classList.toggle('is-single',pages.length===1);
   page.querySelector('.r-page-number').textContent=`${root.dataset.pageWord} ${i+1} / ${pages.length}`;
   const body=page.querySelector('.r-body').getBoundingClientRect();
   for(const el of page.querySelectorAll('.r-row,.r-value,.r-section')){const r=el.getBoundingClientRect();if(r.bottom>body.bottom+.8||r.right>body.right+.8||r.left<body.left-.8)violations.push({page:i+1,kind:'text overflow'});}

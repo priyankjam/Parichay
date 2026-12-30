@@ -1,6 +1,6 @@
 /* Ephemeral fictional demos only: no storage, requests or user-data collection. */
 const hi=document.documentElement.lang==='hi';
-const names={editorial:['Minimal Editorial','मिनिमल एडिटोरियल'],professional:['Modern Professional','मॉडर्न प्रोफ़ेशनल'],ivory:['Premium Ivory','प्रीमियम आइवरी'],'figma-ganesha-ivory':['Ganesha Ivory','गणेश आइवरी']};
+const names={'figma-lavender-floral':['Lavender Floral','लैवेंडर फ्लोरल'],'figma-slate-classic':['Slate Classic','स्लेट क्लासिक'],'figma-ganesha-ivory':['Ganesha Ivory','गणेश आइवरी'],'figma-ganesha-festive':['Ganesha Festive','गणेश उत्सव']};
 document.querySelectorAll('[data-design]').forEach(button=>button.addEventListener('click',()=>{
  const image=document.getElementById('collection-image'),name=names[button.dataset.design][hi?1:0];
  image.src=button.dataset.src;image.alt=(hi?'आरव मेहता का नमूना बायोडाटा: ':'Aarav Mehta sample biodata: ')+name;

@@ -1,0 +1,12 @@
+<!doctype html><html lang="{{ doc.language }}"><head><meta charset="utf-8"><title>{{ doc.name or 'Marriage biodata' }}</title><style>{{ css|safe }}</style></head><body>
+{% macro artwork(first) %}<img class="f-artwork" src="{{ background }}" {% if first and invocation %}alt="{{ invocation }}"{% else %}alt="" aria-hidden="true"{% endif %}>{% endmacro %}
+{% macro footer() %}<footer class="r-footer"><span class="r-page-number"></span></footer>{% endmacro %}
+<main class="repaired-document figma-pages{% if design.center %} is-centered{% endif %}{% if not doc.photos %} no-photo{% endif %}" data-template="{{ doc.template }}" data-continued="{{ words.continued }}" data-page-word="{{ words.page }}" data-min-fill="1" data-fit="1 .95 .9 .85 .8 .76" dir="ltr">
+<article class="r-page first-page">{{ artwork(true) }}
+{% if page.title %}<p class="f-title">{{ words.heading }}</p>{% endif %}
+<header class="r-header">{% if doc.name %}<h1 dir="auto">{{ doc.name }}</h1>{% endif %}</header>
+<div class="r-body">{% if doc.photos %}<figure class="r-portrait"><img src="{{ doc.photos[0] }}" alt="{{ words.photo }}"></figure>{% endif %}<div class="r-lead"></div><div class="r-lanes"></div></div>{{ footer() }}</article>
+<template id="r-continuation"><article class="r-page continuation">{{ artwork(false) }}<header class="r-running" dir="auto">{{ doc.name }}</header><div class="r-body"><div class="r-lead"></div><div class="r-lanes"></div></div>{{ footer() }}</article></template>
+<div class="r-source" hidden><div class="r-lead-source"></div><div class="r-lane-source">{% for s in sections %}<section class="r-section" data-section="{{ s.key }}"><h2{% if s.key == 'personal' and not design.center %} class="f-quiet"{% endif %}>{{ s.title }}</h2><div class="r-groups">{% for group in s.groups %}<div class="r-group">{% for r in group %}<div class="r-row{% if r.prose %} prose{% endif %}{% if r.bare %} bare{% endif %}" data-key="{{ r.key }}" data-row-id="{{ r.render_id }}"><div class="r-label" dir="auto">{{ r.label }}</div><div class="r-value" dir="auto">{{ r.value }}</div></div>{% endfor %}</div>{% endfor %}</div></section>{% endfor %}</div>
+{% if doc.photos|length>1 %}<div class="r-photo-source">{% for photo in doc.photos[1:] %}<section class="r-section r-gallery" data-section="photos"><h2>{{ words.another }}</h2><img src="{{ photo }}" alt="{{ words.extra }} {{ loop.index }}"></section>{% endfor %}</div>{% endif %}</div>
+</main></body></html>

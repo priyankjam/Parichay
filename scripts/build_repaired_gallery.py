@@ -18,6 +18,7 @@ with app.app_context(),sync_playwright() as pw:
  b=pw.chromium.launch(headless=True,executable_path=app.config['CHROMIUM_EXECUTABLE'],chromium_sandbox=True)
  c=b.new_context(java_script_enabled=False);c.route('**/*',lambda r:r.abort());page=c.new_page();page.emulate_media(media='print');paginator=(ROOT/'app/static/js/repaired-paginator.js').read_text()
  for id in REGISTRY:
+  if id.startswith('figma-'):continue # scripts/build_figma_gallery.py
   if REGISTRY[id].get('retired'):continue
   if args.only and id not in args.only.split(','):continue
   for gender in ['male','female']:

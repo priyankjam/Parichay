@@ -1,0 +1,27 @@
+/* The Figma biodata pages. --fit tightens text a little so one page stays one page. */
+@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.figma-pages{--fit:1;color:var(--ink);font:var(--body-weight) calc(var(--body-size)*var(--fit))/1.35 var(--body-font)}
+.r-page{position:relative;isolation:isolate;display:flex;flex-direction:column;width:210mm;height:297mm;padding:var(--top) var(--right) var(--bottom) var(--left);overflow:hidden;background:var(--paper);break-after:page}.r-page:last-of-type{break-after:auto}
+:lang(en) .r-row{letter-spacing:.02em}
+.f-artwork{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.f-title{position:absolute;inset-inline:0;top:calc(var(--top) - 34pt);margin:0;text-align:center;font:700 18pt/1.3 var(--heading-font);color:var(--accent)}
+.r-header{flex:none;min-height:1pt;padding:0 calc(var(--photo-width) + 16pt) 9pt 0}
+h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(--name-font);color:var(--accent);overflow-wrap:anywhere}
+.is-centered .r-header{padding:0 12pt var(--name-gap);text-align:center}.no-photo .r-header{padding-right:0}
+.r-body{position:relative;flex:1;min-height:0}
+/* The portrait starts level with the name; answers flow beside it, then beneath. */
+.r-portrait{float:right;width:var(--photo-width);height:var(--photo-height);margin:calc(var(--name-size)*-1.2 - 9pt) 0 12pt 16pt;overflow:hidden;border:var(--photo-line-width) solid var(--photo-line);border-radius:var(--photo-radius);outline:var(--photo-ring);outline-offset:3pt;background:var(--paper)}
+.is-centered .r-portrait{margin-top:0}
+.r-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+.r-section{max-width:var(--measure);margin:0 0 calc(15pt*var(--fit))}.r-section:last-child{margin-bottom:0}
+.r-section h2{margin:0 0 calc(var(--row-gap)*var(--fit)*.8);font:var(--heading-weight) calc(var(--heading-size)*(.4 + .6*var(--fit)))/1.3 var(--heading-font);color:var(--accent);overflow-wrap:anywhere;break-after:avoid}
+/* On these pages the name itself introduces the first group, as in Figma. */
+.r-section h2.f-quiet:not(:has(.r-continued)){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.r-row{display:grid;grid-template-columns:calc(132pt*(.4 + .6*var(--fit))) minmax(0,1fr);column-gap:16pt;align-items:baseline;margin:0 0 calc(var(--row-gap)*var(--fit));break-inside:avoid}.r-row:last-child{margin-bottom:0}
+.r-label,.r-value{min-width:0;overflow-wrap:anywhere}.r-label{position:relative}.r-value{white-space:pre-wrap;unicode-bidi:plaintext}
+.r-row:not(.prose) .r-label::after{content:':';position:absolute;top:0;right:-7pt}
+.r-row.prose{display:block}.r-row.prose .r-label{margin-bottom:2pt;color:var(--accent)}.r-row.bare .r-label{display:none}.r-row.prose .r-value{line-height:1.45}
+.r-running{flex:none;min-height:calc(var(--name-size)*.6);padding-bottom:var(--running-gap);font:var(--name-style) var(--name-weight) calc(var(--name-size)*.6)/1.2 var(--name-font);color:var(--accent);overflow-wrap:anywhere}.is-centered .r-running{text-align:center}
+.r-continued{font-size:.7em;font-weight:400}
+.r-footer{position:absolute;inset-inline:0;bottom:calc(var(--bottom) - 17pt);text-align:center;font-size:9pt;line-height:1.3}.is-single .r-footer{visibility:hidden}
+.r-gallery img{display:block;max-width:100%;max-height:140mm;object-fit:contain}.r-photo-flow{clear:both;padding-top:12pt}

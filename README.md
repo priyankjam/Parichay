@@ -1,6 +1,6 @@
 # Parichay
 
-A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 47 available document designs, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
+A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 14 document designs from the owner’s Figma file, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
 
 ## Run locally
 
@@ -75,6 +75,10 @@ There is deliberately **no SQLAlchemy/SQLite profile table** in this guest relea
 Repeatable lists support 12 entries each. Custom sections: eight; fields per custom section: twelve. Five photos, each source up to 8 MB/24 megapixels; accepted formats JPEG/PNG/WebP. Text total: 40,000 characters. Exports are limited to 20 pages. These limits bound computation rather than silently truncate user data. Age or birth date, if supplied, must represent an adult; no exact date of birth is required.
 
 The design studio requests escaped HTML and lays out fixed-ratio A4 sheets in the user's browser, without launching Chromium on the server. All 49 saved template IDs use the shared semantic builder in `services/repaired_documents.py`, compositions in `biodata_templates/repair.json`, and `repaired-paginator.js`. Gallery samples load immediately; the selected design previews current details. PDF/JPG/PNG downloads still use the isolated server renderer. Both paths use the same templates, fonts and pagination algorithm; browser font metrics can cause small differences, so a preview is not a cached copy of the exported PDF. Short records stay together; oversized content continues at measured row and Unicode grapheme boundaries. Backgrounds remain full bleed with readable text insets.
+
+### Offered designs
+
+The 14 offered designs are the owner's Figma pages: full artwork, a `label : value` column and a portrait. `services/figma_documents.py` arranges the answers, `figma.json` (`page`) holds each page's safe area and type sizes, and `css/figma-pages.css` holds the layout. A usual biodata tightens slightly to stay on one page; a longer one continues on the same artwork. `OFFERED` in `models/catalog.py` decides which designs can be chosen. All other designs remain in the project, so older drafts still open in them. Rebuild sample pictures with `python scripts/build_figma_gallery.py`.
 
 ### Routes
 
@@ -217,7 +221,7 @@ The design picker contains no personalization panel or reading-direction selecto
 
 The twenty base concepts remain in `collection.json`; ten alternate-version definitions live in `variants.json`. The 49-template print revision defines their final compositions in `repair.json`. A version owns its header art and salutation, so its thumbnail, live preview and PDF remain consistent. Gallery subtitles identify variant families and distinguish Ganesha Ivory — Illustrated from Ganesha Ivory — Gold linework.
 
-Run `python scripts/capture_unique_template_samples.py` to create `output/unique-template-samples/`. It contains all 47 available designs with filled fictional English male/female profiles, every full A4 page as a 1200-pixel-wide PNG, complete PDFs, an overview image and a browsable `index.html`. Generated screenshots stay local and are excluded from Git.
+Run `python scripts/capture_unique_template_samples.py` to create `output/unique-template-samples/`. It contains all available designs with filled fictional English male/female profiles, every full A4 page as a 1200-pixel-wide PNG, complete PDFs, an overview image and a browsable `index.html`. Generated screenshots stay local and are excluded from Git.
 
 ### 49-template audit revision
 

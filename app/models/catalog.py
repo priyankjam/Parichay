@@ -54,17 +54,20 @@ TEMPLATES.extend(FIGMA_DESIGNS)
 from app.models.collection import COLLECTION
 TEMPLATES.extend(COLLECTION)
 from app.models.repair import REGISTRY as REPAIR_DESIGNS
+# The designs offered for a new choice. Every other ID stays in the project, so an
+# existing draft still opens in it; add an ID here to offer that design again.
+OFFERED = {design['id'] for design in FIGMA_DESIGNS}
 for template in TEMPLATES:
     repaired = REPAIR_DESIGNS[template['id']]
     template['designSubtitle'] = repaired.get('subtitle', repaired.get('variant_family', ''))
-    template['retired'] = repaired.get('retired', False)
+    template['retired'] = repaired.get('retired', False) or template['id'] not in OFFERED
     template['thumbnail'] = f"/static/artwork/thumbnails/{template['id']}.webp"
 
 # Retired IDs can still restore an existing draft, but cannot be newly selected.
 AVAILABLE_TEMPLATES = [template for template in TEMPLATES if not template['retired']]
 
 def empty_profile():
-    return dict(schemaVersion=2, forWhom='myself', gender='', language='en', template='editorial',
+    return dict(schemaVersion=2, forWhom='myself', gender='', language='en', template='figma-peach-floral',
                 sections={s['key']: ([{}] if s.get('repeat') else {}) for s in SECTIONS},
                 hiddenSections=[], hiddenFields=[], customSections=[], photos=[],
                 presentation=dict(sacred_art='default', direction='ltr', salutation=False))
