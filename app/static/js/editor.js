@@ -598,7 +598,7 @@ $('import-file').onchange=async event=>{const file=event.target.files[0];if(!fil
 
 async function initialize(){
  const arrival=performance.getEntriesByType('navigation')[0]?.type,blank=config.startBlank&&arrival!=='back_forward';
- try{store=await openDraftStore();if(blank)await store.clear();const saved=await store.get();if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
+ try{store=await openDraftStore();const saved=await store.get();if(blank){await store.clear();if(['en','hi'].includes(saved?.profile?.language))profile.language=saved.profile.language;}else if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
  catch{failedStorage=true;recoveryBlocked=Boolean(store);}
  const preferredDesign=new URLSearchParams(location.search).get('design');
  if(config.templates.some(d=>!d.retired&&d.id===preferredDesign)){profile.template=preferredDesign;designRequested=true;}

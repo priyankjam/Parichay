@@ -221,6 +221,7 @@ def test_a_test_copy_starts_blank_on_every_visit_and_refresh(app, phone):
         assert page.locator('.m-saved').count() == 0
         onward.click()
         assert name.input_value() == ''
+        assert page.locator('html').get_attribute('lang') == 'hi'  # Also after a refresh.
         name.fill('प्रिया शर्मा')
         page.wait_for_timeout(200)
     assert page.errors == []
