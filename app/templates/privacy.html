@@ -1,12 +1,10 @@
 {% set hi = language == 'hi' %}
 {% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
-{% from 'components.html' import icon, brand, search_links with context %}
+{% from 'components.html' import icon, brand, search_links, site_footer with context %}
 {% macro contact() %}{% if contact_email %}<a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% else %}<mark>{{ say('[contact email to be added]','[संपर्क ईमेल जोड़ा जाना है]') }}</mark>{% endif %}{% endmacro %}
 <!doctype html><html lang="{{ language }}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ say('Privacy policy — Parichay','निजता नीति — परिचय') }}</title>
-<meta name="description" content="{{ say('How Parichay handles the details and photos you use to make a marriage biodata.','वैवाहिक बायोडाटा बनाने में दी गई जानकारी और फ़ोटो को परिचय कैसे संभालता है।') }}">
-{{ search_links('editor.privacy', language) }}
+{{ search_links('editor.privacy', language, say('Privacy policy — Parichay','निजता नीति — परिचय'), say('How Parichay handles the details and photos you use to make a marriage biodata.','वैवाहिक बायोडाटा बनाने में दी गई जानकारी और फ़ोटो को परिचय कैसे संभालता है।')) }}
 <link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
 <body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
 <header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
@@ -60,4 +58,4 @@
 <h2>{{ say('Changes to this policy','इस नीति में बदलाव') }}</h2>
 <p>{{ say('If the way we handle data changes, we’ll update this page and the date at the top.','डेटा संभालने का हमारा तरीका बदलने पर हम यह पेज और ऊपर दी गई तारीख अपडेट करेंगे।') }}</p>
 </main>
-<footer class="landing-footer wrap">{{ brand('/', false) }}<p>{{ say('A thoughtful introduction. Made for India.','एक सुंदर परिचय। भारत के लिए।') }}</p><a href="{{ url_for('editor.index', lang=language) }}">{{ say('Home','होम') }}</a><a href="#main">{{ say('Back to top','ऊपर जाएँ') }} ↑</a></footer></body></html>
+{{ site_footer(language, url_for('editor.privacy', lang='en' if hi else 'hi')) }}</body></html>

@@ -1,7 +1,7 @@
 /* PAPER & PLUM — product UI only. Document colors live in document stylesheets. */
 @font-face{font-family:'Parichay Sans';src:url('../fonts/DMSans.woff2') format('woff2');font-weight:100 900;font-display:swap}
 @font-face{font-family:'Parichay Serif';src:url('../fonts/DMSerifDisplay.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Noto Devanagari';src:url('../fonts/NotoSansDevanagari.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Noto Devanagari';src:url('../fonts/NotoSansDevanagari-interface.woff2') format('woff2');font-weight:400 700;font-display:swap}
 :root{
  /* Surfaces */
  --paper:#FAF7F2;--surface:#FFFFFF;--surface-subtle:#F4EFE8;--surface-selected:#F7EEF2;--surface-preview:#EEE9E3;

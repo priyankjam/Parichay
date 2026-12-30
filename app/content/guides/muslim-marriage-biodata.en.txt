@@ -1,0 +1,40 @@
+title: Muslim Marriage Biodata Format for Boy and Girl | Parichay
+description: A Muslim marriage biodata format for nikah: what to write about deen, family and work, filled samples for a boy and a girl, and a free PDF download.
+short: Muslim biodata
+
+# Muslim marriage biodata format
+A biodata for nikah covers the usual facts, and many families also want to know about deen and daily life. This format has room for both, and horoscope boxes simply stay empty and don’t appear.
+
+## What families usually include
+1. Name, age, height, city and mother tongue
+2. Education, including any religious study such as Hifz or an Alim course
+3. Work and where it is
+4. Parents’ names and work, brothers and sisters
+5. School of thought or community, if your family wants to mention it
+6. A few lines on character, practice and hopes for married life
+7. The number of the wali or another elder
+
+## Adding details about deen
+Open the About step and add your own section. Give it a title such as “Deen”, then write only what is true for you today.
+| Detail | An honest way to write it |
+| Prayer | Prays five times a day / Regular, and trying to improve |
+| Quran | Reads daily / Completed Hifz in 2015 |
+| Dress | Wears hijab / Keeps a beard |
+| Diet | Halal only |
+| Mahr | To be agreed between the families |
+> A biodata often travels through many hands. If modesty matters to you, leave out the photo and write “Photo on request, through the family”.
+
+## Filled samples
+!sample imran craft-nikah-nocturne
+!sample sana figma-lavender-floral
+
+## Designs
+Nikah Nocturne has a green mihrab arch and no human or animal figures apart from your own photo, if you add one. Floral and plain designs suit just as well.
+!people imran:craft-nikah-nocturne sana:craft-nikah-nocturne imran:figma-slate-classic sana:figma-lavender-floral
+
+## Can I write Bismillah at the top?
+There is no ready Bismillah heading yet, and we would rather say so than surprise you. Because a biodata may be printed and thrown away, some families choose to leave it off paper in any case.
+## Can I make it in Urdu?
+Not yet. English and Hindi are available today.
+More help: [what to include](what-to-include-in-marriage-biodata) and [biodata without a photo](marriage-biodata-without-photo).
+!button

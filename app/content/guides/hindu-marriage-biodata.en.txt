@@ -1,0 +1,31 @@
+title: Hindu Marriage Biodata Format with Ganesha | Parichay
+description: Hindu marriage biodata format with gotra, rashi, nakshatra and manglik details explained, Ganesha, Krishna and Rama designs, and a filled sample.
+short: Hindu biodata
+
+# Hindu marriage biodata format
+Most Hindu families add a few traditional details to the usual biodata: a blessing at the top, the gotra, and birth details for matching horoscopes. Include the ones your family uses and leave out the rest.
+
+## Traditional details, explained
+| Detail | What it is | When you need it |
+| Gotra | The family line, passed down through the father | Many families avoid a match within the same gotra |
+| Birth date, time and place | The three facts used to draw a kundli | When either family matches horoscopes |
+| Rashi | The moon sign | A quick first check before the full kundli |
+| Nakshatra | The birth star | Used in guna matching |
+| Manglik | Mars in certain houses of the kundli | Some families ask early; write Yes, No or Partial |
+| Kuldevi or kuldevta | The family deity | Common in Rajasthan, Gujarat and Maharashtra |
+> Don’t guess the birth time. If you aren’t sure, write the date and place and say the time is approximate when you speak to the family.
+
+## Adding Ganesha or a mantra
+Several designs already have an image of Ganesha, and some carry “श्री गणेशाय नमः” at the top. You don’t need to type it. Krishna and Rama designs are there too.
+!designs male figma-ganesha-maroon figma-ganesha-ivory figma-ganesha-festive craft-ganesha-ivory craft-braj-krishna craft-rama-heritage
+
+## A filled sample
+!sample rohan craft-rama-heritage
+
+## Caste and community
+These boxes are optional. Some families want them on the first page; others prefer to write “caste no bar”, or leave them out and talk about it later. If you skip them, nothing appears in the biodata, not even an empty line.
+
+## Where to put details the form doesn’t ask for
+Use “Your own section” in the About step. Families often add the kuldevi, mama’s family (nanihal), gan and nadi, or the name of a family priest.
+Regional designs with [kolam, alpana, patola and Paithani patterns](biodata-designs) also suit Hindu families from those states.
+!button

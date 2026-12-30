@@ -1,0 +1,37 @@
+title: Marriage Biodata in Hindi: Words and Free Maker | Parichay
+description: Make a marriage biodata in Hindi even if you type in English. Hindi words for every heading, a filled Hindi sample and a free PDF download.
+short: Biodata in Hindi
+
+# Make a marriage biodata in Hindi
+A Hindi biodata is easier for parents and grandparents to read, and it feels at home in families where Hindi is spoken. You don’t need a Hindi keyboard to make one.
+
+## Three easy ways to fill it in Hindi
+1. Choose from the lists. Type “jaipur” or “teacher” in English letters and pick the Hindi answer.
+2. Speak. In browsers that support it, press the microphone and say your answer in Hindi.
+3. Type in Hindi with your phone’s own keyboard. Names and the introduction are the only longer parts.
+> If you switch language halfway, answers chosen from the lists change with it. Names and sentences you typed yourself stay exactly as you wrote them.
+
+## Hindi words for each part of a biodata
+| English | Hindi | Said as |
+| Full name | पूरा नाम | poora naam |
+| Date of birth | जन्म तिथि | janm tithi |
+| Height | कद | kad |
+| Never married | अविवाहित | avivahit |
+| Education | शिक्षा | shiksha |
+| Occupation | व्यवसाय | vyavsay |
+| Yearly income | सालाना आय | salana aay |
+| Father’s name | पिता का नाम | pita ka naam |
+| Mother’s name | माता का नाम | mata ka naam |
+| Brothers and sisters | भाई-बहन | bhai-behan |
+| Native place | मूल निवास | mool nivas |
+| Homemaker | गृहिणी | grihini |
+| Retired | सेवानिवृत्त | sevanivritt |
+| Contact | संपर्क | sampark |
+
+## What a finished Hindi biodata looks like
+!designs male figma-peach-floral figma-ganesha-maroon craft-rama-heritage
+
+## Hindi or English: which should you send?
+Send Hindi when elders will decide or when both families speak it at home. Send English when the family lives abroad or in a state where Hindi isn’t common. Many families keep both: finish one, download it, switch the language at the top, check your names and sentences, and download again.
+For ready lines in Hindi, open the [Hindi version of the samples page](marriage-biodata-samples).
+!button

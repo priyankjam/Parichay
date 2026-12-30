@@ -1,0 +1,40 @@
+{% set hi = language == 'hi' %}
+{% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
+{% from 'components.html' import icon, brand, search_links, site_footer with context %}
+{% set lang = 'hi' if hi else none %}
+{% set scheme = 'https' if config.SESSION_COOKIE_SECURE else 'http' %}
+{% macro inline(parts) %}{% for words, link in parts %}{% if link == 'create' %}<a href="{{ url_for('editor.create', lang=language) }}">{{ words }}</a>{% elif link %}<a href="{{ url_for('editor.guide', slug=link, lang=lang) }}">{{ words }}</a>{% else %}{{ words }}{% endif %}{% endfor %}{% endmacro %}
+{% macro start(id) %}{{ url_for('editor.create', lang=language, design=id) }}{% endmacro %}
+{% macro card(id, gender) %}{% set d = designs[id] %}{% set title = d.hi if hi else d.name %}<li><a href="{{ start(id) }}"><img src="/static/artwork/design-gallery-v1/{{ gender }}-{{ language }}-{{ id }}.webp" width="360" height="509" loading="lazy" decoding="async" alt="{{ say('%s marriage biodata design' % title, 'शादी के बायोडाटा का डिज़ाइन: %s' % title) }}"><span>{{ title }}</span></a></li>{% endmacro %}
+{% macro person_picture(person, id) %}{% set title = designs[id].hi if hi else designs[id].name %}<a href="{{ start(id) }}"><img src="/static/artwork/guides/{{ person }}-{{ language }}-{{ id }}.webp" width="600" height="849" loading="lazy" decoding="async" alt="{{ say('Sample marriage biodata of %s in the %s design' % (people.name(person, language), title), '%s का नमूना शादी बायोडाटा, %s डिज़ाइन में' % (people.name(person, language), title)) }}"><span>{{ title }}</span></a>{% endmacro %}
+<!doctype html><html lang="{{ language }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{ search_links('editor.guide', language, page.title, page.description, slug=page.slug) }}
+<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+ {'@type': 'ListItem', 'position': 1, 'name': 'परिचय' if hi else 'Parichay', 'item': url_for('editor.index', lang=lang, _external=true, _scheme=scheme)},
+ {'@type': 'ListItem', 'position': 2, 'name': page.short, 'item': url_for('editor.guide', slug=page.slug, lang=lang, _external=true, _scheme=scheme)}]}|tojson }}</script>
+<link rel="icon" href="/static/favicon.svg"><link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/guide.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
+<body class="landing-page guide-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
+<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), false) }}
+<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="nav-detail" href="{{ url_for('editor.guide', slug='biodata-designs', lang=lang) }}">{{ say('Designs','डिज़ाइन') }}</a><a class="nav-detail" href="{{ url_for('editor.guide', slug='marriage-biodata-samples', lang=lang) }}">{{ say('Samples','नमूने') }}</a><a class="language-link" href="{{ url_for('editor.guide', slug=page.slug, lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></nav></header>
+<main id="main" class="guide wrap{{ ' is-gallery' if page.slug == 'biodata-designs' }}">
+<nav class="guide-trail" aria-label="{{ say('You are here','आप यहाँ हैं') }}"><a href="{{ url_for('editor.index', lang=lang) }}">{{ say('Home','होम') }}</a> <span aria-hidden="true">/</span> <span aria-current="page">{{ page.short }}</span></nav>
+<h1>{{ page.heading }}</h1>
+<p class="guide-lead">{{ inline(page.lead) }}</p>
+<p class="guide-start"><a class="button primary" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }} {{ icon('arrow-right', true) }}</a><span>{{ say('Free · No account · No watermark','मुफ़्त · खाता नहीं चाहिए · वॉटरमार्क नहीं') }}</span></p>
+{% for kind, value in page.blocks %}
+{%- if kind == 'h2' %}<h2>{{ inline(value) }}</h2>
+{%- elif kind == 'p' %}<p>{{ inline(value) }}</p>
+{%- elif kind == 'note' %}<p class="guide-note">{{ inline(value) }}</p>
+{%- elif kind in ('ul', 'ol') %}<{{ kind }}>{% for item in value %}<li>{{ inline(item) }}</li>{% endfor %}</{{ kind }}>
+{%- elif kind == 'table' %}<div class="guide-table" tabindex="0" role="region" aria-label="{{ page.short }}"><table><thead><tr>{% for cell in value[0] %}<th scope="col">{{ inline(cell) }}</th>{% endfor %}</tr></thead><tbody>{% for row in value[1:] %}<tr>{% for cell in row %}<td>{{ inline(cell) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+{%- elif kind == 'designs' %}<ul class="guide-cards">{% for id in value[1:] %}{{ card(id, value[0]) }}{% endfor %}</ul>
+{%- elif kind == 'people' %}<ul class="guide-cards">{% for item in value %}{% set person, id = item.split(':') %}<li>{{ person_picture(person, id) }}</li>{% endfor %}</ul>
+{%- elif kind == 'sample' %}<div class="guide-sample"><figure>{{ person_picture(value[0], value[1]) }}</figure><div><h3>{{ people.name(value[0], language) }} <small>{{ say('fictional sample','काल्पनिक नमूना') }}</small></h3>{% for title, rows in people.text(value[0], language) %}<h4>{{ title }}</h4><dl>{% for label, answer in rows %}<div><dt>{{ label }}</dt><dd>{{ answer }}</dd></div>{% endfor %}</dl>{% endfor %}</div></div>
+{%- elif kind == 'gallery' %}{% for group, en, hindi in [('floral','Floral designs','फूलों वाले डिज़ाइन'),('simple','Simple designs','सरल डिज़ाइन'),('royal','Royal designs','शाही डिज़ाइन'),('regional','Regional designs','प्रादेशिक डिज़ाइन'),('devotional','Ganesha, Krishna and Rama designs','गणेश, कृष्ण और राम वाले डिज़ाइन'),('faith','Sikh, Muslim, Christian, Jain, Buddhist and Ambedkarite designs','सिख, मुस्लिम, ईसाई, जैन, बौद्ध और आंबेडकरवादी डिज़ाइन')] %}<h2 id="{{ group }}">{{ say(en, hindi) }}</h2><ul class="guide-cards">{% for id, d in designs.items() if d.group == group %}{{ card(id, loop.cycle('female','male')) }}{% endfor %}</ul>{% endfor %}
+{%- elif kind == 'button' %}<p class="guide-start"><a class="button primary" href="{{ url_for('editor.create', lang=language) }}">{{ say('Start my biodata','बायोडाटा शुरू करें') }} {{ icon('arrow-right', true) }}</a></p>
+{%- endif %}
+{% endfor %}
+<section class="guide-more" aria-labelledby="more"><h2 id="more">{{ say('More help','और जानकारी') }}</h2><ul>{% for other in guides if other.slug != page.slug %}<li><a href="{{ url_for('editor.guide', slug=other.slug, lang=lang) }}">{{ other.short }}</a></li>{% endfor %}</ul></section>
+</main>
+{{ site_footer(language, url_for('editor.guide', slug=page.slug, lang='en' if hi else 'hi')) }}</body></html>

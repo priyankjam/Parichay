@@ -1,0 +1,41 @@
+title: Marriage Biodata Format for Girl, Free | Parichay
+description: A marriage biodata format for a girl that puts her own life first and keeps her private details safe. Filled sample, wording ideas and free PDF.
+short: Format for a girl
+
+# Marriage biodata format for a girl
+A daughter’s biodata should introduce a person, not only a family. This format gives her education, work and nature the space they deserve, and keeps her private details safe while the page travels from phone to phone.
+
+## The order that works
+1. Name, age or date of birth, height and city
+2. Education, then work or current studies
+3. A short introduction in her own words
+4. Parents’ names and work, then brothers and sisters
+5. What she hopes for in a partner
+6. Horoscope and community details, only if they matter to your family
+7. A parent’s or relative’s contact number
+
+## Protect her details
+- Give a parent’s number, not hers. In the form, choose “Father” or “Mother” as the contact person.
+- Write the city and area at most. Leave out the house address and the name of her hostel.
+- Naming her exact office and shift makes her easy to find. “Architect, Pune” is enough for a first introduction.
+- Share the photo separately once you have spoken to the family. See [biodata without a photo](marriage-biodata-without-photo).
+- Never add Aadhaar, PAN or bank details. No genuine family needs them.
+
+## Say what she wants to keep doing
+Work and studies are where misunderstandings begin, so one clear line helps both sides.
+| Her plan | A line you can use |
+| Continuing her job | I enjoy my work and plan to continue after marriage. |
+| Studying further | I am completing my M.Ed. and would like to finish it. |
+| Open to moving | Happy to move for the right match and find work there. |
+| Taking a break | I have paused work for now and may return later. |
+
+## A filled sample
+!sample kavya figma-ganesha-rose
+
+## Designs to consider
+!designs female figma-lavender-floral figma-blossom craft-sage-botanical vivah-blush studio-flora ivory
+
+## Words to avoid
+“Homely”, “fair” and “convent-educated” say little about her and date the page. Describe what she does and enjoys instead: “teaches physics, grows roses, never misses a cricket final”.
+For a son, see the [format for a boy](marriage-biodata-format-for-boy).
+!button

@@ -1,11 +1,12 @@
-{% from 'components.html' import icon, brand %}
+{% from 'components.html' import icon, brand, link_preview with context %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Create a thoughtful marriage biodata. Biodata designs, English and Hindi, and no signup.">
   <meta name="csrf-token" content="{{ csrf_token() }}">
-  <title>Parichay — Your story, thoughtfully introduced</title>
+  <title>Make your marriage biodata, free | Parichay</title>
+  {% set description = 'Fill in a few details in English or Hindi, choose a design and download your marriage biodata. Free, with no account.' %}<meta name="description" content="{{ description }}">
+  {{ link_preview('Make your marriage biodata, free', description, url_for('editor.create', _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else 'http')) }}
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">

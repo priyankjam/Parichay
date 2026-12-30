@@ -1,0 +1,34 @@
+title: Sikh Marriage Biodata Format with Ik Onkar | Parichay
+description: Sikh marriage biodata format for boys and girls, with Ik Onkar, Khanda and phulkari designs, filled samples and what families usually ask. Free PDF.
+short: Sikh biodata
+
+# Sikh marriage biodata format
+A Sikh biodata is usually short and direct: work, family, native village, and whether the person is Amritdhari or keeps kesh. There are three phulkari designs for it, two of them with a Sikh symbol at the top.
+
+## Three phulkari designs
+!people simran:craft-phulkari-ik-onkar harpreet:craft-phulkari-khanda harpreet:craft-sikh-phulkari
+- Phulkari · Ik Onkar opens with ੴ.
+- Phulkari · Khanda has the Khanda in blue.
+- Sikh Phulkari has embroidered borders only, for families who prefer no religious symbol on paper that may be thrown away.
+
+## What families usually ask
+| Question | Where it goes |
+| Pind or native place | Personal details, “Native place” |
+| Amritdhari, keshdhari or sehajdhari | The introduction, in one plain word |
+| Turban | The introduction, for example “wears a turban” |
+| Family’s work and land | Beside the father’s name, or in the work description |
+| Settled abroad, visa or PR | Your own section, titled “Residence” |
+| Diet | Your own section |
+> For families in Canada, the UK or Australia, write the country and status clearly, such as “Brampton, Canada, permanent resident”. It saves the first ten questions.
+
+## Filled samples
+!sample simran craft-phulkari-ik-onkar
+!sample harpreet craft-phulkari-khanda
+
+## Surname, caste and “caste no bar”
+Singh and Kaur are enough as a name if your family doesn’t use a surname. The caste box is optional and disappears when it is empty. If caste makes no difference to you, saying so in the partner section brings more replies.
+
+## Can I write it in Gurmukhi?
+The form and headings are in English and Hindi for now. Punjabi headings aren’t available yet.
+Compare these with [every other design](biodata-designs), or start with the [checklist](what-to-include-in-marriage-biodata).
+!button

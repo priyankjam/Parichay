@@ -1,0 +1,37 @@
+title: Marriage Biodata Format for Boy, Free | Parichay
+description: A clear marriage biodata format for a boy, with the right order, a filled sample, work and income wording, and designs that suit. Free PDF download.
+short: Format for a boy
+
+# Marriage biodata format for a boy
+Families reading a boy’s biodata usually look for three things first: what he does, where he lives, and who is in the family. A good format answers these in the top half of the page.
+
+## The order that works
+1. Name, age or date of birth, height and city
+2. Work: his role, the company or business, and where he works
+3. Education: the highest qualification first
+4. Father’s and mother’s names and work, then brothers and sisters
+5. A few lines about his nature and interests
+6. Birth time, birthplace and gotra, only if your family matches horoscopes
+7. The contact person’s name and phone number
+
+## How to describe his work
+| Situation | Instead of this | Write this |
+| Job | Works in MNC | Software engineer, Pune |
+| Business | Businessman | Runs the family’s hardware shop with his father, Kota |
+| Government service | Govt. job | Junior engineer, state water department |
+| Farming | Agriculture | Farms the family’s land and runs a dairy, Moga |
+| Between jobs | (left blank) | Preparing for the state services exam; teaches maths part-time |
+> Income is your choice. If you share it, write the amount and the period, such as “₹9 lakh a year”. If not, leave it out and answer when asked. Never round it up.
+
+## Designs that suit
+These are pictured with a sample boy’s details. Darker designs look striking on a phone; lighter ones print better.
+!designs male figma-slate-classic professional studio-classic figma-ganesha-ivory vivah-slate craft-paper-and-ink
+
+## Common questions
+## Should his salary be on the biodata?
+Only if you are comfortable with strangers knowing it. A biodata gets forwarded, and you can’t control who sees it. Many families give the job and city on paper and discuss income on the first call.
+## His height is less than he would like. Should we adjust it?
+No. The families will meet. One wrong number makes people doubt the rest of the page.
+## Can I make it for my son?
+Yes. Choose “My son” on the first screen and the questions will be worded for him. For a daughter, see the [format for a girl](marriage-biodata-format-for-girl).
+!button

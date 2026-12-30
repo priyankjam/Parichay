@@ -1,5 +1,7 @@
-from flask import Blueprint, Response, current_app, render_template, jsonify, request, url_for
+from flask import Blueprint, Response, abort, current_app, render_template, jsonify, request, url_for
 from app.models.catalog import SECTIONS, TEMPLATES, AVAILABLE_TEMPLATES, empty_profile, demo_profile
+from app.content import GUIDES, load
+from app.content import people
 
 bp = Blueprint('editor', __name__)
 
@@ -9,8 +11,21 @@ def index():
     language = request.args.get('lang', 'en')
     if language not in ('en', 'hi'):
         language = 'en'
-    return render_template('landing.html', language=language,
+    return render_template('landing.html', language=language, guides=menu(language),
                            design_count=len(AVAILABLE_TEMPLATES))
+
+
+def menu(language):
+    return [load(slug, language) for slug in GUIDES]
+
+
+@bp.get('/<slug>')
+def guide(slug):
+    if slug not in GUIDES:
+        abort(404)
+    language = 'hi' if request.args.get('lang') == 'hi' else 'en'
+    return render_template('guide.html', language=language, page=load(slug, language), guides=menu(language),
+                           designs={d['id']: d for d in AVAILABLE_TEMPLATES}, people=people)
 
 
 @bp.get('/privacy')
@@ -23,9 +38,10 @@ def privacy():
 @bp.get('/sitemap.xml')
 def sitemap():
     scheme = 'https' if current_app.config['SESSION_COOKIE_SECURE'] else 'http'
+    places = [('editor.index', {}), *(('editor.guide', {'slug': slug}) for slug in GUIDES), ('editor.privacy', {})]
     pages = [{language: url_for(endpoint, lang=None if language == 'en' else language,
-                                _external=True, _scheme=scheme) for language in ('en', 'hi')}
-             for endpoint in ('editor.index', 'editor.privacy')]
+                                _external=True, _scheme=scheme, **values) for language in ('en', 'hi')}
+             for endpoint, values in places]
     return Response(render_template('sitemap.xml', pages=pages), mimetype='application/xml')
 
 

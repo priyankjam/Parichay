@@ -1,0 +1,37 @@
+title: Marriage Biodata Without Photo, Free | Parichay
+description: Make a marriage biodata without a photo that still looks complete. Why families do it, what to write instead, best designs and a filled sample.
+short: Without a photo
+
+# Marriage biodata without a photo
+You don’t have to put a photo on a biodata. In Parichay, if you skip it, the design closes up the space, so there is no empty frame or “photo here” box.
+
+## Good reasons to leave it out
+- A forwarded photo can’t be called back, and a biodata is forwarded often.
+- You would rather be read before you are looked at.
+- Your family prefers modesty, or shares photos only between elders.
+- You don’t have a recent photo yet and don’t want to wait.
+
+## What to write so that no one has to ask
+Put one line in the contact section or in your own section:
+- “Photo available on request.”
+- “Photos will be shared after the families have spoken.”
+- “Please call my father for photos.”
+> When you do send a photo, send it separately, to one person, after a phone call. If you have doubts, a short video call proves more than any picture.
+
+## Make up for the missing photo with words
+Without a face, the introduction does the work. Compare these two:
+| Forgettable | Memorable |
+| I am simple and caring. | I cook for the whole family on Sundays and call my grandmother every night. |
+| I like travelling and music. | I have trekked in Uttarakhand twice and am learning the tabla. |
+| Looking for a good partner. | I hope for someone who laughs easily and talks things through. |
+
+## Designs that look complete without one
+!people meera:craft-sage-botanical meera:figma-blossom nikhil:craft-modern-mono nikhil:studio-classic
+
+## A filled sample
+!sample meera figma-blossom
+
+## Already added a photo?
+Remove it in the Photos step, or keep it saved but leave it out of the file: tick “Hide all photos” on a computer, or turn off “Include photos” on a phone. That way you can download one copy with the photo and one without.
+Next: [wording for “about me”](marriage-biodata-samples) or [keeping a daughter’s details safe](marriage-biodata-format-for-girl).
+!button

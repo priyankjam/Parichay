@@ -1,0 +1,36 @@
+title: Marriage Biodata Samples, Filled In | Parichay
+description: Four complete marriage biodata samples you can read and copy from, with wording for “about me” and partner preferences. All the people are fictional.
+short: Filled samples
+
+# Filled marriage biodata samples
+Reading a finished biodata is the quickest way to plan your own. The people below are fictional. Borrow the order and the style, then write your own facts.
+
+## Sample 1: a short introduction for a working professional
+Nikhil’s biodata has no photo and no horoscope. What people remember is the last part: trekking, Sunday cooking and the tabla.
+!sample nikhil studio-classic
+
+## Sample 2: friendly and family-minded
+Meera mentions both the city she lives in and her family’s native place, because the other family will often ask.
+!sample meera craft-sage-botanical
+
+## Sample 3: a traditional biodata with horoscope details
+Rohan’s family will match horoscopes, so birth date, time and place are all given. Leaving out the time makes matching difficult.
+!sample rohan figma-ganesha-maroon
+
+## More samples
+Religion changes what families expect to see. There are separate samples in the [Muslim](muslim-marriage-biodata), [Sikh](sikh-marriage-biodata) and [Hindu](hindu-marriage-biodata) guides.
+
+## “About me” lines you can adapt
+- Calm: “I am a quiet person who listens well. My work matters to me, and so does being home for dinner.”
+- Cheerful: “I laugh easily, make friends quickly and can turn any drive into a singing contest.”
+- Written by a parent: “Our daughter is thoughtful and independent. She has run her own classes since 2022 and still finds time for her grandmother every evening.”
+
+## Partner preferences that sound warm
+- “Someone kind and steady, who treats both families as their own.”
+- “An educated partner who is happy for me to keep working.”
+- “Age and city are flexible. Honesty is not.”
+> Describe the person you hope to meet, not a list of rejections. Lines about complexion, weight or gifts put good families off.
+
+## Make yours like these
+The form asks one simple question at a time and builds the page as you type. Read [what to include](what-to-include-in-marriage-biodata) first if you want a checklist.
+!button
