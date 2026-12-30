@@ -43,7 +43,7 @@ def create():
     new_draft = empty_profile()
     new_draft['template'] = 'craft-editorial-ivory'
     designs = [*COLLECTION, *(d for d in TEMPLATES if not d['id'].startswith('craft-'))]
-    return render_template('editor.html', config_data=dict(sections=SECTIONS, templates=designs,
+    return render_template('editor.html', config_data=dict(startBlank=current_app.config['START_BLANK'], sections=SECTIONS, templates=designs,
                            empty=new_draft, demo=demo_profile(), demoPhoto=url_for('static', filename='artwork/demo-portrait.jpg'),
                            demoPhotos={'male': url_for('static', filename='artwork/demo-portrait.jpg'),
                                        'female': url_for('static', filename='artwork/demo-portrait-female.jpg')}))

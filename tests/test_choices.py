@@ -164,14 +164,63 @@ def test_older_drafts_keep_their_own_words(phone):
       await new Promise(ok => {const r = store.put({profile: draft, step: 5, visited: [0, 3, 5]}, key); r.onsuccess = ok;});
     }""")
     page.reload()
-    page.evaluate("location.hash = 'section-5'")
-    for _ in range(3):
-        if page.locator('[id="family.0.father"]').count():
-            break
-        page.locator('#m-primary-action').click()
+    page.locator('#m-primary-action').click()  # Continue the saved biodata.
     assert page.locator('textarea[id="family.0.father"]').input_value() == 'Retired in 2015\nLoves gardening'
     assert page.locator('[id="family.0.mother"]').input_value() == 'Neeta Mehta'
     assert page.locator('[id="family.0.mother.work"]').inner_text() == 'Teacher'
     assert page.locator('textarea[id="family.0.siblings"]').input_value() == 'One younger sister'
     assert saved(page)['sections']['personal'] == dict(saved(page)['sections']['personal'], height='173 cm', city='Bengaluru, India')
+    assert page.errors == []
+
+
+def test_opening_the_link_again_asks_before_reusing_saved_answers(phone):
+    page, onward, name = phone, phone.locator('#m-primary-action'), phone.locator('[id="personal.0.name"]')
+    page.locator('[data-for="daughter"]').click()
+    onward.click()
+    name.fill('प्रिया शर्मा')
+    onward.click()
+    page.wait_for_timeout(200)
+    for address in (page.address, page.address + '#section-4'):
+        page.goto('about:blank')
+        page.goto(address)
+        assert page.locator('.m-saved strong').inner_text() == 'प्रिया शर्मा'
+        assert page.locator('[data-for]').count() == 0
+    onward.click()
+    assert page.url.endswith('section-4')  # Continues where they stopped.
+    page.wait_for_timeout(200)
+    page.goto('about:blank')
+    page.goto(page.address)
+    page.locator('[data-m="start-new"]').click()
+    page.locator('#confirm-cancel').click()
+    assert saved(page)['sections']['personal']['name'] == 'प्रिया शर्मा'
+    page.locator('[data-m="start-new"]').click()
+    page.locator('#confirm-action').click()
+    page.locator('[data-for="son"]').click()
+    assert page.locator('html').get_attribute('lang') == 'hi'
+    onward.click()
+    assert name.input_value() == ''
+    assert 'प्रिया' not in json.dumps(saved(page), ensure_ascii=False)
+    assert page.errors == []
+
+
+def test_saved_drafts_are_kept_unless_a_test_copy_starts_blank(app, client):
+    assert app.config['START_BLANK'] is False
+    assert '"startBlank": false' in client.get('/create').text
+
+
+def test_a_test_copy_starts_blank_on_every_visit_and_refresh(app, phone):
+    app.config['START_BLANK'] = True
+    page, onward, name = phone, phone.locator('#m-primary-action'), phone.locator('[id="personal.0.name"]')
+    for address in (page.address, None, page.address + '#section-4'):
+        if address:
+            page.goto('about:blank')
+            page.goto(address)
+        else:
+            page.reload()
+        assert page.locator('[data-for="myself"][aria-pressed="true"]').is_visible()
+        assert page.locator('.m-saved').count() == 0
+        onward.click()
+        assert name.input_value() == ''
+        name.fill('प्रिया शर्मा')
+        page.wait_for_timeout(200)
     assert page.errors == []

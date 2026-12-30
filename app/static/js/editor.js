@@ -14,6 +14,7 @@ const clone = value => structuredClone(value);
 let profile = clone(config.empty), step = 0, visited = new Set([0]), store, previewTimer, previewDeadline, noticeTimer, exporting = false, savedFile = null;
 let saving = false, saveVersion = 0;
 let exportingRevision = 0, revision = 0, cropSource = null, rotation = 0, cropIndex = -1;
+let designRequested = false, resumeStep = null; // Where a returning phone visitor left off, until they choose what to do.
 let failedStorage = false, restoring = true, recoveryBlocked = false, deleting = false;
 let previewFocus = null, replacementPhoto = -1;
 let previewZoom = false, designFilter='all', spotlight=false;
@@ -90,7 +91,7 @@ function change(){
 async function save(){
  if(restoring||recoveryBlocked||deleting)return;
  const version=++saveVersion;saving=true;updateStatus();
- try{if(!store)throw new Error();await store.put({profile:clone(profile),step,visited:[...visited],mobile:mobile?.snapshot()});if(version===saveVersion)failedStorage=false;}
+ try{if(!store)throw new Error();await store.put({profile:clone(profile),step:resumeStep??step,visited:[...visited],mobile:mobile?.snapshot()});if(version===saveVersion)failedStorage=false;}
  catch{if(version===saveVersion)failedStorage=true;}
  finally{if(version===saveVersion){saving=false;updateStatus();}}
 }
@@ -284,7 +285,7 @@ function goTo(index,push=true){
  const target=normalizeStep(index);
  mobile?.beforeNavigate();
  if(push&&target!==step)history.pushState({section:target,...(mobile?.active?{mobileDepth:(history.state?.mobileDepth||0)+1}:{})},'',`#section-${target}`);
- step=target;visited.add(step);savedFile=null;renderStep(true);save();
+ resumeStep=null;step=target;visited.add(step);savedFile=null;renderStep(true);save();
 }
 window.addEventListener('popstate',()=>{
  const match=location.hash.match(/^#section-(\d+)$/);if(!match)return;
@@ -330,7 +331,7 @@ function focusEntry(key,i){const el=document.querySelector(`[data-entry="${key}:
 
 function toggleList(key,value,add){profile[key]=profile[key].filter(x=>x!==value);if(add)profile[key].push(value);change();}
 function openInfo(html){$('dialog-content').innerHTML=html;$('info-dialog').showModal();}
-function confirmAction(titleKey,bodyKey,buttonKey,action){openInfo(`<h2>${t(titleKey)}</h2><p>${t(bodyKey)}</p><div class="dialog-actions"><button id="confirm-cancel" class="button secondary">${t('cancel')}</button><button id="confirm-action" class="button ${['remove','clearConfirm'].includes(buttonKey)?'destructive':'primary'}">${t(buttonKey)}</button></div>`);$('confirm-cancel').onclick=()=>$('info-dialog').close();$('confirm-action').onclick=async()=>{$('confirm-action').disabled=true;try{await action();$('info-dialog').close();requestAnimationFrame(()=>{if(document.activeElement===document.body)$('step-content').querySelector('h1')?.focus({preventScroll:true});});}catch{toast(t('savedError'));$('confirm-action').disabled=false;}};}
+function confirmAction(titleKey,bodyKey,buttonKey,action){openInfo(`<h2>${t(titleKey)}</h2><p>${t(bodyKey)}</p><div class="dialog-actions"><button id="confirm-cancel" class="button secondary">${t('cancel')}</button><button id="confirm-action" class="button ${['remove','clearConfirm','newConfirm'].includes(buttonKey)?'destructive':'primary'}">${t(buttonKey)}</button></div>`);$('confirm-cancel').onclick=()=>$('info-dialog').close();$('confirm-action').onclick=async()=>{$('confirm-action').disabled=true;try{await action();$('info-dialog').close();requestAnimationFrame(()=>{if(document.activeElement===document.body)$('step-content').querySelector('h1')?.focus({preventScroll:true});});}catch{toast(t('savedError'));$('confirm-action').disabled=false;}};}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 function showPrivacy(){openInfo(`<h2>${t('privacyTitle')}</h2><p>${t('privacyBody')}</p><p>${t('privacyExport')}</p><p>${t('privacyThird')}</p><p><a href="/privacy?lang=${profile.language==='hi'?'hi':'en'}" target="_blank" rel="noopener">${t('privacyPolicy')}</a></p>`);}
 function togglePreview(){
@@ -478,7 +479,8 @@ $('privacy-button').onclick=showPrivacy;$('menu-privacy').onclick=showPrivacy;
  $('storage-backup').onclick=()=>$('backup-button').click();
  $('import-button').onclick=()=>$('import-file').click();
 $('backup-button').onclick=()=>{downloadBlob(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}),'parichay-private-backup.json');closeDraftMenu();};
-$('clear-button').onclick=()=>{ closeDraftMenu();confirmAction('clearTitle','clearBody','clearConfirm',async()=>{deleting=true;studio.clear();try{await store?.clear();}catch{deleting=false;throw new Error('Delete failed');}profile=clone(config.empty);mobile?.reset();step=0;visited=new Set([0]);savedFile=null;recoveryBlocked=false;failedStorage=false;revision++;renderStep();updateStatus();deleting=false;});};
+async function emptyDraft(){const language=profile.language;deleting=true;studio.clear();try{await store?.clear();}catch{deleting=false;throw new Error('Delete failed');}profile=clone(config.empty);profile.language=language;mobile?.reset();resumeStep=null;step=0;visited=new Set([0]);savedFile=null;recoveryBlocked=false;failedStorage=false;revision++;renderStep();updateStatus();deleting=false;}
+$('clear-button').onclick=()=>{closeDraftMenu();confirmAction('clearTitle','clearBody','clearConfirm',emptyDraft);};
 document.querySelectorAll('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape')closeDraftMenu();
@@ -592,20 +594,23 @@ function validateBackup(raw){
  if(JSON.stringify({...p,photos:[]}).length>150000)throw new Error(t('invalidBackup'));
  return p;
 }
-$('import-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>18*1024*1024)throw new Error(t('invalidBackup'));const draft=validateBackup(JSON.parse(await file.text()));confirmAction('restoreTitle','restoreBody','restoreConfirm',()=>{profile=draft;mobile?.reset();step=3;visited=new Set([0,3]);recoveryBlocked=false;change();renderStep(true);});}catch(e){toast(e.message||t('invalidBackup'));}event.target.value='';closeDraftMenu();};
+$('import-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>18*1024*1024)throw new Error(t('invalidBackup'));const draft=validateBackup(JSON.parse(await file.text()));confirmAction('restoreTitle','restoreBody','restoreConfirm',()=>{profile=draft;mobile?.reset();resumeStep=null;step=3;visited=new Set([0,3]);recoveryBlocked=false;change();renderStep(true);});}catch(e){toast(e.message||t('invalidBackup'));}event.target.value='';closeDraftMenu();};
 
 async function initialize(){
- try{store=await openDraftStore();const saved=await store.get();if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
+ const arrival=performance.getEntriesByType('navigation')[0]?.type,blank=config.startBlank&&arrival!=='back_forward';
+ try{store=await openDraftStore();if(blank)await store.clear();const saved=await store.get();if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
  catch{failedStorage=true;recoveryBlocked=Boolean(store);}
  const preferredDesign=new URLSearchParams(location.search).get('design');
- if(config.templates.some(d=>!d.retired&&d.id===preferredDesign))profile.template=preferredDesign;
+ if(config.templates.some(d=>!d.retired&&d.id===preferredDesign)){profile.template=preferredDesign;designRequested=true;}
  const preferredLanguage=new URLSearchParams(location.search).get('lang');
  if(['en','hi'].includes(preferredLanguage))profile.language=preferredLanguage;
  // Refresh restarts the flow, not the draft. Normal return visits and browser
  // Back/Forward still retain their existing navigation behavior.
- const reloading=performance.getEntriesByType('navigation')[0]?.type==='reload';
+ const reloading=arrival==='reload'||blank,leftOff=step;
  const sectionHash=location.hash.match(/^#section-(\d+)$/);
  if(reloading)step=0;else if(sectionHash)step=normalizeStep(Number(sectionHash[1]));
+ // On a phone, never reopen earlier answers unasked: offer to continue or start new.
+ if(isMobileProduct()&&arrival!=='back_forward'&&!recoveryBlocked&&hasContent()){resumeStep=leftOff||3;step=0;}
  const entryURL=new URL(location.href);entryURL.searchParams.delete('design');entryURL.searchParams.delete('lang');entryURL.hash=`section-${step}`;
  history.replaceState({section:step,...(isMobileProduct()?{mobileDepth:0}:{})},'',entryURL.pathname+entryURL.search+entryURL.hash);
  restoring=false;renderStep();
@@ -626,7 +631,8 @@ mobile=createMobileProduct({
  clearFile:()=>{savedFile=null;},confirmRemove:action=>removeSafely(true,action),
  replacePhoto:index=>{replacementPhoto=index;$('photo-input').value='';$('photo-input').click();},
  removePhoto:index=>removeSafely(true,()=>{profile.photos.splice(index,1);change();renderStep();}),
- loadSample:()=>confirmAction('demoTitle','demoBody','demoConfirm',async()=>{profile=await sampleProfile();mobile?.reset();step=3;revision++;change();renderStep(true);}),
+ resume:()=>resumeStep,startNew:()=>confirmAction('newTitle','newBody','newConfirm',async()=>{const design=profile.template;await emptyDraft();if(designRequested){profile.template=design;renderStep();}window.scrollTo(0,0);}),
+ loadSample:()=>confirmAction('demoTitle','demoBody','demoConfirm',async()=>{profile=await sampleProfile();mobile?.reset();resumeStep=null;step=3;revision++;change();renderStep(true);}),
  breakpoint:()=>{step=normalizeStep(step);spotlight=false;renderStep();}
 });
 studio=new DocumentStudio({t,templates:config.templates,onPaint:scalePreview});

@@ -20,4 +20,7 @@ class Config:
     EXPORT_TIMEOUT_SECONDS = int(os.getenv('EXPORT_TIMEOUT_SECONDS', '40'))
     # Public address shown on /privacy; the page marks it as missing when unset.
     PRIVACY_CONTACT_EMAIL = os.getenv('PRIVACY_CONTACT_EMAIL', '').strip()
+    # For trying the form with several people on one phone: every visit starts blank.
+    # Never enable for the public; it discards the visitor's saved draft.
+    START_BLANK = os.getenv('START_BLANK', 'false').strip().lower() == 'true'
     TRUSTED_HOSTS = [h.strip() for h in os.getenv('TRUSTED_HOSTS', 'localhost,127.0.0.1').split(',')]
