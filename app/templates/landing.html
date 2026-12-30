@@ -6,7 +6,7 @@
 {% macro cta() %}<a class="button primary" href="{{ create }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }} {{ icon('arrow-right') }}</a>{% endmacro %}
 <!doctype html><html lang="{{ language }}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="google-site-verification" content="ZdQlduPpVE0Gb4D_qpj9A-06Q8qa8mH-ZRU-yLvLPsI">
+<meta name="google-site-verification" content="eBQkU1jOCZxwslwyaPT86dtVTjoVDVD3FSnGpXlLk5g">
 {{ search_links('editor.index', language, say('Free Marriage Biodata Maker in English & Hindi | Biodata Mitra','मुफ़्त वैवाहिक बायोडाटा मेकर, हिन्दी और अंग्रेज़ी में | बायोडाटा मित्र'), say('Make a marriage biodata free, in English or Hindi. Choose from %s designs, add photos and download a PDF, JPG or PNG. No account and no watermark.' % design_count,'हिन्दी या अंग्रेज़ी में मुफ़्त वैवाहिक बायोडाटा बनाएँ। %s डिज़ाइन में से चुनें, फ़ोटो जोड़ें और PDF, JPG या PNG डाउनलोड करें। न खाता चाहिए, न वॉटरमार्क।' % design_count)) }}
 {% set home = url_for('editor.index', _external=true, _scheme='https' if config.SESSION_COOKIE_SECURE else 'http') %}<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@graph': [
  {'@type': 'WebSite', 'name': 'Biodata Mitra', 'alternateName': ['बायोडाटा मित्र', 'BiodataMitra'], 'url': home, 'inLanguage': ['en', 'hi']},
