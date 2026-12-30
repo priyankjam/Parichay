@@ -5,9 +5,9 @@
 {% macro brand(href='/', language='en', full=false) -%}
 <a class="brand{{ ' brand-full' if full }}" href="{{ href }}" aria-label="{{ 'बायोडाटा मित्र, मुखपृष्ठ' if language == 'hi' else 'Biodata Mitra home' }}">
 {%- if full %}<img src="{{ url_for('static', filename='brand/logo-full.svg') }}" alt="" width="380" height="345">
-{%- else %}<img class="brand-symbol" src="{{ url_for('static', filename='brand/symbol.svg') }}" alt="" width="132" height="166">
-{%- if language != 'hi' %}<img class="brand-name brand-name-en" src="{{ url_for('static', filename='brand/name-en.svg') }}" alt="" width="251" height="32">{% endif %}
-{%- if language != 'en' %}<img class="brand-name brand-name-hi" src="{{ url_for('static', filename='brand/name-hi.svg') }}" alt="" width="206" height="38">{% endif %}
+{%- else %}<img class="brand-symbol" src="{{ url_for('static', filename='brand/symbol.svg') }}" alt="" width="130" height="163">
+{%- if language != 'hi' %}<img class="brand-name brand-name-en" src="{{ url_for('static', filename='brand/name-en.svg') }}" alt="" width="686" height="180">{% endif %}
+{%- if language != 'en' %}<img class="brand-name brand-name-hi" src="{{ url_for('static', filename='brand/name-hi.svg') }}" alt="" width="607" height="180">{% endif %}
 {%- endif %}</a>
 {%- endmacro %}
 {% macro site_icons() %}<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml"><link rel="icon" href="{{ url_for('static', filename='brand/favicon-96.png') }}" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">{% endmacro %}

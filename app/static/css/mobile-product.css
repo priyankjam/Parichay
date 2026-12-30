@@ -3,7 +3,7 @@
 @media(max-width:767px){
  .mobile-product{--header-height:56px;--dock-height:80px;background:#fbf8f3;color:#29242a}
  .mobile-product>.app-header,.mobile-product .sidebar,.mobile-product .mobile-step-navigation,.mobile-product .editor-topline,.mobile-product #content-progress,.mobile-product .mobile-progress,.mobile-product .step-footer,.mobile-product .editor-reassurance,.mobile-product>.mobile-action-dock{display:none!important}
- .mobile-product .m-app-header .brand{--brand-height:36px;gap:6px;justify-self:center}.mobile-product .m-app-header .brand-name{display:block!important}.mobile-product .m-app-header .brand-name-hi,:root:lang(hi) .mobile-product .m-app-header .brand-name-en{display:none!important}:root:lang(hi) .mobile-product .m-app-header .brand-name-hi{display:block!important}
+ .mobile-product .m-app-header .brand{--brand-height:36px;justify-self:center}.mobile-product .m-app-header .brand-name{display:block!important}.mobile-product .m-app-header .brand-name-hi,:root:lang(hi) .mobile-product .m-app-header .brand-name-en{display:none!important}:root:lang(hi) .mobile-product .m-app-header .brand-name-hi{display:block!important}
  .mobile-product .m-app-header{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;height:56px;padding:0 12px;position:sticky;top:0;z-index:30;background:#fbf8f3f5;border-bottom:1px solid #e7dfe1}
 
  .mobile-product .workspace{min-height:calc(100dvh - 56px)}

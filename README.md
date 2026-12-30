@@ -242,4 +242,4 @@ The gallery uses `artwork/repair-gallery-v2/` (188 active male/female English/Hi
 
 ## Logo
 
-The Two Blooms logo lives in `app/static/brand/`: `symbol.svg` with `name-en.svg` or `name-hi.svg` in page headers, `logo-full.svg` on the error page, and `logo-full.png` in the link-preview picture. `app/static/favicon.svg` is the two-petal version for tiny sizes. Names are outlines from Tiro Devanagari Sanskrit, so no extra font is loaded.
+The Two Blooms logo lives in `app/static/brand/`: `symbol.svg` with `name-en.svg` or `name-hi.svg` in page headers, `logo-full.svg` on the error page, and `logo-full.png` in the link-preview picture. `app/static/favicon.svg` is the two-petal version for tiny sizes. Names are outlines from Tiro Devanagari Sanskrit, so no extra font is loaded. Symbol and names share one 180-unit height, which keeps them aligned at any size.

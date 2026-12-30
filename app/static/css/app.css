@@ -17,9 +17,8 @@ button:disabled{cursor:not-allowed}
 .ui-icon.directional:dir(rtl){transform:scaleX(-1)}
 /* Brand: a quiet paper monogram, with editorial lettering. */
 .app-header{display:flex;align-items:center;justify-content:space-between;gap:var(--space-4);background:var(--paper);border-block-end:1px solid var(--border);position:relative}
-.brand{--brand-height:48px;display:inline-flex;align-items:center;gap:calc(var(--brand-height)*.2);flex-shrink:0}
-.brand img{display:block;inline-size:auto}.brand-symbol{block-size:var(--brand-height)}
-.brand-name-en{block-size:calc(var(--brand-height)*.5)}.brand-name-hi{block-size:calc(var(--brand-height)*.62)}
+.brand{--brand-height:48px;display:inline-flex;align-items:center;gap:calc(var(--brand-height)*.335);flex-shrink:0}
+.brand img{display:block;inline-size:auto}.brand-symbol,.brand-name{block-size:var(--brand-height)}
 .brand-name-en+.brand-name-hi,:root:lang(hi) .brand-name-en:not(:last-child){display:none}:root:lang(hi) .brand-name-en+.brand-name-hi{display:block}
 .brand-full img{inline-size:min(260px,70vw);block-size:auto}
 .header-right{display:flex;align-items:center;gap:var(--space-5)}
