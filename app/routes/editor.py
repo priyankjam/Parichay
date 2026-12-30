@@ -2,6 +2,7 @@ from flask import Blueprint, Response, abort, current_app, render_template, json
 from app.models.catalog import SECTIONS, TEMPLATES, AVAILABLE_TEMPLATES, empty_profile, demo_profile
 from app.content import GUIDES, load
 from app.content import people
+from app.services.page_documents import artwork_url
 
 bp = Blueprint('editor', __name__)
 
@@ -57,7 +58,7 @@ def robots():
 def create():
     keys = ('id', 'number', 'name', 'hi', 'group', 'color', 'retired', 'thumbnail',
             'base_template_id', 'variant_sacred_art', 'variant_salutation')
-    designs = [{k: d[k] for k in keys if k in d} for d in TEMPLATES]
+    designs = [{k: d[k] for k in keys if k in d} | {'art': artwork_url(d['id'])} for d in TEMPLATES]
     return render_template('editor.html', config_data=dict(startBlank=current_app.config['START_BLANK'], sections=SECTIONS, templates=designs,
                            empty=empty_profile(), demo=demo_profile(), demoPhoto=url_for('static', filename='artwork/demo-portrait.jpg'),
                            demoPhotos={'male': url_for('static', filename='artwork/demo-portrait.jpg'),

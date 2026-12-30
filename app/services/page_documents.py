@@ -121,6 +121,12 @@ def name_size(name, page, has_photo):
     return round(page['name'] * max(.45, min(1, room / word, max(.62, room / width))), 1)
 
 
+def artwork_url(stem):
+    """Address of a page's artwork; it changes with the file, so browsers may keep it."""
+    name = f'artwork/templates/{stem}.webp'
+    return url_for('static', filename=name, v=int((Path(current_app.static_folder) / name).stat().st_mtime))
+
+
 def build_page_html(document, *, inline_fonts=True):
     """`inline_fonts` embeds every asset for the isolated PDF browser; previews link to them."""
     doc = deepcopy(document)
@@ -187,7 +193,7 @@ def build_page_html(document, *, inline_fonts=True):
 
     def artwork(stem):
         # JPEG keeps textured artwork small inside the PDF.
-        return image_uri(str(folder / f'{stem}.jpg')) if inline_fonts else url_for('static', filename=f'artwork/templates/{stem}.webp')
+        return image_uri(str(folder / f'{stem}.jpg')) if inline_fonts else artwork_url(stem)
     title = page.get('title')
     return render_template('page-document.html', doc=doc, design=design, page=page, layout=layout, lanes=lanes, words=words,
                            subtitle=subtitle(doc) if page.get('subtitle') else '',

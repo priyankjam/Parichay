@@ -63,6 +63,8 @@ export function createMobileProduct(api){
   document.body.classList.toggle('m-entry-open',Boolean(view));document.body.classList.toggle('m-completion',step===10);
   stopListening();root.innerHTML=view?entry():({0:start,3:basics,4:life,5:family,6:culture,7:about,8:photos,9:()=>intro(say('Choose your design.','अपना डिज़ाइन चुनें।'),say('Swipe to explore. Your details stay the same.','स्वाइप करके देखें। आपकी जानकारी वही रहेगी।'))+api.designChoices(),10:review}[step]||start)();
   root.querySelectorAll('.field-toggle').forEach(el=>el.remove());addVoice(root);
+  // Back and closing the preview redraw this list without a new document.
+  if(step===9)api.paintDesigns();
   sync();paint();if(focusSelector)root.querySelector(focusSelector)?.focus({preventScroll:true});
   if(step===9)requestAnimationFrame(()=>{const rail=root.querySelector('.design-grid'),card=rail?.querySelector('[aria-pressed=true]');if(card)rail.scrollLeft=card.offsetLeft-rail.offsetLeft-20;});
  }

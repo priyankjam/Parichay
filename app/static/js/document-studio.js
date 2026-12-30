@@ -1,5 +1,7 @@
 /** Browser-rendered A4 previews. No server browser or PDF job is needed to edit. */
 const A4_WIDTH=210*96/25.4;
+// Sent in place of each photo: the page only needs to know that one exists.
+const PHOTO_STAND_IN='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const mounted=new WeakMap();
 const observedHosts=new Set();
 const pageResize=new ResizeObserver(entries=>entries.forEach(({target})=>{
@@ -25,7 +27,14 @@ export function mountPreviewPage(host,result,index=0){
  frame.style.transform=`scale(${host.clientWidth/A4_WIDTH})`;
 }
 
-function paginateHTML(html,signal){
+/** The person's photos stay in this browser until they download a file. */
+function placePhotos(doc,photos){
+ const place=(image,photo)=>{if(!String(photo).startsWith('data:image/'))throw Error('Invalid photo');image.src=photo;};
+ doc.querySelectorAll('.r-portrait img').forEach(image=>place(image,photos[0]));
+ doc.querySelectorAll('.r-photo-source img').forEach((image,i)=>place(image,photos[i+1]));
+}
+
+function paginateHTML(html,photos,signal){
  return new Promise((resolve,reject)=>{
   const frame=document.createElement('iframe');
   frame.className='preview-measure-frame';frame.setAttribute('sandbox','allow-same-origin');
@@ -41,6 +50,7 @@ function paginateHTML(html,signal){
    try{
     const doc=frame.contentDocument;
     if(!doc?.querySelector('.repaired-document'))throw Error('Invalid preview document');
+    placePhotos(doc,photos);
     // Load fonts actually used by the document and photos before measuring A4.
     await doc.fonts.ready;
     await Promise.all([...doc.images].map(image=>image.decode()));
@@ -62,7 +72,7 @@ function paginateHTML(html,signal){
 export class DocumentStudio {
  constructor({t,templates,onPaint}){
   this.t=t;this.templates=templates;this.onPaint=onPaint;
-  this.cache=new Map();this.generation=0;this.page=0;
+  this.cache=new Map();this.generation=0;this.page=0;this.warmed=new Set();
   document.getElementById('preview-previous').onclick=()=>this.turn(-1);
   document.getElementById('preview-next').onclick=()=>this.turn(1);
   document.getElementById('preview-retry').onclick=()=>{this.cache.delete(this.selected);this.ensure(this.selected);};
@@ -77,21 +87,28 @@ export class DocumentStudio {
   this.paint();this.paintThumbnails();
   if(render&&this.hasData)this.ensure(this.selected);
  }
+ /** Fetch the page artwork alongside the document instead of after it. */
+ warm(template){
+  const art=this.templates.find(x=>x.id===template)?.art;
+  if(!art||this.warmed.has(art))return;
+  this.warmed.add(art);const image=new Image();image.onerror=()=>this.warmed.delete(art);image.src=art;
+ }
  ensure(template){
   if(this.cache.get(template)?.ready)return;
+  this.warm(template);
   const key=`${this.generation}:${template}`;
   if(this.activeKey===key)return;
   this.controller?.abort();const controller=new AbortController();this.controller=controller;this.activeKey=key;
   this.run({template,generation:this.generation,payload:{...this.payload,template},controller,key});
  }
  async run(job){
-  const {controller}=job,timeout=setTimeout(()=>controller.abort(),30000);
+  const {controller}=job,photos=job.payload.photos||[],timeout=setTimeout(()=>controller.abort(),30000);
   try{
-   const response=await fetch('/api/preview/html',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({profile:job.payload}),signal:controller.signal});
+   const response=await fetch('/api/preview/html',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({profile:{...job.payload,photos:photos.map(()=>PHOTO_STAND_IN)}}),signal:controller.signal});
    if(!response.ok)throw Error('Preview unavailable');
    const data=await response.json();
    if(typeof data.html!=='string')throw Error('Invalid preview');
-   const result=await paginateHTML(data.html,controller.signal);
+   const result=await paginateHTML(data.html,photos,controller.signal);
    result.accessible=data.accessible;
    if(job.generation===this.generation&&!controller.signal.aborted){
     this.cache.set(job.template,result);
@@ -105,6 +122,8 @@ export class DocumentStudio {
    if(job.key===this.activeKey){this.activeKey=null;this.paint();this.paintThumbnails();}
   }
  }
+ /** Sample pictures need no document, so they can show before one is ready. */
+ showSamples(payload,sample){this.payload=payload;this.sample=sample;this.paintThumbnails();}
  paintThumbnails(){document.querySelectorAll('[data-thumbnail]').forEach(card=>this.paintThumbnail(card));}
  paintThumbnail(card){
   const result=this.cache.get(card.dataset.thumbnail),personalized=Boolean(result?.ready);
@@ -117,8 +136,9 @@ export class DocumentStudio {
   }else{
    if(live){pageResize.unobserve(live);observedHosts.delete(live);live.remove();}
    const src=`/static/artwork/design-gallery-v1/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
-   if(image.getAttribute('src')!==src)image.src=src;
+   // Lazy must be set before the address, or every design downloads at once.
    image.loading='lazy';image.decoding='async';image.hidden=false;
+   if(image.getAttribute('src')!==src)image.src=src;
   }
   note.textContent=this.payload?.language==='hi'?'नमूना · अपनी जानकारी देखने के लिए चुनें':'Sample · select to see your details';
   note.hidden=personalized||this.sample;

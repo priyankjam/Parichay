@@ -273,7 +273,7 @@ async function renderPreview(){
  // The mobile viewer must already reflect edits when it opens.
  const request=++previewRequest,library=step===1||step===9;
  let payload=exportPayload();
- if(library&&!hasContent()){try{payload=exportPayload(await sampleProfile());}catch{if(request===previewRequest)toast(t('samplePhotoError'));}}
+ if(library&&!hasContent()){studio.showSamples(payload,true);try{payload=exportPayload(await sampleProfile());}catch{if(request===previewRequest)toast(t('samplePhotoError'));}}
  if(request!==previewRequest)return;
  studio.update(payload,{render:true,library,sample:library&&!hasContent()});
 }
@@ -660,7 +660,7 @@ createChoiceBoxes({root:$('step-content'),answers,language:()=>profile.language}
 mobile=createMobileProduct({
  config,answers,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
  status:()=>$('save-status').dataset.state||'ready',previewResult:()=>studio?.cache.get(studio.selected),previewZoom:()=>previewZoom,
- document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,
+ document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,paintDesigns:()=>studio?.paintThumbnails(),
  designChoices,hobbiesMarkup,customEditor,validateCurrent,openPreview,closePreview,openCrop,exportFile,reindexHidden,
  clearFile:()=>{savedFile=null;},confirmRemove:action=>removeSafely(true,action),
  replacePhoto:index=>{replacementPhoto=index;$('photo-input').value='';$('photo-input').click();},
@@ -670,4 +670,5 @@ mobile=createMobileProduct({
  breakpoint:()=>{step=normalizeStep(step);spotlight=false;renderStep();}
 });
 studio=new DocumentStudio({t,templates:config.templates,onPaint:scalePreview});
+$('step-content').addEventListener('pointerdown',event=>{const card=event.target.closest('[data-template]');if(card)studio.warm(card.dataset.template);});
 initialize();

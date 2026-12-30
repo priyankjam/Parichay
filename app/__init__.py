@@ -46,6 +46,8 @@ def create_app(test_config=None):
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
         if request.path.startswith(('/static/artwork/collection-v1/', '/static/artwork/collection-gallery-v1/', '/static/artwork/collection-gallery-v2/', '/static/artwork/repair-gallery-v2/', '/static/artwork/design-gallery-v1/', '/static/artwork/guides/')):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        elif request.path.startswith('/static/artwork/templates/') and request.args.get('v'):
+            response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         elif request.path.startswith('/static/fonts/'):
             response.headers['Cache-Control'] = 'public, max-age=86400'
         elif request.path.startswith('/static/'):
