@@ -13,4 +13,4 @@
 @media(max-width:540px){.landing-page:lang(hi) .header-cta{max-width:122px;font-size:10px;line-height:1.5;text-align:center}.landing-page:lang(hi) .hero h1{font-size:35px;line-height:1.3}.landing-page:lang(hi) .eyebrow{letter-spacing:0}.landing-page:lang(hi) .studio-bar>span:first-child{max-width:190px}}
 @media(max-width:800px){.privacy h2 br{display:initial}}
 /* The logo keeps its name on phones, so the header button uses one word. */
-.header-cta{white-space:pre}@media(max-width:540px){.landing-header .cta-more{display:none}}@media(max-width:340px){.landing-header .brand{--brand-height:32px}}
+.landing-header .header-cta{white-space:pre;gap:0}@media(max-width:540px){.landing-header .cta-more{display:none}}@media(max-width:340px){.landing-header .brand{--brand-height:32px}}
