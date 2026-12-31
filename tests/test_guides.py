@@ -76,11 +76,11 @@ def test_shared_links_have_a_preview(app, client, path):
     app.config['SESSION_COOKIE_SECURE'] = True
     text = html(client, path)
     assert 'property="og:title"' in text
-    assert one(r'property="og:image" content="(.*?)"', text) == 'https://localhost/static/artwork/guides/share.jpg'
+    assert one(r'property="og:image" content="(.*?)"', text) in [f'https://localhost/static/artwork/guides/share-{language}-1.jpg' for language in ('en', 'hi')]
 
 
 def test_sample_pictures_may_be_listed_but_other_files_may_not(client):
-    for path in ('/static/artwork/guides/share.jpg', '/static/artwork/design-gallery-v2/male-en-figma-blossom.webp'):
+    for path in ('/static/artwork/guides/share-en-1.jpg', '/static/artwork/guides/share-hi-1.jpg', '/static/artwork/design-gallery-v2/male-en-figma-blossom.webp'):
         result = client.get(path)
         assert result.status_code == 200 and 'X-Robots-Tag' not in result.headers
     for path in ('/static/artwork/guides/none.webp', '/static/js/editor.js', '/not-a-guide'):
