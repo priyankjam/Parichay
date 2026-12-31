@@ -1,3 +1,4 @@
+import re
 from xml.etree import ElementTree
 
 import pytest
@@ -49,3 +50,11 @@ def test_robots_file_points_to_the_sitemap_without_blocking_pages(app, client):
     result = client.get('/robots.txt')
     assert result.mimetype == 'text/plain'
     assert result.get_data(as_text=True) == 'User-agent: *\nDisallow:\n\nSitemap: https://localhost/sitemap.xml\n'
+
+
+def test_search_engines_can_read_the_site_icon(client):
+    icons = re.findall(r'<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"', client.get('/').text)
+    assert icons[0] == '/favicon.ico' and len(icons) == 5
+    for path in icons:
+        result = client.get(path)
+        assert result.status_code == 200 and result.content_type.startswith('image/') and 'X-Robots-Tag' not in result.headers, path

@@ -29,6 +29,12 @@ def guide(slug):
                            designs={d['id']: d for d in AVAILABLE_TEMPLATES}, people=people)
 
 
+@bp.get('/favicon.ico')
+def favicon():
+    """Search engines and older browsers look here first."""
+    return current_app.send_static_file('brand/favicon.ico')
+
+
 @bp.get('/privacy')
 def privacy():
     language = 'hi' if request.args.get('lang') == 'hi' else 'en'

@@ -10,7 +10,7 @@
 {%- if language != 'en' %}<img class="brand-name brand-name-hi" src="{{ url_for('static', filename='brand/name-hi.svg') }}" alt="" width="607" height="180">{% endif %}
 {%- endif %}</a>
 {%- endmacro %}
-{% macro site_icons() %}<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml"><link rel="icon" href="{{ url_for('static', filename='brand/favicon-96.png') }}" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">{% endmacro %}
+{% macro site_icons() %}<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml"><link rel="icon" href="{{ url_for('static', filename='brand/favicon-96.png') }}" type="image/png" sizes="96x96"><link rel="icon" href="{{ url_for('static', filename='brand/favicon-192.png') }}" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/apple-touch-icon.png') }}">{% endmacro %}
 {# Search engines see one address per language, whatever other parameters a link carries. #}
 {% macro search_links(endpoint, language, title, description) %}{% set scheme = 'https' if config.SESSION_COOKIE_SECURE else 'http' %}{% set address = url_for(endpoint, lang='hi' if language == 'hi' else none, _external=true, _scheme=scheme, **kwargs) %}{% set english = url_for(endpoint, _external=true, _scheme=scheme, **kwargs) %}
 <title>{{ title }}</title>
