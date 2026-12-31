@@ -42,7 +42,7 @@ def main():
 
 def share_picture():
     # WhatsApp and Facebook show this 1200 x 630 picture beside a shared link.
-    share, gallery = Image.new('RGB', (1200, 630), '#FAF7F2'), ROOT / 'app/static/artwork/design-gallery-v1'
+    share, gallery = Image.new('RGB', (1200, 630), '#FAF7F2'), ROOT / 'app/static/artwork/design-gallery-v2'
     draw = ImageDraw.Draw(share)
     for x, y, design in ((482, 72, 'female-en-figma-lavender-floral'), (838, 72, 'male-en-figma-peach-floral')):
         card = Image.open(gallery / f'{design}.webp').convert('RGB')

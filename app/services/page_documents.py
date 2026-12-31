@@ -19,11 +19,11 @@ PERSONAL = ['birthDate', 'birthTime', 'birthPlace', 'age', 'height', 'religion',
             'gotra', 'rashi', 'nakshatra', 'manglik', 'motherTongue', 'maritalStatus', 'city', 'nativePlace', 'nationality']
 WORDS = {
     'en': dict(personal='Personal Details', family='Family Details', contact='Contact Details', heading='Bio Data',
-               education='Education', work='Occupation', career='Education & Career', income='Income', father='Father’s Name', mother='Mother’s Name',
+               education='Education', work='Occupation', career='Education & Career', income='Income', father='Father’s Name', mother='Mother’s Name', fatherWork='Father’s Occupation', motherWork='Mother’s Occupation',
                continued='continued', page='Page', another='Another glimpse', photo='Profile photo', extra='Additional photo',
                manglik='Manglik', about_work='About my work'),
     'hi': dict(personal='व्यक्तिगत विवरण', family='पारिवारिक विवरण', contact='संपर्क विवरण', heading='बायोडाटा',
-               education='शिक्षा', work='व्यवसाय', career='शिक्षा और करियर', income='आय', father='पिता का नाम', mother='माता का नाम',
+               education='शिक्षा', work='व्यवसाय', career='शिक्षा और करियर', income='आय', father='पिता का नाम', mother='माता का नाम', fatherWork='पिता का व्यवसाय', motherWork='माता का व्यवसाय',
                continued='जारी', page='पृष्ठ', another='एक और झलक', photo='प्रोफ़ाइल फ़ोटो', extra='अतिरिक्त फ़ोटो',
                manglik='मांगलिक', about_work='काम के बारे में'),
 }
@@ -60,7 +60,7 @@ def arrange(document, page=None):
         # The form stores "Name · Work"; the Figma page gives each its own line.
         parts = [p.strip() for p in r['value'].split(' · ')]
         if r['key'] in ('father', 'mother') and len(parts) == 2 and all(parts) and '\n' not in r['value']:
-            family += [row(r['key'], words[r['key']], parts[0]), row(r['key'] + 'Work', words['work'], parts[1])]
+            family += [row(r['key'], words[r['key']], parts[0]), row(r['key'] + 'Work', words[r['key'] + 'Work'], parts[1])]
         else:
             family.append(dict(r, prose=len(r['value']) > 160))
     sections = []
@@ -88,6 +88,10 @@ def arrange(document, page=None):
             r['render_id'] = number
             number += 1
     return sections
+
+
+# Answers stay at least this large unless the person asks for a single page.
+READABLE_POINTS = 11
 
 
 def split_lanes(sections):
@@ -195,7 +199,7 @@ def build_page_html(document, *, inline_fonts=True):
         # JPEG keeps textured artwork small inside the PDF.
         return image_uri(str(folder / f'{stem}.jpg')) if inline_fonts else artwork_url(stem)
     title = page.get('title')
-    return render_template('page-document.html', doc=doc, design=design, page=page, layout=layout, lanes=lanes, words=words,
+    return render_template('page-document.html', doc=doc, floor=round(min(1, READABLE_POINTS / float(page['body'])), 3), design=design, page=page, layout=layout, lanes=lanes, words=words,
                            subtitle=subtitle(doc) if page.get('subtitle') else '',
                            title=title.get(doc['language']) if isinstance(title, dict) else words['heading'] if title else '',
                            background=artwork(design['id']), following=artwork(following),

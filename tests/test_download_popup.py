@@ -30,9 +30,7 @@ def ready(app, request):
         page.locator('[id="personal.0.name"]').fill('Priya Sharma')
         page.evaluate("location.hash='section-10'")
         if phone:
-            page.locator('#m-primary-action').click()
-            page.locator('#m-export-consent').check()
-            page.locator('[data-format="pdf"]').first.click()
+            page.locator('#m-primary-action').click()  # One tap, with no box to tick first.
         else:
             page.locator('#export-consent').check()
             page.locator('[data-export="pdf"]').first.click()
@@ -112,7 +110,6 @@ def test_cancel_and_back_return_to_review(ready):
     page.waiting.clear()
     if page.phone:
         page.locator('#m-primary-action').click()
-        page.locator('[data-format="pdf"]').first.click()
     else:
         page.locator('[data-export="pdf"]').first.click()
     page.locator('#export-dialog [data-export-action="close"]').click()

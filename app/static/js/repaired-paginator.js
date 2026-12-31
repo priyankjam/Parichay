@@ -84,12 +84,24 @@ window.paginateDocument = (targetDocument) => {
  // The Figma pages may tighten slightly to stay on one sheet. A longer biodata
  // keeps a comfortable size and continues on a second page instead.
  const steps=(root.dataset.fit||'').split(' ').filter(Boolean);
- for(const step of steps.slice(1)){if(pages.length===1)break;operations=0;root.style.setProperty('--fit',step);pages=run(1);}
- if(steps.length&&pages.length>1){operations=0;root.style.setProperty('--fit',steps[2]);pages=run(1);}
+ const floor=Number(root.dataset.floor)||0,smaller=steps.slice(1).map(Number),allowed=[...smaller.filter(step=>step>floor),...(floor&&floor<1?[floor]:[])];
+ const attempt=(fit,tight)=>{operations=0;root.style.setProperty('--fit',fit);root.style.setProperty('--tight',tight);pages=run(1);return pages.length===1;};
+ // Close the gaps before touching the text; never go below the readable floor.
+ const squeeze=sizes=>[.8,.6,.45].some(tight=>attempt(1,tight))||sizes.some(fit=>attempt(fit,.45));
+ let enlarged=false;
+ if(steps.length&&pages.length>1&&!squeeze(allowed)){
+  // Say so when the second page is only there to keep the text large.
+  if(floor)enlarged=squeeze(smaller.filter(step=>step<floor));
+  attempt(Math.max(floor,.9),1);
+  // The extra page is there anyway, so use its room for full-size text when that adds no more pages.
+  const needed=pages.length;
+  if(floor)for(const fit of [1,.95]){attempt(fit,1);if(pages.length<=needed)break;}
+  if(pages.length>needed)attempt(Math.max(floor,.9),1);
+ }
  // A short biodata uses the space it has: the largest comfortable size that
  // still fits one sheet, never beyond the first listed step.
  const grow=(root.dataset.grow||'').split(' ').filter(Boolean);
- if(grow.length&&pages.length===1&&!root.style.getPropertyValue('--fit')){
+ if(grow.length&&pages.length===1&&!root.style.getPropertyValue('--tight')){
   for(const step of [...grow,'1']){operations=0;root.style.setProperty('--fit',step);pages=run(1);if(pages.length===1)break;}
  }
  const natural=pages.length;
@@ -120,5 +132,5 @@ window.paginateDocument = (targetDocument) => {
   const header=page.querySelector('header').getBoundingClientRect();if(header.bottom>body.top+.8)violations.push({page:i+1,kind:'header overflow'});
  });
  if(violations.length)throw Error(JSON.stringify(violations));
- return {pages:pages.length,violations};
+ return {pages:pages.length,violations,enlarged};
 }

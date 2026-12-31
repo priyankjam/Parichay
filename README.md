@@ -33,7 +33,7 @@ The product UI uses **Paper & Plum**: warm paper surfaces, plum actions, editori
 
 
 - A dedicated English/Hindi landing page leads into ten guided steps, starting with gender and language together, with a shortcut to personal details. Browser Back/Forward tracks sections; drafts keep their content independently.
-- Mobile/tablet form-first layout through 1024 px, persistent Preview/Continue actions and a zoomable popup. Desktop keeps the header, steps and document overview stationary while the form scrolls. Short windows fall back to the form-first layout.
+- Mobile/tablet form-first layout through 1024 px, persistent Preview/Continue actions and a zoomable popup. From 768 px up, every topic is a card on one scrolling page (`drawCards` in `editor.js`) with no Back or Continue; the menu follows the card in view. Phones keep one step at a time. Desktop keeps the header, menu and document overview stationary while the cards scroll. Short windows fall back to the form-first layout.
 - Optional contact, culture, astrology, income and partner groups open on demand. Personal details use meaningful groups; About focuses on your introduction. Custom sections live in Design.
 - Collapsible education/career entries have named summaries and move controls. Removing filled entries, photos or custom content asks for confirmation. Reordering preserves hidden-field flags.
 - Inline validation links export errors back to the relevant field. Export review lists included sections, design, language and photos; PDF is the primary format. Progress counts sections containing details, not mandatory completion.
@@ -41,11 +41,12 @@ The product UI uses **Paper & Plum**: warm paper surfaces, plum actions, editori
 - Repeatable education and career entries; three consistent optional family inputs for father, mother and siblings; expanded optional culture/astrology sections and optional contact/partner information. Interests offer translated choices and up to five selections.
 - Per-field inclusion and section hiding; custom sections and custom fields.
 - Five photos, local crop/zoom/position/rotation, primary-photo selection, image validation and compression. No appearance manipulation.
+- Several drafts per browser: the open one is `current`, others wait under `saved:<id>`. Each is shared by every open tab. A tab may only save over the version it last saw; if another tab has newer work, it asks which one to keep and never overwrites it unnoticed.
 - Immediate asynchronous IndexedDB writes on edits (preview rendering alone is debounced), with visible failures, return-session recovery, editable JSON backup/restore and local deletion. Corrupt/incompatible stored drafts are not silently overwritten.
-- Locally served English and Hindi font resources. Interface and document labels switch language; personal writing is not automatically translated.
+- Locally served English and Hindi font resources. Once answers exist, changing language asks whether to change the biodata or only the form (`profile.formLanguage`). Listed answers convert on the device; names and sentences wait in a “Finish in English/Hindi” list, with suggested spellings that are never filled in unasked (`two-languages.js`, `spelling.js`). Both versions are kept in the draft and never sent to the server.
 - A4 PDF with embedded fonts/selectable text and real browser pagination. JPG/PNG are rendered from those PDF pages. Multipage images download as a ZIP, preserving page order.
 - Web Share file flow where the browser supports it; download/manual WhatsApp attachment fallback elsewhere. This does not claim to send a message or confirm delivery.
-- Fictional sample biodata from `app/models/catalog.py`, available through “Try it with a sample biodata.” An empty draft previews a clearly labeled sample but never exports the sample implicitly.
+- Fictional sample biodata from `app/models/catalog.py`, available through “Fill with sample details”. An empty draft previews a clearly labeled sample but never exports the sample implicitly.
 
 ## Architecture
 

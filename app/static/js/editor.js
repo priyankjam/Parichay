@@ -1,5 +1,7 @@
 import {createDownloadDialog} from './download-dialog.js';
-import {translateAnswers,loadLists,pickers} from './choices.js';
+import {loadLists,pickers} from './choices.js';
+import {boxes,unfinished,otherOf,switchLanguage,remember,followRows,tidied,readExtras} from './two-languages.js';
+import {suggestSpelling} from './spelling.js';
 import {createAnswers} from './answers.js';
 import {createChoiceBoxes} from './choice-boxes.js';
 import {createMobileProduct, isMobileProduct, mobileSteps} from './mobile-product.js';
@@ -10,6 +12,8 @@ import { words } from './locales.js';
 import { migrateProfile } from './migrations.js';
 import { openDraftStore } from './storage.js';
 import { nameCase } from './voice.js';
+import { suggestDesigns } from './suggest.js';
+import { picturesIn } from './unzip.js';
 
 const config = JSON.parse(document.getElementById('app-config').textContent);
 const $ = (id) => document.getElementById(id);
@@ -19,25 +23,29 @@ let profile = clone(config.empty), step = 0, visited = new Set([0]), store, prev
 let saving = false, saveVersion = 0;
 let exportingRevision = 0, revision = 0, cropSource = null, rotation = 0, cropIndex = -1;
 let designRequested = false, resumeStep = null; // Where a returning visitor left off, until they choose what to do.
+let savedRevision = 0; // The last edit known to be in the shared draft.
 let failedStorage = false, restoring = true, recoveryBlocked = false, deleting = false;
 let previewFocus = null, replacementPhoto = -1;
 let previewZoom = false, designFilter='all', spotlight=false;
 let studio, mobile, answers;
 const demoPortraits=new Map();
 let genderChange=0;
+let allDesigns=false, savedPages=[]; // savedPages: what WhatsApp receives.
+let others=[]; // others: biodatas saved on this device besides this one.
 async function demoPortrait(gender=profile.gender){
  const key=gender==='female'?'female':'male';
  if(!demoPortraits.has(key))demoPortraits.set(key,fetch(config.demoPhotos[key]).then(r=>{if(!r.ok)throw new Error('Sample photo unavailable');return r.blob();}).then(blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);})).catch(e=>{demoPortraits.delete(key);throw e;}));
  return demoPortraits.get(key);
 }
 async function sampleProfile(){
- const sample=clone(config.demo);sample.forWhom=profile.forWhom;sample.gender=profile.gender;sample.language=profile.language;sample.template=profile.template;sample.presentation=clone(profile.presentation);
- if(profile.gender==='female'){sample.sections.personal.name=profile.language==='hi'?'अनन्या मेहता':'Ananya Mehta';sample.sections.contact={name:sample.sections.personal.name,email:'ananya@example.com'};}else if(profile.language==='hi'){sample.sections.personal.name='आरव मेहता';sample.sections.contact.name='आरव मेहता';}
+ const sample=clone(profile.language==='hi'?config.demoHindi:config.demo);sample.forWhom=profile.forWhom;sample.gender=profile.gender;sample.language=profile.language;if(profile.formLanguage)sample.formLanguage=profile.formLanguage;sample.template=profile.template;sample.presentation=clone(profile.presentation);
+ if(profile.gender==='female'){sample.sections.personal.name=profile.language==='hi'?'अनन्या मेहता':'Ananya Mehta';sample.sections.contact={name:sample.sections.personal.name,email:'ananya@example.com'};}
  sample.photos=[await demoPortrait(sample.gender)];return sample;
 }
 const disclosureState=new Map(), activeEntries=new Map();
 const previewHome = document.createComment('Desktop preview position');
 $('preview-panel').before(previewHome);
+const errorHome=document.createComment('Form message position');$('form-error').before(errorHome);
 
 
 const steps = [
@@ -53,24 +61,29 @@ const steps = [
  ['YOUR DESIGN','Choose a style.','Compare designs with your details. Find the one that feels right.','आपका डिज़ाइन','अपनी पसंद का डिज़ाइन चुनें।','अपनी जानकारी के साथ डिज़ाइन देखें और मनपसंद चुनें।'],
  ['A NEW BEGINNING','Ready to make an introduction.','Take one last look. Then choose the format that works for you.','एक नई शुरुआत','परिचय के लिए तैयार।','एक बार फिर देख लें। फिर अपनी पसंद का प्रारूप चुनें।']
 ];
-const navNames = {en:['Start','Style preference','Language','Personal & contact','Education & career','Family','Culture & birth details','About you','Photos','Design & preview','Download & share'],hi:['शुरुआत','शैली','भाषा','व्यक्तिगत और संपर्क','शिक्षा और करियर','परिवार','संस्कृति और जन्म विवरण','आपके बारे में','फ़ोटो','डिज़ाइन और प्रीव्यू','डाउनलोड और साझा करें']};
+const navNames = {en:{0:'Start',3:'Personal & contact',4:'Education & work',5:'Family & culture',7:'About & photos',9:'Design',10:'Download'},hi:{0:'शुरुआत',3:'व्यक्तिगत और संपर्क',4:'शिक्षा और काम',5:'परिवार और संस्कृति',7:'परिचय और फ़ोटो',9:'डिज़ाइन',10:'डाउनलोड'}};
 // Keep section IDs stable for existing drafts and bookmarked editor links.
-const stepOrder=[0,1,3,4,5,6,7,8,9,10];
-const normalizeStep=id=>id===2?0:isMobileProduct()&&id===1?9:Math.max(0,Math.min(10,id));
-const adjacentStep=direction=>{const order=isMobileProduct()?mobileSteps:stepOrder;return order[Math.max(0,Math.min(order.length-1,order.indexOf(step)+direction))];};
+// A computer has room for seven larger steps, so some older IDs open the step that now holds them.
+const stepOrder=[0,3,4,5,7,9,10],joinedSteps={6:5,8:7};
+/** On a computer every topic is one card on a single scrolling page. `step` is then the topic being read. */
+const formSections={3:['personal','contact'],4:['education','career'],5:['family','culture','astrology'],7:['about','partner','photos','custom']};
+const drawn=new Map(); // What each card was last drawn from, so typing elsewhere never redraws it.
+let held=null,drawing=false,pressed=null,placeTimer,lastScroller; // held: the topic someone chose, until they scroll away from it.
+const normalizeStep=id=>id===2?0:id===1?9:!isMobileProduct()&&joinedSteps[id]||Math.max(0,Math.min(10,id));
+/** The form can be read in one language while the biodata is written in the other. */
+const ui=()=>profile.formLanguage||profile.language;
 const t = key => {
- if(mobile?.active&&profile.language==='en'&&key==='thumbnailSampleUpdating')return 'Preparing your design…';
- if(mobile?.active&&profile.language==='en'&&key==='thumbnailSampleError')return 'Couldn’t load. Tap a design, then Preview to retry.';
- return words[profile.language][key] || words.en[key] || key;
+ if(mobile?.active&&ui()==='en'&&key==='thumbnailSampleUpdating')return 'Preparing your design…';
+ if(mobile?.active&&ui()==='en'&&key==='thumbnailSampleError')return 'Couldn’t load. Tap a design, then Preview to retry.';
+ return words[ui()][key] || words.en[key] || key;
 };
-const label = item => item.label[profile.language];
-const title = item => item.title[profile.language];
+const label = item => item.label[ui()];
+const title = item => answers.sectionTitle(item);
 
 function translatePage(){
- document.documentElement.lang=profile.language; document.documentElement.dir=localeDirection(profile.language); $('language').value=profile.language;
+ document.documentElement.lang=ui(); document.documentElement.dir=localeDirection(ui()); $('language').value=ui();
  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
  $('mobile-preview').textContent=t('previewShort');
- $('mobile-next').textContent=step===10?t('pdf'):step===9?t('nextExport'):t('continue');
  $('expand-preview').textContent=t($('preview-dialog').open?'backToEditing':'readPreview');
  $('expand-preview').setAttribute('aria-label', $('expand-preview').textContent);
  $('preview-zoom').textContent=t(previewZoom?'fitPreview':'zoomIn');
@@ -80,53 +93,100 @@ function translatePage(){
  document.querySelector('#info-dialog .dialog-close').setAttribute('aria-label',t('closeDialog'));
  document.querySelector('#crop-dialog .dialog-close').setAttribute('aria-label',t('cancelCrop'));mobile?.decorateDialogs();
 }
-function hasContent(){return Object.values(profile.sections).some(v=>JSON.stringify(v).replace(/[\[\]{},:"\s]/g,'').length>0 && (Array.isArray(v)?v:[v]).some(row=>Object.values(row).some(Boolean))) || profile.photos.length || profile.customSections.some(s=>s.fields.some(f=>f.value));}
+function hasContent(of=profile){return Object.values(of.sections).some(v=>JSON.stringify(v).replace(/[\[\]{},:"\s]/g,'').length>0 && (Array.isArray(v)?v:[v]).some(row=>Object.values(row).some(Boolean))) || of.photos.length || of.customSections.some(s=>s.fields.some(f=>f.value));}
 function updateStatus(){ const state=failedStorage?'error':saving?'saving':!navigator.onLine?'offline':hasContent()?'saved':'ready';$('save-status').dataset.state=state;$('save-status').textContent=t(state==='error'?'savedError':state);$('storage-warning').hidden=!failedStorage;mobile?.sync(); }
 function change(){
- revision++; savedFile=null;mobile?.changed();clearTimeout(previewTimer);
+ revision++; savedFile=null;mobile?.changed();if(!mobile?.active&&$('export-result'))$('export-result').hidden=true;clearTimeout(previewTimer);
  // Start the durable transaction in this event, before a refresh can cancel a timer.
  // IndexedDB handles photos asynchronously; only visual rendering is debounced.
  save();
- const refresh=()=>{clearTimeout(previewTimer);clearTimeout(previewDeadline);previewDeadline=null;renderPreview();renderNav();};
+ const refresh=()=>{clearTimeout(previewTimer);clearTimeout(previewDeadline);previewDeadline=null;refreshRelated();renderPreview();renderNav();};
  previewTimer=setTimeout(refresh,500);
  // A continuous stream of keystrokes must not postpone the preview indefinitely.
  if(!previewDeadline)previewDeadline=setTimeout(refresh,1500);
 }
 async function save(){
  if(restoring||recoveryBlocked||deleting)return;
- const version=++saveVersion;saving=true;updateStatus();
- try{if(!store)throw new Error();await store.put({profile:clone(profile),step:resumeStep??step,visited:[...visited],mobile:mobile?.snapshot()});if(version===saveVersion)failedStorage=false;}
+ const version=++saveVersion,at=revision;saving=true;updateStatus();
+ try{
+  if(!store)throw new Error();
+  if(await store.put(draftRecord(),{edited:at!==savedRevision})){savedRevision=Math.max(savedRevision,at);if(version===saveVersion)failedStorage=false;}
+  else{if(version===saveVersion)failedStorage=true;settleTabs();}
+ }
  catch{if(version===saveVersion)failedStorage=true;}
  finally{if(version===saveVersion){saving=false;updateStatus();}}
 }
-function toast(message){clearTimeout(noticeTimer);$('toast').textContent=message;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,5000);}
-function error(message,focus=false){const note=$('form-error');note.textContent=message;note.hidden=!message;if(message&&focus){note.tabIndex=-1;note.focus({preventScroll:true});note.scrollIntoView({block:'center',behavior:'instant'});}}
-function heading(){
- const s=steps[step],o=profile.language==='hi'?3:0,[name,note]=answers.heading(step)||[s[o+1],s[o+2]];
- return `<p class="step-eyebrow">${s[o]}</p><h1 class="step-heading">${name}</h1><p class="step-description">${note}</p>`;
+function draftRecord(){return {profile:clone(profile),step:resumeStep??step,visited:[...visited],mobile:mobile?.snapshot(),filled:Boolean(hasContent())};}
+/** Two tabs hold different versions of the one saved draft: never choose for the person. */
+let settling=false;
+async function settleTabs(){
+ // A hidden tab waits until someone is looking; an open dialog is finished first.
+ if(settling||restoring||recoveryBlocked||deleting||!store||document.hidden||document.querySelector('dialog[open]'))return;
+ settling=true;
+ try{
+  // An empty tab opened before anything was saved simply shows what has been saved since.
+  if(!hasContent()&&store.untouched()){const latest=await store.latest();if(!latest||latest.filled===false)return;const draft=validateBackup(clone(latest.profile));if(hasContent(draft))showOtherDraft(latest,draft);return;}
+  if(!await store.changedElsewhere())return;
+  const other=await store.peek();let theirs=null;
+  try{if(other)theirs=validateBackup(clone(other.profile));}catch{failedStorage=true;updateStatus();return;}
+  const filled=Boolean(theirs&&hasContent(theirs));
+  // Nothing typed here, or only the welcome-back screen is showing: simply show the latest.
+  if(!hasContent()||resumeStep!==null){if(filled||resumeStep!==null)showOtherDraft(other,theirs);else await keepThisDraft();return;}
+  // Nothing was saved when this tab started, and the other tab is still empty.
+  if(!filled&&other&&store.isNew()){await keepThisDraft();return;}
+  if(document.querySelector('dialog[open]'))return;
+  const name=p=>esc(p.sections.personal?.name?.trim()||t('tabsNoName'));
+  openInfo(`<h2>${t(filled?'tabsTitle':'tabsDeletedTitle')}</h2><p>${t(filled?'tabsBody':'tabsDeletedBody')}</p>${filled?`<dl class="tab-drafts"><div><dt>${t('tabsHere')}</dt><dd>${name(profile)}</dd></div><div><dt>${t('tabsThere')}</dt><dd>${name(theirs)}</dd></div></dl>`:''}<p><button id="tabs-copy" class="text-button">${t('tabsCopy')}</button></p><div class="dialog-actions"><button id="tabs-other" class="button secondary">${t(filled?'tabsUseOther':'tabsDeletedOk')}</button><button id="tabs-keep" class="button primary">${t('tabsKeep')}</button></div>`);
+  $('tabs-copy').onclick=()=>$('backup-button').click();
+  $('tabs-keep').onclick=async()=>{try{await keepThisDraft();$('info-dialog').close();}catch{toast(t('savedError'));}};
+  $('tabs-other').onclick=async()=>{
+   try{
+    const latest=await store.peek(),draft=latest?validateBackup(clone(latest.profile)):null;
+    await closeInfo();showOtherDraft(latest,draft);
+   }catch{toast(t('savedError'));}
+  };
+ }catch{failedStorage=true;updateStatus();}
+ finally{settling=false;}
 }
+async function keepThisDraft(){const at=revision;await store.put(draftRecord(),{force:true});savedRevision=at;failedStorage=false;updateStatus();}
+function showOtherDraft(record,theirs){
+ const language=ui();drawn.clear();store.accept(record);studio.clear();mobile?.reset();
+ profile=theirs||clone(config.empty);if(!theirs)profile.language=language;else mobile?.restore(record.mobile);
+ step=0;resumeStep=hasContent()?(Number.isInteger(record.step)&&normalizeStep(record.step))||3:null;
+ visited=new Set(Array.isArray(record?.visited)?record.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);
+ savedFile=null;savedRevision=++revision;failedStorage=false;renderStep();updateStatus();window.scrollTo(0,0);
+}
+function toast(message){clearTimeout(noticeTimer);$('toast').textContent=message;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,5000);}
+function error(message,focus=false,card=''){const note=$('form-error'),beside=card&&cardFor(card);if(beside)beside.after(note);else errorHome.after(note);note.textContent=message;note.hidden=!message;if(message&&focus){note.tabIndex=-1;note.focus({preventScroll:true});note.scrollIntoView({block:'center',behavior:'instant'});}}
+/** The top of a card: its title, and one line of help when it needs one. */
+const cardHead=(name,note='',level='h2')=>`<div class="section-editor-header"><${level}>${name}</${level}></div>${note?`<p class="card-note">${note}</p>`:''}`;
+function stepWords(id){const s=steps[id],o=ui()==='hi'?3:0;return [s[o+1].replace(/[.।]$/,''),s[o+2]];}
 function sectionHasDetails(key){
  if(key==='photos')return profile.photos.length>0;
  return (Array.isArray(profile.sections[key])?profile.sections[key]:[profile.sections[key]||{}]).some(row=>Object.values(row).some(v=>String(v).trim()));
 }
 function stepHasDetails(i){return Object.entries(sectionSteps).some(([key,target])=>target===i&&sectionHasDetails(key));}
 function renderNav(){
- const complete=i=>i!==step&&visited.has(i);
- $('section-jump').innerHTML=stepOrder.map((i,position)=>`<option value="${i}" ${i===step?'selected':''}>${String(position+1).padStart(2,'0')}${complete(i)?' ✓':''} · ${navNames[profile.language][i]}</option>`).join('');
- $('steps').innerHTML=stepOrder.map((i,position)=>`<button class="step-link ${i===step?'active':''} ${complete(i)?'visited':''}" data-step="${i}" ${i===step?'aria-current="step"':''}><span class="step-number" aria-hidden="true">${String(position+1).padStart(2,'0')}</span><span class="step-label">${navNames[profile.language][i]}</span>${complete(i)?`<span class="step-check" aria-hidden="true">${icon('check')}</span><span class="sr-only">${t('stepReviewed')}</span>`:''}</button>`).join('');
- $('step-count').textContent=`${t('stepLabel')} ${String(stepOrder.indexOf(step)+1).padStart(2,'0')} / ${stepOrder.length}`;
+ // A tick means something was filled in, not merely scrolled past.
+ const complete=i=>formSections[i]?formSections[i].some(key=>key==='custom'?profile.customSections.some(c=>c.fields.some(f=>f.value)):sectionHasDetails(key)):i!==step&&i!==10&&visited.has(i);
+ $('section-jump').innerHTML=stepOrder.map((i,position)=>`<option value="${i}" ${i===step?'selected':''}>${String(position+1).padStart(2,'0')}${complete(i)?' ✓':''} · ${navNames[ui()][i]}</option>`).join('');
+ const navFocus=document.activeElement?.closest('#steps [data-step]')?.dataset.step;
+ $('steps').innerHTML=stepOrder.map((i,position)=>`<button class="step-link ${i===step?'active':''} ${complete(i)?'visited':''}" data-step="${i}" ${i===step?'aria-current="step"':''}><span class="step-number" aria-hidden="true">${String(position+1).padStart(2,'0')}</span><span class="step-label">${navNames[ui()][i]}</span>${complete(i)?`<span class="step-check" aria-hidden="true">${icon('check')}</span><span class="sr-only">${answers.say('Filled','भरा हुआ')}</span>`:''}</button>`).join('');
+
  const count=[3,4,5,6,7,8].filter(stepHasDetails).length;
  $('progress-fill').style.width=`${count/6*100}%`;$('content-progress').textContent=`${count} / 6 ${t('withDetails')}`;
+ if(navFocus)$('steps').querySelector(`[data-step="${navFocus}"]`)?.focus({preventScroll:true});
 }
-function languageChoices(){return `<div class="choice-grid">${[['en','English','Create in English'],['hi','हिन्दी','हिन्दी में बनाएँ']].map(([id,name,desc])=>`<button class="choice-card ${profile.language===id?'selected':''}" data-language="${id}" aria-pressed="${profile.language===id}"><span class="choice-icon">${id==='hi'?'अ':'A'}</span><strong>${name}</strong><small>${desc}</small>${profile.language===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><div class="help-card"><span>अ</span><p>${t('languageNote')}</p></div>`;}
+function languageChoices(){return `<div class="choice-grid">${[['en','English','Create in English'],['hi','हिन्दी','हिन्दी में बनाएँ']].map(([id,name,desc])=>`<button class="choice-card ${ui()===id?'selected':''}" data-language="${id}" aria-pressed="${ui()===id}"><span class="choice-icon">${id==='hi'?'अ':'A'}</span><strong>${name}</strong><small>${desc}</small>${ui()===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div>${languageStatus()}<div class="help-card"><span>अ</span><p>${t('languageNote')}</p></div>`;}
 function startChoices(){
- const {say}=answers,known=['son','daughter'].includes(profile.forWhom);
- return `<section class="setup-group"><h2>${say('Who is it for?','किसके लिए?')}</h2><div class="choice-grid person-choices" role="group" aria-label="${say('Who is it for?','किसके लिए?')}">${[['myself',say('Myself','अपने लिए')],['son',say('My son','मेरे बेटे')],['daughter',say('My daughter','मेरी बेटी')],['other',say('Someone else','किसी और के लिए')]].map(([id,name])=>`<button class="choice-card ${profile.forWhom===id?'selected':''}" data-for-whom="${id}" aria-pressed="${profile.forWhom===id}"><strong>${name}</strong>${profile.forWhom===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div></section>${known?'':`<section class="setup-group"><h2>${t('genderLabel')}</h2><div class="choice-grid gender-choices" role="group" aria-label="${t('genderLabel')}">${[['male','male'],['female','female']].map(([id,key])=>`<button class="choice-card ${profile.gender===id?'selected':''}" data-gender="${id}" aria-pressed="${profile.gender===id}"><span class="choice-icon" aria-hidden="true">${icon('user')}</span><strong>${t(key)}</strong><small>${t('sampleGenderHint')}</small>${profile.gender===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><p class="muted-note">${t('genderOptional')}</p></section>`}<section class="setup-group setup-language"><h2>${profile.language==='hi'?'भाषा':'Language'}</h2>${languageChoices()}</section><button class="text-button start-details" data-step="3">${t('startDetails')} ${icon('arrow-right')}</button><button id="use-demo" class="demo-button">${t('demo')}</button>`;
+ const {say}=answers,known=answers.genderKnown();
+ return `<section class="setup-group"><h2>${say('Who is it for?','किसके लिए?')}</h2><div class="choice-grid person-choices" role="group" aria-label="${say('Who is it for?','किसके लिए?')}">${answers.people().map(({id,name,on})=>`<button class="choice-card ${on?'selected':''}" data-for-whom="${id}" aria-pressed="${on}"><strong>${name}</strong>${on?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div></section>${known?'':`<section class="setup-group"><h2>${t('genderLabel')}</h2><div class="choice-grid gender-choices" role="group" aria-label="${t('genderLabel')}">${[['male','male'],['female','female']].map(([id,key])=>`<button class="choice-card ${profile.gender===id?'selected':''}" data-gender="${id}" aria-pressed="${profile.gender===id}"><span class="choice-icon" aria-hidden="true">${icon('user')}</span><strong>${t(key)}</strong><small>${t('sampleGenderHint')}</small>${profile.gender===id?`<span class="selection-tick">${icon('check')}</span>`:''}</button>`).join('')}</div><p class="muted-note">${t('genderOptional')}</p></section>`}<section class="setup-group setup-language"><h2>${ui()==='hi'?'भाषा':'Language'}</h2>${languageChoices()}</section>${answers.exampleButton()}<button id="use-demo" class="demo-button">${t('demo')}</button>${answers.startNotes()}${answers.importButton()}${answers.savedList()}`;
 }
 function designChoices(){
  const groups=['all','floral','simple','royal','regional','devotional','faith'];
- const designs=config.templates.filter(d=>!d.retired&&(step===9&&spotlight||designFilter==='all'||d.group===designFilter));
- return `<div class="design-library"><div class="design-filters" role="group" aria-label="${t('designCategories')}">${groups.map(id=>`<button class="design-filter" data-design-filter="${id}" aria-pressed="${designFilter===id}">${t('category_'+id)}</button>`).join('')}</div><p class="library-caption">${t(hasContent()?'yourDetailsInDesigns':'sampleDesigns')}</p><div class="design-grid">${designs.map(item=>`<button class="design-card ${profile.template===item.id?'selected':''}" data-template="${item.id}" aria-pressed="${profile.template===item.id}"><div class="design-thumbnail" data-thumbnail="${item.id}" data-state="loading" aria-hidden="true"><img alt="" width="300" height="424" hidden><span class="thumbnail-note">${t('previewLoading')}</span></div><div class="design-card-title"><strong>${item.number}. ${esc(profile.language==='hi'?item.hi:item.name)}</strong></div><div class="design-card-meta"><small>${esc(t('category_'+item.group))}</small><span class="selected-label" ${profile.template===item.id?'':'hidden'}>${icon('check')} ${t('selectedDesign')}</span></div></button>`).join('')}</div></div>`;
+ const {say}=answers,every=allDesigns||step===9&&spotlight,offered=config.templates.filter(d=>!d.retired);
+ const designs=every?offered.filter(d=>step===9&&spotlight||designFilter==='all'||d.group===designFilter):suggestDesigns(offered,profile);
+ return `<div class="design-library">${every?'':`<h2 class="suggested-title">${say('Good choices for you','आपके लिए अच्छे डिज़ाइन')}</h2>`}<div class="design-filters" ${every?'':'hidden'} role="group" aria-label="${t('designCategories')}">${groups.map(id=>`<button class="design-filter" data-design-filter="${id}" aria-pressed="${designFilter===id}">${t('category_'+id)}</button>`).join('')}</div><p class="library-caption">${t(hasContent()?'yourDetailsInDesigns':'sampleDesigns')}</p><div class="design-grid">${designs.map(item=>`<button class="design-card ${profile.template===item.id?'selected':''}" data-template="${item.id}" aria-pressed="${profile.template===item.id}"><div class="design-thumbnail" data-thumbnail="${item.id}" data-state="loading" aria-hidden="true"><img alt="" width="300" height="424" hidden><span class="thumbnail-note">${t('previewLoading')}</span></div><div class="design-card-title"><strong>${item.number}. ${esc(ui()==='hi'?item.hi:item.name)}</strong></div><div class="design-card-meta"><small>${esc(t('category_'+item.group))}</small><span class="selected-label" ${profile.template===item.id?'':'hidden'}>${icon('check')} ${t('selectedDesign')}</span></div></button>`).join('')}</div>${every?'':`<button type="button" id="all-designs" class="button secondary all-designs">${say(`See all ${offered.length}`,`सभी ${offered.length} देखें`)}${icon('arrow-right')}</button>`}</div>`;
 }
 function fieldVisibility(id,name){
  if(mobile?.active)return '';
@@ -136,10 +196,10 @@ function fieldVisibility(id,name){
 function fieldMarkup(section,field,entry,index){
  const id=`${section.key}.${index}.${field.key}`, key=`${section.key}.${field.key}`, name=answers.fieldName(section.key,field.key), value=entry[field.key]||'', isArea=field.type==='textarea'&&(section.key!=='family'||value.includes('\n')||value.length>200);
  if(section.key==='about'&&field.key==='interests')return hobbiesMarkup(id,value);
- const hint=field.key==='introduction'?t('aboutHelp'):field.key==='income'?t('incomeHelp'):'';
- const placeholder=field.key==='introduction'&&answers.who()==='self'?(profile.language==='hi'?'आपके स्वभाव, खुशियों और मूल्यों के बारे में…':'What brings you joy? What do you value? What does a good weekend look like?'):section.key==='family'?t('family_'+field.key):answers.example(section.key,field.key);
+ const hint=field.key==='introduction'?t('aboutHelp'):field.key==='income'?t('incomeHelp'):answers.fieldHelp(section.key,field.key);
+ const placeholder=field.key==='introduction'&&answers.who()==='self'?(ui()==='hi'?'आपके स्वभाव, खुशियों और मूल्यों के बारे में…':'What brings you joy? What do you value? What does a good weekend look like?'):section.key==='family'?t('family_'+field.key):answers.example(section.key,field.key);
  const described=`aria-describedby="${id}-error${hint?' '+id+'-hint':''}"`;
- const box=pickers[key]?choiceBox(id,value,field.limit,described):isArea?`<textarea id="${id}" data-field="${id}" ${described} maxlength="${field.limit}" placeholder="${esc(placeholder)}" rows="${field.key==='introduction'?5:3}">${esc(value)}</textarea>`:`<input id="${id}" data-field="${id}" ${described} type="${field.type==='textarea'?'text':field.type}" enterkeyhint="next" value="${esc(value)}" maxlength="${field.limit}" ${field.type==='number'?'min="18" max="120" inputmode="numeric"':''} autocomplete="${field.type==='email'?'email':field.type==='tel'?'tel':key==='personal.name'&&answers.who()==='self'?'name':'off'}" placeholder="${esc(placeholder)}">`;
+ const box=pickers[key]?choiceBox(id,value,field.limit,described):isArea?`<textarea id="${id}" data-field="${id}" ${described} maxlength="${field.limit}" placeholder="${esc(placeholder)}" rows="${field.key==='introduction'?5:3}">${esc(value)}</textarea>`:`<input id="${id}" data-field="${id}" ${described} type="${field.type==='textarea'?'text':field.type}" ${field.type==='time'&&!value?'data-empty':''} enterkeyhint="next" value="${esc(value)}" maxlength="${field.limit}" ${field.type==='number'?'min="18" max="120" inputmode="numeric"':''} autocomplete="${field.type==='email'?'email':field.type==='tel'?'tel':key==='personal.name'&&answers.who()==='self'?'name':'off'}" placeholder="${esc(placeholder)}">`;
  return `<div class="field ${fieldState(id)} ${isArea||['family.siblings','personal.name'].includes(key)?'wide':''}"><div class="field-heading"><label for="${id}">${esc(name)}${field.sensitive?`<span class="sensitive-tag">${t('optional')}</span>`:''}</label>${fieldVisibility(id,name)}</div>${box}${key==='contact.name'?`<div id="m-contact-suggestion">${answers.contactSuggestion()}</div>`:''}${hint?`<p class="field-hint" id="${id}-hint">${esc(hint)}</p>`:''}<p class="inline-error" id="${id}-error" hidden></p></div>`;
 }
 const fieldState=id=>profile.hiddenFields.includes(id)?'field-excluded':'';
@@ -157,7 +217,7 @@ const familyForm={
 function hobbiesMarkup(id,value){
  const chosen=selectedHobbies(value),extra=chosen.filter(v=>!hobbies.some(h=>h[0]===v));
  const choices=[...hobbies.map(h=>h[0]),...extra];
- return `<div class="field wide hobby-field ${profile.hiddenFields.includes(id)?'field-excluded':''}"><div class="hobby-heading"><span id="hobby-label">${t('hobbiesLabel')}</span><span id="hobby-count" role="status">${chosen.length} / 5</span>${fieldVisibility(id,t('hobbiesLabel'))}</div><p class="field-hint" id="hobby-help">${t('hobbiesHelp')}</p><div class="hobby-options" role="group" aria-labelledby="hobby-label" aria-describedby="hobby-help">${choices.map(v=>`<button class="hobby-chip" data-hobby="${esc(v)}" aria-pressed="${chosen.includes(v)}" ${chosen.length>=5&&!chosen.includes(v)?'disabled':''}>${chosen.includes(v)?icon('check'):''}${esc(hobbyLabel(v,profile.language))}</button>`).join('')}</div><div class="custom-hobby"><label class="sr-only" for="custom-hobby">${t('customHobby')}</label><input id="custom-hobby" maxlength="80" placeholder="${t('customHobby')}" ${chosen.length>=5?'disabled':''}><button class="button secondary" id="add-hobby" ${chosen.length>=5?'disabled':''}>${t('addHobby')}</button></div></div>`;
+ return `<div class="field wide hobby-field ${profile.hiddenFields.includes(id)?'field-excluded':''}"><div class="hobby-heading"><span id="hobby-label">${t('hobbiesLabel')}</span><span id="hobby-count" role="status">${chosen.length} / 5</span>${fieldVisibility(id,t('hobbiesLabel'))}</div><p class="field-hint" id="hobby-help">${t('hobbiesHelp')}</p><div class="hobby-options" role="group" aria-labelledby="hobby-label" aria-describedby="hobby-help">${choices.map(v=>`<button class="hobby-chip" data-hobby="${esc(v)}" aria-pressed="${chosen.includes(v)}" ${chosen.length>=5&&!chosen.includes(v)?'disabled':''}>${chosen.includes(v)?icon('check'):''}${esc(hobbyLabel(v,ui()))}</button>`).join('')}</div><div class="custom-hobby"><label class="sr-only" for="custom-hobby">${t('customHobby')}</label><input id="custom-hobby" maxlength="80" placeholder="${t('customHobby')}" ${chosen.length>=5?'disabled':''}><button class="button secondary" id="add-hobby" ${chosen.length>=5?'disabled':''}>${t('addHobby')}</button></div></div>`;
 }
 function updateHobbies(values,focusValue){
  profile.sections.about.interests=hobbyText(values,profile.language);change();
@@ -173,44 +233,40 @@ function addCustomHobby(){
  if(!chosen.includes(normalized[0]))chosen.push(normalized[0]);
  updateHobbies(chosen,normalized[0]);
 }
-function optionalEditor(key,hint=t('optionalGroup')){
- const spec=config.sections.find(s=>s.key===key);
- return disclosure(key,title(spec),sectionEditor(key),disclosureState.get(key)??true,hint);
-}
 function entryName(key,entry,i){return entry.degree||entry.role||entry.institution||entry.company||`${t('newEntry')} ${i+1}`;}
-function sectionEditor(key){
+function sectionEditor(key,note=''){
  const spec=config.sections.find(s=>s.key===key),hidden=profile.hiddenSections.includes(key),value=profile.sections[key];
  const entries=spec.repeat?value:[value];
  const grid=(fields,entry,i)=>`<div class="field-grid">${fields.map(f=>fieldMarkup(spec,f,entry,i)+(key==='personal'&&f.key==='name'?answers.birthDate(fieldVisibility('astrology.0.birthDate',answers.say('Date of birth','जन्म तिथि')),`wide ${fieldState('astrology.0.birthDate')}`):'')).join('')}</div>`;
- return `<section class="section-editor" data-section="${key}"><div class="section-editor-header"><h2>${title(spec)}</h2><label class="hide-section"><input type="checkbox" data-hide="${key}" ${hidden?'checked':''}>${t('hide')}</label></div><p class="muted-note section-hidden-note" ${hidden?'':'hidden'}>${t('sectionHidden')}</p>${entries.map((entry,i)=>{
+ return `<section class="section-editor" data-section="${key}"><div class="section-editor-header"><h2>${title(spec)}</h2><label class="hide-section"><input type="checkbox" data-hide="${key}" ${hidden?'checked':''}>${t('hide')}</label></div>${note?`<p class="card-note">${note}</p>`:''}<p class="muted-note section-hidden-note" ${hidden?'':'hidden'}>${t('sectionHidden')}</p>${entries.map((entry,i)=>{
  let fields;
  if(key==='personal')fields=personalGroups.map(g=>`<div class="field-group"><h3>${t(g.title)}</h3>${grid(g.fields.map(k=>spec.fields.find(f=>f.key===k)),entry,i)}</div>`).join('');
- else if(key==='career')fields=grid(spec.fields.filter(f=>!['income','description'].includes(f.key)),entry,i)+disclosure(`work-${i}`,profile.language==='hi'?'काम और आय के बारे में और':'More about your work & income',grid(spec.fields.filter(f=>['income','description'].includes(f.key)),entry,i),disclosureState.get(`work-${i}`)??true,t('optionalGroup'));
+ else if(key==='career')fields=grid(spec.fields.filter(f=>!['income','description'].includes(f.key)),entry,i)+disclosure(`work-${i}`,ui()==='hi'?'काम और आय के बारे में और':'More about your work & income',grid(spec.fields.filter(f=>['income','description'].includes(f.key)),entry,i),disclosureState.get(`work-${i}`)??true,t('optionalGroup'));
  else if(key==='family')fields=answers.parentFields('father',familyForm)+answers.parentFields('mother',familyForm)+answers.siblings(familyForm);
  else if(key==='contact')fields=grid(['relationship','name','phone','email'].map(k=>spec.fields.find(f=>f.key===k)),entry,i);
  else if(key==='about')fields=grid(spec.fields.slice(0,1),entry,i)+answers.prompts()+grid(spec.fields.slice(1),entry,i);
  else fields=grid(spec.fields.filter(f=>f.key!=='birthDate'),entry,i);
  if(!spec.repeat)return fields;
- return `<details class="entry-card" data-entry="${key}:${i}" ${(activeEntries.get(key)??0)===i?'open':''}><summary><span><small>${title(spec)} ${i+1}</small><strong class="entry-name">${esc(entryName(key,entry,i))}</strong></span><span class="disclosure-chevron" aria-hidden="true">${icon('plus')}</span></summary><div class="entry-content">${fields}<div class="entry-actions"><button class="text-button" data-move-entry="${key}:${i}:-1" ${i===0?'disabled':''}>${icon('arrow-up')} ${t('moveUp')}</button><button class="text-button" data-move-entry="${key}:${i}:1" ${i===entries.length-1?'disabled':''}>${icon('arrow-down')} ${t('moveDown')}</button><button class="remove-entry" data-remove-entry="${key}:${i}">${t('remove')}</button></div></div></details>`;
+ return `<details class="entry-card" data-entry="${key}:${i}" ${(activeEntries.get(key)??0)===i?'open':''}><summary><span><small>${title(spec)} ${i+1}</small><strong class="entry-name">${esc(entryName(key,entry,i))}</strong></span><span class="disclosure-chevron" aria-hidden="true">${icon('plus')}</span></summary><div class="entry-content">${fields}${entries.length>1?`<div class="entry-actions"><button class="text-button" data-move-entry="${key}:${i}:-1" ${i===0?'disabled':''}>${icon('arrow-up')} ${t('moveUp')}</button><button class="text-button" data-move-entry="${key}:${i}:1" ${i===entries.length-1?'disabled':''}>${icon('arrow-down')} ${t('moveDown')}</button><button class="remove-entry" data-remove-entry="${key}:${i}">${t('remove')}</button></div>`:''}</div></details>`;
  }).join('')}${spec.repeat&&entries.length<12?`<button class="add-entry" data-add-entry="${key}">${icon('plus')} ${t(key==='education'?'addEducation':'addCareer')}</button>`:''}</section>`;
 }
-function customEditor(){return `<div class="section-divider"></div><h3>${t('custom')}</h3><p class="muted-note">${t('customHint')}</p>${profile.customSections.map(s=>`<section class="custom-editor"><div class="section-editor-header"><label class="hide-section"><input type="checkbox" data-hide="${s.id}" ${profile.hiddenSections.includes(s.id)?'checked':''}>${t('hide')}</label><button class="remove-entry" data-remove-custom="${s.id}">${t('remove')}</button></div><label class="field"><span class="muted-note">${t('sectionName')}</span><input class="custom-title" aria-label="${t('sectionName')}" data-custom-title="${s.id}" value="${esc(s.title)}" maxlength="120"></label>${s.fields.map((f,i)=>`<div class="custom-row"><div class="field-grid"><div class="field ${profile.hiddenFields.includes(`${s.id}.${i}`)?'field-excluded':''}"><div class="field-heading"><label for="${s.id}-label-${i}">${t('fieldName')}</label>${fieldVisibility(`${s.id}.${i}`,f.label||t('fieldName'))}</div><input id="${s.id}-label-${i}" data-custom="${s.id}:${i}:label" value="${esc(f.label)}" maxlength="120"></div><div class="field ${profile.hiddenFields.includes(`${s.id}.${i}`)?'field-excluded':''}"><div class="field-heading"><label for="${s.id}-value-${i}">${t('fieldValue')}</label>${fieldVisibility(`${s.id}.${i}`,f.label||t('fieldValue'))}</div><textarea id="${s.id}-value-${i}" data-custom="${s.id}:${i}:value" maxlength="3000" rows="2">${esc(f.value)}</textarea></div></div><div class="entry-header"><button class="remove-entry" data-remove-field="${s.id}:${i}">${t('remove')}</button></div></div>`).join('')}${s.fields.length<12?`<button class="add-entry" data-add-field="${s.id}">${t('addField')}</button>`:''}</section>`).join('')}<button id="add-custom" class="add-entry" ${profile.customSections.length>=8?'disabled':''}>${t('addSection')}</button>`;}
-function photosEditor(){return `<label class="hide-section"><input type="checkbox" data-hide="photos" ${profile.hiddenSections.includes('photos')?'checked':''}>${t('hidePhotos')}</label><div class="photo-grid">${profile.photos.map((photo,i)=>`<div class="photo-card"><img src="${photo}" alt="${t('photos')} ${i+1}">${i===0?`<span class="photo-badge">${t('photoPrimary')}</span>`:''}<div class="photo-actions"><button data-crop="${i}">${t('edit')}</button><button data-replace-photo="${i}">${t('replacePhoto')}</button><button data-remove-photo="${i}">${t('remove')}</button></div>${i>0?`<button data-main-photo="${i}">${t('makeMain')}</button>`:''}</div>`).join('')}</div>${profile.photos.length<5?`<button id="add-photo" class="upload-card"><span aria-hidden="true">${icon('image')}</span><strong>${t('upload')}</strong><small>${t('uploadNote')}</small></button>`:''}<p class="muted-note">${t('photoPrivate')}</p><div class="help-card"><span aria-hidden="true">${icon('image')}</span><p>${t('photoTip')}</p></div>`;}
+function customEditor(bare=false){return `${bare?'':`<div class="section-divider"></div><h3>${t('custom')}</h3><p class="muted-note">${t('customHint')}</p>`}${profile.customSections.map(s=>`<section class="custom-editor"><div class="section-editor-header"><label class="hide-section"><input type="checkbox" data-hide="${s.id}" ${profile.hiddenSections.includes(s.id)?'checked':''}>${t('hide')}</label><button class="remove-entry" data-remove-custom="${s.id}">${t('remove')}</button></div><label class="field"><span class="muted-note">${t('sectionName')}</span><input class="custom-title" aria-label="${t('sectionName')}" data-custom-title="${s.id}" value="${esc(s.title)}" maxlength="120"></label>${s.fields.map((f,i)=>`<div class="custom-row"><div class="field-grid"><div class="field ${profile.hiddenFields.includes(`${s.id}.${i}`)?'field-excluded':''}"><div class="field-heading"><label for="${s.id}-label-${i}">${t('fieldName')}</label>${fieldVisibility(`${s.id}.${i}`,f.label||t('fieldName'))}</div><input id="${s.id}-label-${i}" data-custom="${s.id}:${i}:label" value="${esc(f.label)}" maxlength="120"></div><div class="field ${profile.hiddenFields.includes(`${s.id}.${i}`)?'field-excluded':''}"><div class="field-heading"><label for="${s.id}-value-${i}">${t('fieldValue')}</label>${fieldVisibility(`${s.id}.${i}`,f.label||t('fieldValue'))}</div><textarea id="${s.id}-value-${i}" data-custom="${s.id}:${i}:value" maxlength="3000" rows="2">${esc(f.value)}</textarea></div></div>${s.fields.length>1?`<div class="entry-header"><button class="remove-entry" data-remove-field="${s.id}:${i}">${t('remove')}</button></div>`:''}</div>`).join('')}${s.fields.length<12?`<button class="add-entry" data-add-field="${s.id}">${t('addField')}</button>`:''}</section>`).join('')}<button id="add-custom" class="add-entry" ${profile.customSections.length>=8?'disabled':''}>${t('addSection')}</button>`;}
+function photosEditor(){return `<label class="hide-section"><input type="checkbox" data-hide="photos" ${profile.hiddenSections.includes('photos')?'checked':''}>${t('hidePhotos')}</label><div class="photo-grid">${profile.photos.map((photo,i)=>`<div class="photo-card"><img src="${photo}" alt="${t('photos')} ${i+1}">${i===0?`<span class="photo-badge">${t('photoPrimary')}</span>`:''}<button type="button" class="photo-remove" data-remove-photo="${i}" aria-label="${answers.say('Remove photo','फ़ोटो हटाएँ')} ${i+1}" title="${answers.say('Remove photo','फ़ोटो हटाएँ')}">${icon('x')}</button><div class="photo-actions"><button data-crop="${i}">${t('edit')}</button><button data-replace-photo="${i}">${t('replacePhoto')}</button></div>${i>0?`<button data-main-photo="${i}">${t('makeMain')}</button>`:''}</div>`).join('')}</div>${profile.photos.length<5?`<button id="add-photo" class="upload-card"><span aria-hidden="true">${icon('image')}</span><strong>${t('upload')}</strong><small>${t('uploadNote')}</small></button>`:''}<p class="muted-note">${answers.privacyNote()}</p><div class="help-card"><span aria-hidden="true">${icon('image')}</span><p>${t('photoTip')}</p></div>`;}
 function exportEditor(){
  const doc=buildDocument(profile),theme=config.templates.find(x=>x.id===profile.template);
- const option=kind=>`<button class="export-option" data-export="${kind}" disabled><span class="file-icon">${icon('file')}<span>${kind.toUpperCase()}</span></span><span><strong>${t(kind)}</strong><small>${t(kind+'Note')}</small></span><span class="arrow">${icon('download')}</span></button>`;
- return `<section class="export-review"><h2>${t('reviewDetails')}</h2><p>${esc(profile.language==='hi'?theme.hi:theme.name)} · ${profile.language==='hi'?'हिन्दी':'English'}</p><ul class="review-list">${[...(doc.name&&!doc.sections.some(x=>x.key==='personal')?[{key:'personal',title:t('details')}]:[]),...doc.sections,...(doc.photos.length?[{key:'photos',title:t('photos')+' · '+doc.photos.length}]:[])].map(section=>`<li><span>${esc(section.title)}</span><button class="text-button" data-step="${sectionSteps[section.key]??7}">${t('editSection')}<span class="sr-only"> ${esc(section.title)}</span> ${icon('arrow-right')}</button></li>`).join('')}</ul>${!doc.name&&!doc.sections.length?`<p class="muted-note">${t('noExportDetails')}</p><button class="button secondary" data-step="3">${t('startDetails')}</button>`:''}<button class="button secondary" data-open-preview>${t('reviewPreview')} ${icon('eye')}</button></section><div class="disclosure">${t('disclosure')}</div><label class="consent-row"><input type="checkbox" id="export-consent">${t('consent')}</label><p class="format-label">${t('recommendedPDF')}</p>${option('pdf')}${profile.template==='figma-ganesha-maroon'?`<button class="export-option" data-export="pdf" data-paper="light" disabled>${icon('file')}<span><strong>${profile.language==='hi'?'हल्के कागज़ पर PDF':'Light-paper PDF'}</strong><small>${profile.language==='hi'?'आइवरी कागज़, मैरून लिखावट':'Ivory paper with maroon text. Uses less ink.'}</small></span></button>`:''}${disclosure('image-formats',t('imageFormats'),option('jpg')+option('png'))}<div id="export-result" tabindex="-1" hidden><div class="message success" role="status">${t('downloadReady')}</div><p id="download-filename" class="download-filename"></p><div class="dialog-actions"><button id="download-again" class="button secondary">${t('downloadAgain')}</button><button id="share-file" class="button primary">${t('share')}</button></div><div id="share-help" class="help-card share-help" tabindex="-1" hidden><div><h3>${t('shareHelpTitle')}</h3><ol><li>${t('shareHelpOne')}</li><li>${t('shareHelpTwo')}</li><li>${t('shareHelpThree')}</li></ol><p>${t('shareImageHelp')}</p></div></div></div><p class="muted-note">${t('shareHint')}</p><p class="muted-note">${t('multiPage')}</p><button class="text-button" data-step="9">${icon('arrow-left')} ${t('changeDesign')}</button>`;
+ const {say}=answers,choices=[['pdf','PDF',say('Best for printing','प्रिंट के लिए अच्छा')],['jpg','JPEG',say('Best for WhatsApp','वॉट्सऐप के लिए अच्छा')],['png','PNG',say('Sharpest picture','सबसे साफ़ तस्वीर')]];
+ return `<section class="export-review"><h2>${t('reviewDetails')}</h2><p>${esc(ui()==='hi'?theme.hi:theme.name)} · ${profile.language==='hi'?'हिन्दी':'English'}</p><ul class="review-list">${[...(doc.name&&!doc.sections.some(x=>x.key==='personal')?[{key:'personal',title:t('details')}]:[]),...doc.sections,...(doc.photos.length?[{key:'photos',title:t('photos')+' · '+doc.photos.length}]:[])].map(section=>`<li><span>${esc(section.title)}</span><button class="text-button" data-step="${sectionSteps[section.key]??7}" data-part="${section.key in sectionSteps?section.key:'custom'}">${t('editSection')}<span class="sr-only"> ${esc(section.title)}</span> ${icon('arrow-right')}</button></li>`).join('')}</ul>${!doc.name&&!doc.sections.length?`<p class="muted-note">${t('noExportDetails')}</p><button class="button secondary" data-step="3">${t('startDetails')}</button>`:''}<button class="button secondary" data-open-preview>${t('reviewPreview')} ${icon('eye')}</button></section>${languageStatus()}<label class="consent-row"><input type="checkbox" id="export-consent">${answers.consentText()}</label><h2 class="format-title" id="format-title">${say('Download as','किस रूप में डाउनलोड करें?')}</h2><div class="format-choices" role="group" aria-labelledby="format-title">${choices.map(([kind,name,note])=>`<button type="button" data-export="${kind}" disabled>${icon(kind==='pdf'?'file':'image')}<strong>${name}</strong><small>${note}</small></button>`).join('')}</div>${profile.template==='figma-ganesha-maroon'?`<button class="export-option" data-export="pdf" data-paper="light" disabled>${icon('file')}<span><strong>${ui()==='hi'?'हल्के कागज़ पर PDF':'Light-paper PDF'}</strong><small>${ui()==='hi'?'आइवरी कागज़, मैरून लिखावट':'Ivory paper with maroon text. Uses less ink.'}</small></span></button>`:''}<div id="export-result" tabindex="-1" hidden><div class="message success" role="status">${t('downloadReady')}</div><p id="download-filename" class="download-filename"></p><p class="muted-note">${t('shareHint')}</p><p id="zip-help" class="muted-note" hidden>${t('multiPage')}</p><div class="dialog-actions"><button id="download-again" class="button secondary">${t('downloadAgain')}</button><button id="share-file" class="button primary">${t('share')}</button></div><p class="shared-computer">${answers.say('Is this a shared computer? Delete your draft before you leave.','यह साझा कंप्यूटर है? जाने से पहले अपना ड्राफ़्ट मिटा दें।')} <button type="button" id="delete-after" class="text-button">${answers.say('Delete my draft','मेरा ड्राफ़्ट मिटाएँ')}</button></p><div id="share-help" class="help-card share-help" tabindex="-1" hidden><div><h3>${t('shareHelpTitle')}</h3><ol><li>${t('shareHelpOne')}</li><li>${t('shareHelpTwo')}</li><li>${t('shareHelpThree')}</li></ol><p>${t('shareImageHelp')}</p></div></div></div><button class="text-button" data-step="9">${icon('arrow-left')} ${t('changeDesign')}</button>`;
 }
 function placePreview(){
  const slot=step===9&&spotlight?$('spotlight-stage'):null;
  if(!$('preview-dialog').open){if(slot)slot.append($('preview-panel'));else previewHome.after($('preview-panel'));}
 }
 function centerSelectedDesign(){
- if(step!==9||!spotlight)return;
+ if(step!==9||!spotlight||mobile?.active)return;
  const rail=document.querySelector('.design-grid'),card=rail?.querySelector('.selected');
  if(card){const vertical=getComputedStyle(rail).display==='grid';rail.scrollTo(vertical?{top:card.offsetTop-rail.offsetTop-(rail.clientHeight-card.clientHeight)/2,behavior:'instant'}:{left:card.offsetLeft-rail.offsetLeft-(rail.clientWidth-card.clientWidth)/2,behavior:'instant'});}
 }
-function renderStep(focus=false){
+function renderStep(focus=false,part=''){
  if(mobile?.active){
   if(!$('preview-dialog').open)previewHome.after($('preview-panel'));
   spotlight=false;document.body.classList.remove('spotlight-mode');document.body.classList.toggle('design-stage',step===9);
@@ -222,34 +278,98 @@ function renderStep(focus=false){
 
  // Move the shared pane out before replacing the stage that may contain it.
  if(!$('preview-dialog').open)previewHome.after($('preview-panel'));
- document.body.classList.toggle('spotlight-mode',step===9&&spotlight);
+ const single=resumeStep!==null||spotlight&&step===9;if(!single)spotlight=false;
+ document.body.classList.toggle('spotlight-mode',spotlight);document.body.classList.toggle('design-stage',spotlight);
+ document.body.classList.toggle('one-card',resumeStep!==null);
  history.replaceState({...history.state,section:step},'',`#section-${step}`);
- document.body.classList.toggle('design-stage',step===1||step===9);
- const focused=document.activeElement,focusKey=focused?.dataset.template?'[data-template="'+focused.dataset.template+'"]':focused?.dataset.gender?'[data-gender="'+focused.dataset.gender+'"]':focused?.dataset.forWhom?'[data-for-whom="'+focused.dataset.forWhom+'"]':focused?.dataset.language?'[data-language="'+focused.dataset.language+'"]':null;
- translatePage();renderNav();error('');
- let content='';
- const returning=step===0&&resumeStep!==null;
- if(step===0)content=returning?answers.welcomeBack((name,note)=>`<h1 class="step-heading">${name}</h1><p class="step-description">${note}</p>`):startChoices();
- if(step===1||step===9)content=(step===9&&spotlight?'<div id="spotlight-stage"></div>':'')+designChoices();
- if(step===3)content=sectionEditor('personal')+optionalEditor('contact',t('contactHint'));
- if(step===4)content=sectionEditor('education')+sectionEditor('career');
- if(step===5)content=sectionEditor('family');
- if(step===6)content=sectionEditor('culture')+sectionEditor('astrology');
- if(step===7)content=sectionEditor('about')+optionalEditor('partner');
- if(step===8)content=photosEditor();
- if(step===7)content+=disclosure('custom',t('custom'),customEditor(),disclosureState.get('custom')??profile.customSections.length>0,t('customHint'));
- if(step===10)content=exportEditor();
- $('step-content').innerHTML=(returning?'':heading())+(step===9?`<button id="spotlight-toggle" class="button secondary design-mode-toggle" aria-pressed="${spotlight}">${t(spotlight?'galleryMode':'spotlightMode')}</button>`:'')+content;
- answers.addVoice($('step-content'));placePreview();
- $('step-content').querySelector('h1').tabIndex=-1;
- updateKeyHints();
- document.querySelectorAll('[data-disclosure]').forEach(el=>el.addEventListener('toggle',()=>disclosureState.set(el.dataset.disclosure,el.open)));
- document.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('toggle',()=>{if(el.open){const [key,i]=el.dataset.entry.split(':');activeEntries.set(key,Number(i));}}));
- $('back').disabled=step===0;$('skip').hidden=step>=9||returning;$('next').hidden=step===10;
- $('next').innerHTML=`<span>${returning?answers.say('Continue this biodata','इसी बायोडाटा को आगे बढ़ाएँ'):step===9?t('nextExport'):t('continue')}</span>${icon('arrow-right')}`;
- if(focus){$('step-content').querySelector('h1').focus({preventScroll:true});document.querySelector('.editor-main').scrollTo({top:0,behavior:'instant'});window.scrollTo({top:0,behavior:'instant'});}
- if(!focus&&focusKey)$('step-content').querySelector(focusKey)?.focus({preventScroll:true});
- renderPreview();updateStatus();syncMobileAction();scrollSelectedCategory();requestAnimationFrame(()=>{centerSelectedDesign();scalePreview();});
+ let fresh=false;
+ keepStill(()=>{translatePage();renderNav();error('');if(single)drawSingle();else fresh=drawCards();});
+ if(!single&&(fresh||focus))showCard(part,{smooth:!fresh,focus});
+ updateKeyHints();placePreview();
+ renderPreview();updateStatus();scrollSelectedCategory();requestAnimationFrame(()=>{centerSelectedDesign();scalePreview();});
+}
+/** The welcome-back question, or the large design comparison: one thing at a time, without the form. */
+function drawSingle(){
+ drawn.clear();held=null;const root=$('step-content');
+ if(resumeStep!==null){
+  root.innerHTML=`<section class="topic-card">${answers.welcomeBack((name,note)=>`<h1 class="step-heading">${name}</h1><p class="step-description">${note}</p>`)}</section>`;
+  root.querySelector('.m-saved').insertAdjacentHTML('afterend',`<button type="button" id="resume-draft" class="button primary">${answers.say('Continue this biodata','इसी बायोडाटा को आगे बढ़ाएँ')}${icon('arrow-right')}</button>`);
+ }else root.innerHTML=`<h1 class="step-heading">${stepWords(9)[0]}</h1>${spotlightToggle()}<div id="spotlight-stage"></div>${designChoices()}`;
+ answers.addVoice(root);root.querySelector('h1').tabIndex=-1;
+}
+const spotlightToggle=()=>`<button id="spotlight-toggle" class="button secondary design-mode-toggle" aria-pressed="${spotlight}">${t(spotlight?'galleryMode':'spotlightMode')}</button>`;
+function cards(){
+ const section=(key,at,note)=>({key,at,body:()=>sectionEditor(key,note)}),free=answers.say('Share this only if you like.','यह तभी भरें जब आप चाहें।');
+ return [
+  {key:'start',at:0,body:()=>cardHead(...stepWords(0),'h1')+startChoices()},
+  section('personal',3),section('contact',3,t('contactHint')),
+  section('education',4),section('career',4),
+  section('family',5),section('culture',5,free),section('astrology',5,free),
+  section('about',7),section('partner',7,free),
+  {key:'photos',at:7,body:()=>`<section class="photos-section" data-section="photos">${cardHead(t('photos'))}${photosEditor()}</section>`},
+  {key:'custom',at:7,body:()=>cardHead(t('custom'),t('customHint'))+customEditor(true)},
+  {key:'design',at:9,body:()=>cardHead(...stepWords(9))+spotlightToggle()+designChoices()},
+  {key:'download',at:10,body:()=>cardHead(...stepWords(10))+exportEditor()}
+ ];
+}
+const cardFor=key=>$('step-content').querySelector(`[data-card="${key}"]`);
+const firstCard=id=>$('step-content').querySelector(`[data-at="${id}"]`);
+/** Draws only the cards that changed. Returns true when the whole page of cards is new. */
+function drawCards(only){
+ const root=$('step-content'),fresh=!drawn.size||!root.querySelector('[data-card]');
+ if(fresh){drawn.clear();root.innerHTML=cards().map(c=>`<section class="topic-card" data-card="${c.key}" data-at="${c.at}"></section>`).join('');}
+ for(const {key,body} of cards()){
+  if(only&&!only.includes(key))continue;
+  const card=cardFor(key),html=body();if(drawn.get(key)===html)continue;
+  const active=card.contains(document.activeElement)?document.activeElement:null;
+  const again=active&&(active.id?`[id="${active.id}"]`:['template','gender','forWhom','language'].filter(k=>active.dataset[k]).map(k=>`[data-${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}="${active.dataset[k]}"]`)[0]);
+  const agreed=!fresh&&$('export-consent')?.checked;
+  drawing=true;card.innerHTML=html;drawn.set(key,html);answers.addVoice(card);
+  const name=card.querySelector('h1,h2');name.tabIndex=-1;name.id=`card-${key}`;card.setAttribute('aria-labelledby',name.id);
+  card.querySelectorAll('[data-disclosure]').forEach(el=>el.addEventListener('toggle',()=>disclosureState.set(el.dataset.disclosure,el.open)));
+  card.querySelectorAll('[data-entry]').forEach(el=>el.addEventListener('toggle',()=>{if(el.open){const [name,i]=el.dataset.entry.split(':');activeEntries.set(name,Number(i));}}));
+  if(key==='download'&&agreed){$('export-consent').checked=true;card.querySelectorAll('[data-export]').forEach(b=>b.disabled=exporting);}
+  if(again)card.querySelector(again)?.focus({preventScroll:true});
+  drawing=false;
+ }
+ return fresh;
+}
+/** Whatever is being read or clicked stays exactly where it is, even if something above it grows. */
+function keepStill(change,still=document.activeElement?.closest?.('[data-card]')||cardInView()){
+ const top=still?.getBoundingClientRect().top;change();
+ if(still?.isConnected){const moved=still.getBoundingClientRect().top-top;if(Math.abs(moved)>1)scroller().scrollTop+=moved;}
+}
+/** Some cards repeat or suggest from answers given in others. Never touch the one being used. */
+function refreshRelated(){
+ if(mobile?.active||!drawn.size)return;
+ const only=['start','family','about','design','download'].filter(key=>{const card=cardFor(key);return card&&!card.contains(document.activeElement)&&!card.querySelector('.m-mic[aria-pressed=true]');});
+ keepStill(()=>drawCards(only));
+}
+/** The form column scrolls by itself on a wide screen; otherwise the page does. */
+const scroller=()=>{const main=$('editor-main');return getComputedStyle(main).overflowY==='auto'?main:document.scrollingElement;};
+function cardInView(){
+ const area=scroller(),list=[...$('step-content').querySelectorAll('[data-card]')];if(!list.length)return null;
+ if(area.scrollTop<=2)return list[0];
+ if(area.scrollTop+area.clientHeight>=area.scrollHeight-3)return list.at(-1);
+ const top=area===$('editor-main')?area.getBoundingClientRect().top:0,line=top+area.clientHeight*.3;
+ return list.findLast(card=>card.getBoundingClientRect().top<=line)||list[0];
+}
+/** The menu, the address and the preview follow the topic being read. */
+function follow(id){
+ if(!Number.isInteger(id)||id===step||mobile?.active||!drawn.size)return;
+ step=id;visited.add(id);history.replaceState({...history.state,section:id},'',`#section-${id}`);
+ renderNav();renderPreview();clearTimeout(placeTimer);placeTimer=setTimeout(save,600);
+}
+let followFrame;
+function onScroll(){if(mobile?.active||!drawn.size||held!==null)return;cancelAnimationFrame(followFrame);followFrame=requestAnimationFrame(()=>{if(held===null&&drawn.size)follow(Number(cardInView()?.dataset.at));});}
+const letGo=()=>{held=null;};
+function showCard(part,{smooth=true,focus=true}={}){
+ const card=part&&cardFor(part)||firstCard(step);if(!card)return;
+ held=step;lastScroller=scroller();
+ const gentle=smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(card.dataset.card==='start')scroller().scrollTo({top:0,behavior:gentle?'smooth':'instant'});
+ else card.scrollIntoView({block:'start',behavior:gentle?'smooth':'instant'});
+ if(focus)card.querySelector('h1,h2')?.focus({preventScroll:true});
 }
 function buildDocument(p){
  const result=[], lang=p.language, hidden=new Set(p.hiddenFields);
@@ -257,7 +377,7 @@ function buildDocument(p){
   if(p.hiddenSections.includes(spec.key))continue;
   const entries=spec.repeat?p.sections[spec.key]:[p.sections[spec.key]];
   const groups=entries.map((entry,i)=>spec.fields.filter(f=>entry[f.key]&&!hidden.has(`${spec.key}.${i}.${f.key}`)&&!(spec.key==='personal'&&f.key==='name')).map(f=>({label:f.label[lang],value:entry[f.key],prose:f.type==='textarea'}))).filter(g=>g.length);
-  if(groups.length)result.push({key:spec.key,title:spec.title[lang],groups});
+  if(groups.length)result.push({key:spec.key,title:spec.key==='about'&&p.forWhom!=='myself'?(lang==='hi'?'परिचय':'Introduction'):spec.title[lang],groups});
  }
  for(const s of p.customSections){
   if(p.hiddenSections.includes(s.id))continue;
@@ -271,11 +391,11 @@ async function renderPreview(){
  if(!studio)return;
  // Refresh the selected document on every step and at every viewport size.
  // The mobile viewer must already reflect edits when it opens.
- const request=++previewRequest,library=step===1||step===9;
+ const request=++previewRequest,library=step===9;
  let payload=exportPayload();
  if(library&&!hasContent()){studio.showSamples(payload,true);try{payload=exportPayload(await sampleProfile());}catch{if(request===previewRequest)toast(t('samplePhotoError'));}}
  if(request!==previewRequest)return;
- studio.update(payload,{render:true,library,sample:library&&!hasContent()});
+ studio.update(payload,{render:true,library,sample:(library||!mobile?.active)&&!hasContent()});
 }
 function scalePreview(){
  mobile?.paint();
@@ -298,11 +418,14 @@ function scalePreview(){
  if(result?.ready)$('preview-page-number').textContent=t('pageOf').replace('{page}',spread?`${studio.page+1}–${studio.page+2}`:studio.page+1).replace('{total}',result.pageCount);
 }
 
-function goTo(index,push=true){
+function goTo(index,push=true,part=''){
  const target=normalizeStep(index);
  mobile?.beforeNavigate();
  if(push&&target!==step)history.pushState({section:target,...(mobile?.active?{mobileDepth:(history.state?.mobileDepth||0)+1}:{})},'',`#section-${target}`);
- resumeStep=null;step=target;visited.add(step);savedFile=null;renderStep(true);save();
+ if(!mobile?.active&&$('step-content').contains(document.activeElement))document.activeElement.blur(); // Finish the answer being typed first.
+ resumeStep=null;step=target;visited.add(step);
+ if(mobile?.active)savedFile=null;else spotlight=false;
+ renderStep(true,part||(target!==index?{6:'culture',8:'photos'}[index]:''));save();
 }
 window.addEventListener('popstate',()=>{
  const match=location.hash.match(/^#section-(\d+)$/);if(!match)return;
@@ -311,7 +434,7 @@ window.addEventListener('popstate',()=>{
  if(history.state?.preview&&!$('preview-dialog').open)openPreview(false);
  if(mobile?.active)mobile.handlePop();
 });
-function syncMobileAction(){ if(mobile?.active){mobile.sync();return;} const button=$('mobile-next');button.disabled=step===10&&(!$('export-consent')?.checked||exporting);button.setAttribute('aria-busy',String(exporting&&step===10));button.textContent=step===10?t(exporting?'loading':'pdf'):step===9?t('nextExport'):resumeStep!==null?answers.say('Continue this biodata','इसी बायोडाटा को आगे बढ़ाएँ'):t('continue'); }
+function syncMobileAction(){if(mobile?.active)mobile.sync();}
 function showFieldError(el){
  const key=el.dataset.field?.split('.').at(-1),message=fieldError(key,el.value,t);
  el.setCustomValidity(message);el.setAttribute('aria-invalid',String(Boolean(message)));
@@ -322,11 +445,83 @@ function focusField(el){
  for(let parent=el.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
  el.focus();el.scrollIntoView({block:'center',behavior:'instant'});
 }
-/** Tapped answers follow the chosen language; the longer lists may still be loading. */
+const nameOf=language=>language==='hi'?answers.say('Hindi','हिन्दी'):answers.say('English','अंग्रेज़ी');
+const leftToFinish=()=>profile.earlier?unfinished(profile,config.sections):[];
+/** Replaces what an open dialog says, or opens one. */
+function fillInfo(html){if($('info-dialog').open){$('dialog-content').innerHTML=html;$('info-dialog').scrollTop=0;}else openInfo(html);}
+/** Close, and on a phone wait for Back history to settle before anything else opens. */
+async function leaveInfo(){
+ const waits=mobile?.active&&history.state?.mobileDialog==='info-dialog';$('info-dialog').close();
+ if(waits)await new Promise(done=>{const go=()=>{clearTimeout(limit);setTimeout(done,0);},limit=setTimeout(done,800);window.addEventListener('popstate',go,{once:true});});
+}
+/** One switch used to change the form and the biodata together. Once there are answers, ask which. */
 async function setLanguage(language){
- profile.language=language;change();renderStep();
- await loadLists();
- if(profile.language===language&&translateAnswers(profile,language)){change();renderStep();}
+ if(language===ui())return;
+ if(language===profile.language){delete profile.formLanguage;change();renderStep();return;}
+ if(!boxes(profile,config.sections).length){profile.language=language;delete profile.formLanguage;change();renderStep();return;}
+ // Asked in the language just chosen, which is the one this person can surely read.
+ const say=(en,hi)=>language==='hi'?hi:en,to=language==='hi'?'हिन्दी':'English';
+ openInfo(`<h2>${say('What should change to English?','हिन्दी में क्या बदलना है?')}</h2><div class="language-ask"><button type="button" id="language-both"><strong>${say('My biodata and the form','मेरा बायोडाटा और फ़ॉर्म')}</strong><span>${say('Common answers change by themselves. You check the names and sentences next.','आम जवाब अपने आप बदल जाएँगे। नाम और वाक्य आप आगे देख लेंगे।')}</span></button><button type="button" id="language-form"><strong>${say('Only the form','सिर्फ़ फ़ॉर्म')}</strong><span>${say('Questions and buttons in English. Your biodata stays in Hindi.','सवाल और बटन हिन्दी में। आपका बायोडाटा अंग्रेज़ी में ही रहेगा।')}</span></button></div>`);
+ $('info-dialog').addEventListener('close',()=>{$('language').value=ui();},{once:true});
+ $('language-form').onclick=()=>{profile.formLanguage=language;change();renderStep();leaveInfo();};
+ $('language-both').onclick=()=>changeBiodata(language);
+}
+async function changeBiodata(language){
+ document.querySelectorAll('.language-ask button').forEach(b=>b.disabled=true);
+ const of=profile;await loadLists();if(profile!==of)return;
+ const again=switchLanguage(profile,config.sections,language);change();renderStep();
+ if(leftToFinish().length)showFinishList(again);else{if($('info-dialog').open)await leaveInfo();toast(answers.say(`Your biodata is now in ${nameOf(language)}.`,`आपका बायोडाटा अब ${nameOf(language)} में है।`)+(again?' '+checkRestored():''));}
+}
+const checkRestored=()=>answers.say('Your earlier words are back. Please check them once.','आपके पहले लिखे शब्द वापस आ गए हैं। एक बार देख लें।');
+/** Where the two languages stand, shown beside the language choice and before downloading. */
+function languageStatus(){
+ const {say}=answers;
+ if(profile.formLanguage)return `<div class="language-status"><p>${say(`The form is in English. Your biodata is in ${nameOf(profile.language)}.`,`फ़ॉर्म हिन्दी में है। आपका बायोडाटा ${nameOf(profile.language)} में है।`)}</p><button type="button" class="text-button" data-match-language>${say('Change my biodata to English','बायोडाटा भी हिन्दी में करें')}</button></div>`;
+ const count=finishRows().length;if(!count)return '';
+ return `<div class="language-status"><p>${stillIn(count)}</p><button type="button" class="text-button" data-finish-language>${say(`Finish in ${nameOf(profile.language)}`,`${nameOf(profile.language)} में पूरा करें`)}</button></div>`;
+}
+const stillIn=count=>{const old=nameOf(otherOf(profile.language));return answers.say(count===1?`1 detail is still in ${old}.`:`${count} details are still in ${old}.`,count===1?`1 जानकारी अभी ${old} में है।`:`${count} जानकारियाँ अभी ${old} में हैं।`);};
+/** The same words in several boxes, such as a father who is also the contact, are asked for once. */
+function finishRows(){
+ const rows=new Map();
+ for(const b of leftToFinish()){const key=b.kind+'\n'+b.text;if(rows.has(key))rows.get(key).boxes.push(b);else rows.set(key,{...b,boxes:[b]});}
+ return [...rows.values()];
+}
+function boxName(b){
+ const {say}=answers;if(b.own)return b.own==='title'?say('Section title','सेक्शन का शीर्षक'):b.own==='label'?say('Name of your own detail','आपकी जानकारी का नाम'):b.about||say('Your own detail','आपकी जानकारी');
+ const [section,,field,part]=b.id.split('.');
+ if(section==='family'&&field!=='siblings')return part==='work'?answers.fieldLabel(b.id):b.k.endsWith('.name')?say(field==='father'?'Father’s name':'Mother’s name',field==='father'?'पिता का नाम':'माता का नाम'):label(answers.fieldSpec(section,field));
+ if(b.k==='about.interests')return t('hobbiesLabel');
+ return answers.fieldName(section,field)+(b.row?` · ${b.row}`:'');
+}
+function showFinishList(again=0){
+ const {say}=answers,rows=finishRows(),to=profile.language,from=otherOf(to),of=profile;
+ if(!rows.length){toast(say('Nothing is left to change.','अब कुछ बदलना बाकी नहीं है।'));renderStep();return;}
+ fillInfo(`<h2>${say(`Finish in ${nameOf(to)}`,`${nameOf(to)} में पूरा करें`)}</h2><p>${stillIn(rows.length)} ${say('Write them below. Leave a box empty to keep the old words.','नीचे लिखें। पुराने शब्द रखने हों तो बॉक्स खाली छोड़ दें।')}</p>${again?`<p>${checkRestored()}</p>`:''}<div class="finish-list">${rows.map((b,i)=>{const guess=b.kind==='name'?suggestSpelling(b.text,to):'';return `<div class="finish-row"><label for="finish-${i}">${esc([...new Set(b.boxes.map(boxName))].join(', '))}</label><p class="finish-old" lang="${from}">${esc(b.text)}</p>${b.kind==='long'?`<textarea id="finish-${i}" lang="${to}" rows="3" maxlength="${b.limit}"></textarea>`:`<input id="finish-${i}" lang="${to}" maxlength="${b.limit}" autocomplete="off" ${b.kind==='name'?'autocapitalize="words"':''}>`}${guess?`<button type="button" class="m-suggest" data-spelling="${i}">${icon('check')}<span>${say('Use','यह लिखें:')} <b lang="${to}">${esc(guess)}</b></span></button>`:''}</div>`;}).join('')}</div><div class="dialog-actions"><button type="button" id="finish-done" class="button primary">${say('Done','हो गया')}</button></div>`);
+ const list=document.querySelector('.finish-list'),now=rows.map(b=>b.text);let changed=false;
+ // Each answer is saved as soon as its box is left, so closing the list never loses one.
+ const keep=i=>{
+  if(profile!==of)return;const row=rows[i],el=$(`finish-${i}`);if(!el)return;
+  let text=el.value.trim();if(to==='en'&&row.kind==='name')text=nameCase(text);el.value=text;const next=text||row.text;if(next===now[i])return;
+  const ids=new Set(row.boxes.map(b=>b.id));
+  for(const b of boxes(profile,config.sections))if(ids.has(b.id)||b.k==='about.interests'&&b.text===now[i])b.set(next);
+  if(text)for(const b of row.boxes)remember(profile,b.k,row.text,from,to,text);
+  now[i]=next;changed=true;change();
+ };
+ list.addEventListener('change',event=>{const i=event.target.id?.match(/^finish-(\d+)$/)?.[1];if(i)keep(Number(i));});
+ list.addEventListener('click',event=>{const b=event.target.closest('[data-spelling]');if(!b)return;const i=Number(b.dataset.spelling),el=$(`finish-${i}`);el.value=b.querySelector('b').textContent;keep(i);b.hidden=true;el.focus({preventScroll:true});});
+ $('finish-done').onclick=()=>leaveInfo();
+ $('info-dialog').addEventListener('close',()=>{if(!list.isConnected)return;rows.forEach((_,i)=>keep(i));if(changed&&!mobile?.active)renderStep();},{once:true});
+}
+/** Asked once for each set of leftover words: some families want both languages. */
+let mixedAccepted='';
+const mixedWords=()=>finishRows().map(b=>b.text).join('\n');
+const mixedLanguages=()=>{const left=mixedWords();return Boolean(left)&&left!==mixedAccepted;};
+function remindLanguage(download){
+ const {say}=answers;
+ openInfo(`<h2>${stillIn(finishRows().length)}</h2><p>${say(`The rest of your biodata is in ${nameOf(profile.language)}. Do you want to finish these first?`,`बाकी बायोडाटा ${nameOf(profile.language)} में है। क्या पहले इन्हें पूरा करना है?`)}</p><div class="dialog-actions"><button type="button" id="language-anyway" class="button secondary">${say('Download anyway','ऐसे ही डाउनलोड करें')}</button><button type="button" id="language-fix" class="button primary">${say('Fix now','अभी ठीक करें')}</button></div>`);
+ $('language-fix').onclick=()=>showFinishList();
+ $('language-anyway').onclick=async()=>{mixedAccepted=mixedWords();await leaveInfo();download();};
 }
 function validateCurrent(){
  if(!answers.validateBirth())return false;
@@ -334,10 +529,11 @@ function validateCurrent(){
  if(invalid.length){error(t('checkFields'));focusField(invalid[0]);return false;}return true;
 }
 function validateForExport(){
+ if(!mobile?.active&&!validateCurrent())return false;
  const payload=exportPayload();
  for(const spec of config.sections){const rows=spec.repeat?payload.sections[spec.key]:[payload.sections[spec.key]];
   for(let i=0;i<rows.length;i++)for(const field of spec.fields){if(fieldError(field.key,rows[i][field.key]||'',t)){
-   if(spec.repeat)activeEntries.set(spec.key,i);goTo(field.key==='birthDate'?3:sectionSteps[spec.key]);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(field.key==='birthDate'?'m-birth-day':`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
+   if(spec.repeat)activeEntries.set(spec.key,i);goTo(field.key==='birthDate'?3:sectionSteps[spec.key],true,field.key==='birthDate'?'personal':spec.key);const el=mobile?.active?mobile.reveal(spec.key,i,field.key):$(field.key==='birthDate'?'m-birth-day':`${spec.key}.${i}.${field.key}`);showFieldError(el);error(t('checkFields'));focusField(el);return false;
   }}
  }
  const doc=buildDocument(profile);if(!doc.name&&!doc.sections.length){error(t('noExportDetails'));$('form-error').scrollIntoView({block:'center'});return false;}
@@ -347,10 +543,15 @@ function removeSafely(hasValue,action){if(hasValue)confirmAction('removeTitle','
 function focusEntry(key,i){const el=document.querySelector(`[data-entry="${key}:${i}"]`);if(el){el.open=true;el.querySelector('[data-field]')?.focus();}}
 
 function toggleList(key,value,add){profile[key]=profile[key].filter(x=>x!==value);if(add)profile[key].push(value);change();}
+/** On a phone, closing a dialog also steps Back once. Resolves when that has settled. */
+function closeInfo(){
+ const back=mobile?.active&&history.state?.mobileDialog?new Promise(ok=>{window.addEventListener('popstate',()=>setTimeout(ok),{once:true});setTimeout(ok,600);}):Promise.resolve();
+ $('info-dialog').close();return back;
+}
 function openInfo(html){$('dialog-content').innerHTML=html;$('info-dialog').showModal();}
-function confirmAction(titleKey,bodyKey,buttonKey,action){openInfo(`<h2>${t(titleKey)}</h2><p>${t(bodyKey)}</p><div class="dialog-actions"><button id="confirm-cancel" class="button secondary">${t('cancel')}</button><button id="confirm-action" class="button ${['remove','clearConfirm','newConfirm'].includes(buttonKey)?'destructive':'primary'}">${t(buttonKey)}</button></div>`);$('confirm-cancel').onclick=()=>$('info-dialog').close();$('confirm-action').onclick=async()=>{$('confirm-action').disabled=true;try{await action();$('info-dialog').close();requestAnimationFrame(()=>{if(document.activeElement===document.body)$('step-content').querySelector('h1')?.focus({preventScroll:true});});}catch{toast(t('savedError'));$('confirm-action').disabled=false;}};}
+function confirmAction(titleKey,bodyKey,buttonKey,action,{backup=true}={}){openInfo(`<h2>${t(titleKey)}</h2><p>${t(bodyKey)}</p>${backup&&['clearConfirm','newConfirm'].includes(buttonKey)?`<button id="confirm-backup" class="button secondary">${icon('download')} ${t('backupFirst')}</button>`:''}<div class="dialog-actions"><button id="confirm-cancel" class="button secondary">${t('cancel')}</button><button id="confirm-action" class="button ${['remove','clearConfirm','newConfirm'].includes(buttonKey)?'destructive':'primary'}">${t(buttonKey)}</button></div>`);$('confirm-cancel').onclick=()=>$('info-dialog').close();if($('confirm-backup'))$('confirm-backup').onclick=()=>{$('backup-button').click();$('confirm-backup').textContent=t('backupSaved');};$('confirm-action').onclick=async()=>{$('confirm-action').disabled=true;try{await action();$('info-dialog').close();requestAnimationFrame(()=>{if(document.activeElement===document.body)(mobile?.active?$('step-content').querySelector('h1'):cardInView()?.querySelector('h1,h2')||$('step-content').querySelector('h1'))?.focus({preventScroll:true});});}catch(e){if(e===tabsDiffer){await closeInfo();settleTabs();return;}toast(t('savedError'));$('confirm-action').disabled=false;}};}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-function showPrivacy(){openInfo(`<h2>${t('privacyTitle')}</h2><p>${t('privacyBody')}</p><p>${t('privacyExport')}</p><p>${t('privacyThird')}</p><p><a href="/privacy?lang=${profile.language==='hi'?'hi':'en'}" target="_blank" rel="noopener">${t('privacyPolicy')}</a></p>`);}
+function showPrivacy(){openInfo(`<h2>${t('privacyTitle')}</h2><p>${t('privacyBody')}</p><p>${t('privacyExport')}</p><p>${t('privacyThird')}</p><p><a href="/privacy?lang=${ui()==='hi'?'hi':'en'}" target="_blank" rel="noopener">${t('privacyPolicy')}</a></p>`);}
 function togglePreview(){
  if($('preview-dialog').open){closePreview();return;}
  openPreview();
@@ -408,11 +609,21 @@ function updateKeyHints(){
 }
 $('step-content').addEventListener('toggle',updateKeyHints,true);
 $('step-content').addEventListener('input',event=>{
- const el=event.target;
+ const el=event.target;if(el.type==='time')el.toggleAttribute('data-empty',!el.value);
  if(el.dataset.field){const [key,i,name]=el.dataset.field.split('.');const spec=config.sections.find(s=>s.key===key);(spec.repeat?profile.sections[key][Number(i)]:profile.sections[key])[name]=mobile?.active?mobile.inputValue(el):el.value;if(spec.repeat){const summary=el.closest('[data-entry]')?.querySelector('.entry-name');if(summary)summary.textContent=entryName(key,profile.sections[key][Number(i)],Number(i));}if(el.getAttribute('aria-invalid')==='true')showFieldError(el);change();}
  if(el.dataset.customTitle){profile.customSections.find(s=>s.id===el.dataset.customTitle).title=el.value;change();}
  if(el.dataset.custom){const [id,i,key]=el.dataset.custom.split(':');profile.customSections.find(s=>s.id===id).fields[Number(i)][key]=el.value;change();}
 });
+// A box someone typed in no longer matches what was drawn, so the next drawing must replace it.
+for(const kind of ['input','change'])$('step-content').addEventListener(kind,event=>{const card=event.target.closest('[data-card]');if(card&&card.dataset.card!=='download')drawn.set(card.dataset.card,null);},true);
+// Using a card makes it the current topic; scrolling away hands that back to the page.
+for(const kind of ['focusin','pointerdown'])$('step-content').addEventListener(kind,event=>{if(event.type==='pointerdown')pressed=event.target;const card=event.target.closest('[data-card]');if(card&&!mobile?.active&&!drawing){held=Number(card.dataset.at);follow(held);}},true);
+for(const kind of ['wheel','touchmove'])document.addEventListener(kind,letGo,{passive:true});
+document.addEventListener('pointerdown',event=>{if(event.target===$('editor-main')||event.target===document.documentElement)letGo();},true);
+document.addEventListener('keydown',event=>{if(['PageDown','PageUp','Home','End','ArrowDown','ArrowUp',' '].includes(event.key)&&!event.target.closest('input,select,textarea,button,summary'))letGo();});
+$('editor-main').addEventListener('scroll',onScroll,{passive:true});window.addEventListener('scroll',onScroll,{passive:true});
+/** Widening or narrowing the window can change which part scrolls: stay on the same topic. */
+function keepPlace(){if(mobile?.active||!drawn.size)return;const area=scroller();if(lastScroller&&lastScroller!==area)showCard('',{smooth:false,focus:false});lastScroller=area;}
 $('step-content').addEventListener('keydown',event=>{
  if(spotlight&&step===9&&event.target.matches('[data-template]')&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End'].includes(event.key)){
   event.preventDefault();const cards=[...document.querySelectorAll('[data-template]')],i=cards.indexOf(event.target);
@@ -429,7 +640,8 @@ $('step-content').addEventListener('keydown',event=>{
 $('step-content').addEventListener('focusout',event=>{
  const el=event.target;if(!el.dataset.field)return;
  if(/^(personal|contact)\.0\.name$/.test(el.id)&&nameCase(el.value)!==el.value){el.value=nameCase(el.value);el.dispatchEvent(new Event('input',{bubbles:true}));}
- showFieldError(el);
+ // The message must not push away what is being clicked next.
+ if(mobile?.active)showFieldError(el);else keepStill(()=>showFieldError(el),event.relatedTarget||pressed);
 });
 $('step-content').addEventListener('change',event=>{
  const el=event.target;
@@ -438,12 +650,14 @@ $('step-content').addEventListener('change',event=>{
 });
 document.addEventListener('click',async event=>{
  const b=event.target.closest('button');if(!b)return;
- if(b.dataset.step!==undefined)goTo(Number(b.dataset.step));
+ if(b.dataset.step!==undefined)goTo(Number(b.dataset.step),true,b.dataset.part);
+ if(b.id==='resume-draft')goTo(resumeStep??3);
  if(b.id==='spotlight-toggle'){spotlight=!spotlight;renderStep();$('spotlight-toggle').focus({preventScroll:true});}
+ if(b.id==='all-designs'){allDesigns=true;designFilter='all';renderStep();document.querySelector('.design-filter')?.focus({preventScroll:true});}
  if(b.dataset.designFilter){designFilter=b.dataset.designFilter;renderStep();document.querySelector(`[data-design-filter="${designFilter}"]`)?.focus({preventScroll:true});}
- if(b.dataset.forWhom)profile.forWhom=b.dataset.forWhom;
+ if(b.dataset.forWhom)answers.setPerson(b.dataset.forWhom);
  if(b.dataset.gender||b.dataset.forWhom){
-  const token=++genderChange;profile.gender=b.dataset.gender||{son:'male',daughter:'female'}[profile.forWhom]||profile.gender;change();renderStep();
+  const token=++genderChange;profile.gender=b.dataset.gender||profile.gender;change();renderStep();
   if(profile.photos.length){try{
    const [male,female]=await Promise.all([demoPortrait('male'),demoPortrait('female')]);
    if(token!==genderChange)return;
@@ -457,6 +671,8 @@ document.addEventListener('click',async event=>{
  if(b.id==='add-hobby')addCustomHobby();
  if(b.dataset.template){profile.presentation={sacred_art:'default',direction:'ltr',salutation:false};profile.template=b.dataset.template;change();document.querySelectorAll('[data-template]').forEach(card=>{const selected=card.dataset.template===profile.template;card.classList.toggle('selected',selected);card.setAttribute('aria-pressed',String(selected));card.querySelector('.selected-label').hidden=!selected;});renderPreview();centerSelectedDesign();}
  if(b.dataset.language)setLanguage(b.dataset.language);
+ if(b.hasAttribute('data-finish-language'))showFinishList();
+ if(b.hasAttribute('data-match-language'))changeBiodata(ui());
  if(b.hasAttribute('data-open-preview'))togglePreview();
  if(b.dataset.fieldVisibility){
   const id=b.dataset.fieldVisibility,excluded=!profile.hiddenFields.includes(id);
@@ -473,13 +689,14 @@ document.addEventListener('click',async event=>{
   renderPreview();
  }
  if(b.dataset.addEntry){const key=b.dataset.addEntry,i=profile.sections[key].length;profile.sections[key].push({});activeEntries.set(key,i);change();renderStep();focusEntry(key,i);}
- if(b.dataset.moveEntry){const [key,index,direction]=b.dataset.moveEntry.split(':'),to=Number(index)+Number(direction);moveEntry(profile,key,Number(index),to);activeEntries.set(key,to);change();renderStep();focusEntry(key,to);}
+ if(b.dataset.moveEntry){const [key,index,direction]=b.dataset.moveEntry.split(':'),to=Number(index)+Number(direction);{const from=Number(index),last=profile.sections[key].length;moveEntry(profile,key,from,to);if(to>=0&&to<last)followRows(profile,key,i=>i===from?to:i===to?from:i);}activeEntries.set(key,to);change();renderStep();focusEntry(key,to);}
  if(b.dataset.removeEntry){const [key,index]=b.dataset.removeEntry.split(':');removeSafely(Object.values(profile.sections[key][Number(index)]).some(Boolean),()=>{profile.sections[key].splice(Number(index),1);reindexHidden(key,Number(index));activeEntries.set(key,Math.max(0,Number(index)-1));change();renderStep();document.querySelector(`[data-add-entry="${key}"]`)?.focus();});}
  if(b.dataset.hide!==undefined)return;
  if(b.dataset.removeCustom)removeSafely(profile.customSections.some(s=>s.id===b.dataset.removeCustom&&(s.title||s.fields.some(f=>f.label||f.value))),()=>{profile.customSections=profile.customSections.filter(s=>s.id!==b.dataset.removeCustom);profile.hiddenSections=profile.hiddenSections.filter(id=>id!==b.dataset.removeCustom);profile.hiddenFields=profile.hiddenFields.filter(id=>!id.startsWith(b.dataset.removeCustom+'.'));change();renderStep();$('add-custom')?.focus();});
  if(b.dataset.addField){const fields=profile.customSections.find(s=>s.id===b.dataset.addField).fields;fields.push({label:'',value:''});change();renderStep();$(`${b.dataset.addField}-label-${fields.length-1}`)?.focus();}
  if(b.dataset.removeField){const [id,index]=b.dataset.removeField.split(':');removeSafely(Object.values(profile.customSections.find(s=>s.id===id).fields[Number(index)]).some(Boolean),()=>{profile.customSections.find(s=>s.id===id).fields.splice(Number(index),1);reindexHidden(id,Number(index));change();renderStep();});}
  if(b.id==='add-custom'){const id='custom-'+crypto.randomUUID();profile.customSections.push({id,title:'',fields:[{label:'',value:''}]});change();renderStep();document.querySelector(`[data-custom-title="${id}"]`)?.focus();}
+ if(b.id==='delete-after')$('clear-button').click();
  if(b.id==='use-demo')confirmAction('demoTitle','demoBody','demoConfirm',async()=>{profile=await sampleProfile();step=3;revision++;change();renderStep(true);});
  if(b.id==='add-photo'||b.dataset.replacePhoto!==undefined){replacementPhoto=b.dataset.replacePhoto===undefined?-1:Number(b.dataset.replacePhoto);$('photo-input').value='';$('photo-input').click();}
  if(b.dataset.crop!==undefined)openCrop(profile.photos[Number(b.dataset.crop)],Number(b.dataset.crop));
@@ -487,12 +704,9 @@ document.addEventListener('click',async event=>{
  if(b.dataset.mainPhoto!==undefined){profile.photos.unshift(profile.photos.splice(Number(b.dataset.mainPhoto),1)[0]);change();renderStep();}
  if(b.dataset.export)await exportFile(b.dataset.export,b.dataset.paper);
  if(b.id==='download-again'&&savedFile)downloadBlob(savedFile,savedFile.name);
- if(b.id==='share-file'&&savedFile){try{if(navigator.canShare?.({files:[savedFile]}))await navigator.share({files:[savedFile],title:'Biodata'});else showShareHelp();}catch(e){if(e.name!=='AbortError')showShareHelp();}}
+ if(b.id==='share-file'&&savedFile){try{if(navigator.canShare?.({files:savedPages}))await navigator.share({files:savedPages,title:'Biodata'});else showShareHelp();}catch(e){if(e.name!=='AbortError')showShareHelp();}}
 });
-function reindexHidden(section,removed){profile.hiddenFields=profile.hiddenFields.flatMap(id=>{if(!id.startsWith(section+'.'))return[id];const parts=id.split('.'),i=Number(parts[1]);if(i===removed)return[];if(i>removed)parts[1]=String(i-1);return[parts.join('.')];});}
-$('next').onclick=()=>{if(resumeStep!==null){goTo(resumeStep);return;}if(validateCurrent())goTo(adjacentStep(1));};
-$('mobile-next').onclick=()=>{if(step===10)exportFile('pdf');else $('next').click();};
-$('back').onclick=()=>goTo(adjacentStep(-1));$('skip').onclick=()=>goTo(adjacentStep(1));
+function reindexHidden(section,removed){followRows(profile,section,i=>i===removed?null:i>removed?i-1:i);profile.hiddenFields=profile.hiddenFields.flatMap(id=>{if(!id.startsWith(section+'.'))return[id];const parts=id.split('.'),i=Number(parts[1]);if(i===removed)return[];if(i>removed)parts[1]=String(i-1);return[parts.join('.')];});}
 $('language').onchange=e=>setLanguage(e.target.value);
 $('mobile-preview').onclick=togglePreview;$('expand-preview').onclick=togglePreview;
 function closeDraftMenu(){$('draft-menu').hidden=true;$('more-button').setAttribute('aria-expanded','false');}
@@ -501,8 +715,13 @@ $('more-button').onclick=()=>{const menu=$('draft-menu');menu.hidden=!menu.hidde
 $('privacy-button').onclick=showPrivacy;$('menu-privacy').onclick=showPrivacy;
  $('storage-backup').onclick=()=>$('backup-button').click();
  $('import-button').onclick=()=>$('import-file').click();
-$('backup-button').onclick=()=>{downloadBlob(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}),'biodata-mitra-private-backup.json');closeDraftMenu();};
-async function emptyDraft(){const language=profile.language;deleting=true;studio.clear();try{await store?.clear();}catch{deleting=false;throw new Error('Delete failed');}profile=clone(config.empty);profile.language=language;mobile?.reset();resumeStep=null;step=0;visited=new Set([0]);savedFile=null;recoveryBlocked=false;failedStorage=false;revision++;renderStep();updateStatus();deleting=false;}
+const fileStem=()=>(profile.sections.personal.name||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
+/** Named and dated, so a helper can tell two families' backups apart. */
+function backupName(){const d=new Date(),day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');return fileStem()?`${fileStem()}-biodata-backup-${day}.json`:'biodata-mitra-private-backup.json';}
+$('backup-button').onclick=()=>{downloadBlob(new Blob([JSON.stringify(tidied(profile,config.sections),null,2)],{type:'application/json'}),backupName());closeDraftMenu();};
+const tabsDiffer=new Error('Another tab has a newer draft');
+async function emptyDraft(){const language=ui();deleting=true;let cleared=true;try{if(store)cleared=await store.clear();}catch{deleting=false;throw new Error('Delete failed');}if(!cleared){deleting=false;throw tabsDiffer;}others=await store?.others().catch(()=>[])||[];blankPage(language);deleting=false;}
+function blankPage(language=ui()){drawn.clear();studio.clear();profile=clone(config.empty);allDesigns=false;profile.language=language;mobile?.reset();resumeStep=null;step=0;visited=new Set([0]);savedFile=null;recoveryBlocked=false;failedStorage=false;savedRevision=++revision;renderStep();updateStatus();}
 $('clear-button').onclick=()=>{closeDraftMenu();confirmAction('clearTitle','clearBody','clearConfirm',emptyDraft);};
 document.querySelectorAll('.dialog-close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.addEventListener('keydown',event=>{
@@ -511,7 +730,7 @@ document.addEventListener('keydown',event=>{
 function scrollSelectedCategory(){const filter=document.querySelector('.design-filter[aria-pressed="true"]');if(filter)filter.parentElement.scrollLeft=filter.offsetLeft-4;}
 const stepNavigation=document.querySelector('.mobile-step-navigation');
 new ResizeObserver(()=>{document.body.style.setProperty('--step-nav-height',`${stepNavigation.getBoundingClientRect().height}px`);}).observe(stepNavigation);
-window.addEventListener('resize',()=>{renderPreview();scalePreview();scrollSelectedCategory();});
+window.addEventListener('resize',()=>{keepPlace();renderPreview();scalePreview();scrollSelectedCategory();});
  const keyboardState=()=>{
   if(mobile?.active){mobile.fitKeyboard();return;}
   const viewport=window.visualViewport,editing=document.activeElement?.matches('textarea,input:not([type=checkbox]):not([type=range]):not([type=file])');
@@ -522,10 +741,13 @@ window.addEventListener('resize',()=>{renderPreview();scalePreview();scrollSelec
  // Text enlargement can exhaust the fixed sidebar even at a wide viewport.
  // Reuse the compact workspace instead of clipping or adding a scrolling rail.
  const textProbe=document.createElement('span');textProbe.className='text-size-probe';textProbe.setAttribute('aria-hidden','true');document.body.append(textProbe);
- const textLayout=()=>{document.body.classList.toggle('compact-workspace',textProbe.getBoundingClientRect().height>18);scalePreview();};
+ const textLayout=()=>{document.body.classList.toggle('compact-workspace',textProbe.getBoundingClientRect().height>18);keepPlace();scalePreview();};
  new ResizeObserver(textLayout).observe(textProbe);textLayout();
  window.addEventListener('offline',updateStatus);window.addEventListener('online',updateStatus);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save();else settleTabs();});
+window.addEventListener('pageshow',event=>{if(event.persisted)settleTabs();});
+// The question waited for this dialog; the pause lets the phone's Back history settle.
+document.addEventListener('close',event=>{if(failedStorage&&event.target.id!=='info-dialog')setTimeout(settleTabs,350);},true);
 
 function showShareHelp(){if(mobile?.active){mobile.shareHelp();return;}const help=$('share-help');help.hidden=false;help.focus({preventScroll:true});help.scrollIntoView({block:'center',behavior:'instant'});}
 
@@ -535,6 +757,7 @@ const downloadDialog=createDownloadDialog(t);
 async function exportFile(kind,paper='original'){
  if(exporting||!$('export-consent')?.checked)return;
  if(!validateForExport())return;
+ if(mixedLanguages()){remindLanguage(()=>exportFile(kind,paper));return;}
  exporting=true;exportingRevision=revision;$('export-result').hidden=true;document.querySelectorAll('[data-export]').forEach(b=>b.disabled=true);syncMobileAction();error('');
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),60000);let cancelled=false;
  downloadDialog.working(kind,()=>{cancelled=true;abort.abort();});
@@ -546,12 +769,13 @@ async function exportFile(kind,paper='original'){
    blob=await response.blob();ext=response.headers.get('Content-Type').includes('zip')?'zip':kind;
   }
   if(cancelled)return;
-  const name=buildDocument(profile).name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,60);
-  const file=new File([blob],`${name||'marriage'}-biodata${paper==='light'?'-light-paper':''}.${ext}`,{type:blob.type});
+  const name=buildDocument(profile).name.normalize('NFC').replace(/[^\p{L}\p{M}\p{N}-]+/gu,'-').replace(/^-|-$/g,'').slice(0,60),stem=`${name||'marriage'}-biodata`;
+  const file=new File([blob],`${stem}${paper==='light'?'-light-paper':''}.${ext}`,{type:blob.type});
   const shown=downloadDialog.done();downloadBlob(file,file.name);
-  if(revision===exportingRevision&&step===10){
-   savedFile=file;$('export-result').hidden=false;$('download-filename').textContent=file.name;mobile?.active&&mobile.completedDownload();
-   await shown;if(!mobile?.active&&step===10){$('export-result').focus({preventScroll:true});$('export-result').scrollIntoView({block:'center',behavior:'instant'});}
+  if(revision===exportingRevision&&(!mobile?.active||step===10)){
+   savedPages=[file];if(ext==='zip')try{const pages=await picturesIn(blob,stem);if(pages.length)savedPages=pages;}catch{/* The ZIP itself can still be sent. */}
+   savedFile=file;$('export-result').hidden=false;$('download-filename').textContent=file.name;if($('zip-help'))$('zip-help').hidden=ext!=='zip';mobile?.active&&mobile.completedDownload();
+   await shown;if(!mobile?.active){$('export-result').focus({preventScroll:true});$('export-result').scrollIntoView({block:'center',behavior:'instant'});}
   }
  }catch(e){if(cancelled)toast(t('downloadCancelled'));else downloadDialog.failed(t(e instanceof ExportProblem?e.message:'errorNetwork'),()=>exportFile(kind,paper));}
  finally{clearTimeout(timer);exporting=false;syncMobileAction();document.querySelectorAll('[data-export]').forEach(b=>b.disabled=!$('export-consent')?.checked);}
@@ -560,6 +784,8 @@ async function exportFile(kind,paper='original'){
 // Omit hidden values before transmission, not only before rendering on the server.
 function exportPayload(source=profile){
  const p=clone(source);
+ // Only this language's words are needed to make the pages.
+ delete p.formLanguage;delete p.wordings;delete p.earlier;
  p.sections.about.interests=hobbyText(selectedHobbies(p.sections.about.interests),p.language);
  for(const spec of config.sections){
   const entries=spec.repeat?p.sections[spec.key]:[p.sections[spec.key]];
@@ -575,14 +801,14 @@ function exportPayload(source=profile){
 
 $('photo-input').onchange=async event=>{
  const file=event.target.files[0];if(!file)return;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){error(t('photoTypeError'),true);return;}
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){error(t('photoTypeError'),true,'photos');return;}
  try{
   error('');toast(t('photoReading'));$('add-photo')?.setAttribute('disabled','');
   const bitmap=await createImageBitmap(file);if(bitmap.width*bitmap.height>24_000_000){bitmap.close();throw new Error('Please choose a photo under 24 megapixels.');}
   const lowQuality=bitmap.width<600||bitmap.height<750;
   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
   openCrop(canvas.toDataURL('image/jpeg',.9),replacementPhoto,lowQuality);
- }catch{error(t('photoError'),true);}finally{$('add-photo')?.removeAttribute('disabled');$('toast').hidden=true;}
+ }catch{error(t('photoError'),true,'photos');}finally{$('add-photo')?.removeAttribute('disabled');$('toast').hidden=true;}
 };
 function openCrop(src,index,lowQuality=false){$('crop-quality').textContent=t('lowPhoto');$('crop-quality').hidden=!lowQuality;cropIndex=index;rotation=0;cropSource=new Image();cropSource.onload=async()=>{
  $('crop-zoom').value='1';$('crop-x').value='0';$('crop-y').value='0';drawCrop();$('crop-dialog').showModal();
@@ -606,7 +832,7 @@ $('apply-crop').onclick=()=>{const image=$('crop-canvas').toDataURL('image/jpeg'
 function validateBackup(raw){
  raw=migrateProfile(raw);
  if(!raw||raw.schemaVersion!==2||!['en','hi'].includes(raw.language)||!config.templates.some(x=>x.id===raw.template)||!['myself','son','daughter','sibling','relative','client','other'].includes(raw.forWhom))throw new Error(t('invalidBackup'));
- const p=clone(config.empty);if(!['','male','female'].includes(raw.gender??''))throw new Error(t('invalidBackup'));p.gender=raw.gender??'';p.language=raw.language;p.template=raw.template;p.forWhom=raw.forWhom;
+ const p=clone(config.empty);if(!['','male','female'].includes(raw.gender??''))throw new Error(t('invalidBackup'));p.gender=raw.gender??'';p.language=raw.language;Object.assign(p,readExtras(raw));p.template=raw.template;p.forWhom=raw.forWhom;
  const settings=raw.presentation||{};if(typeof settings!=='object'||Array.isArray(settings)||!['default','none','krishna','ganesha','rama','ambedkar','ik-onkar','khanda','cross','dhamma-wheel'].includes(settings.sacred_art??'default')||!['auto','ltr','rtl'].includes(settings.direction??'auto')||typeof (settings.salutation??false)!=='boolean')throw new Error(t('invalidBackup'));
  const design=config.templates.find(d=>d.id===p.template);
  if(design?.base_template_id===p.template){
@@ -625,17 +851,51 @@ function validateBackup(raw){
  if(JSON.stringify({...p,photos:[]}).length>150000)throw new Error(t('invalidBackup'));
  return p;
 }
-$('import-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>18*1024*1024)throw new Error(t('invalidBackup'));const draft=validateBackup(JSON.parse(await file.text()));confirmAction('restoreTitle','restoreBody','restoreConfirm',()=>{profile=draft;mobile?.reset();resumeStep=null;step=3;visited=new Set([0,3]);recoveryBlocked=false;change();renderStep(true);});}catch(e){toast(e.message||t('invalidBackup'));}event.target.value='';closeDraftMenu();};
+$('import-file').onchange=async event=>{const file=event.target.files[0];if(!file)return;try{if(file.size>18*1024*1024)throw new Error(t('invalidBackup'));const draft=validateBackup(JSON.parse(await file.text()));confirmAction('restoreTitle','restoreBody','restoreConfirm',async()=>{if(store&&!recoveryBlocked&&hasContent()){await save();if(failedStorage)throw new Error('Not saved');store.fresh();}profile=draft;mobile?.reset();resumeStep=null;step=3;visited=new Set([0,3]);recoveryBlocked=false;change();renderStep(true);others=await store?.others().catch(()=>[])||[];});}catch(e){toast(e.message||t('invalidBackup'));}event.target.value='';closeDraftMenu();};
 
-function startNew(){confirmAction('newTitle',isMobileProduct()?'newBody':'newBodyComputer','newConfirm',async()=>{const design=profile.template;await emptyDraft();if(designRequested){profile.template=design;renderStep();}window.scrollTo(0,0);});}
+/** A picture only: looking at the example never touches the person's own draft. */
+function seeExample(){
+ const {say}=answers,girl=profile.gender==='female',lang=ui();
+ openInfo(`<h2>${say('A finished example','एक तैयार बायोडाटा')}</h2><p>${say('Fictional sample. Your own draft is not changed.','काल्पनिक नमूना। आपका ड्राफ़्ट नहीं बदलता।')}</p><div class="example-scroll" tabindex="0" role="region" aria-label="${say('A finished example','एक तैयार बायोडाटा')}"><img class="example-page" src="/static/artwork/design-gallery-v2/hero-${girl?`female-${lang}-figma-lavender-floral`:`male-${lang}-figma-peach-floral`}.webp" width="800" height="1132" alt="${girl?say('Ananya Sharma’s fictional biodata','अनन्या शर्मा का काल्पनिक बायोडाटा'):say('Aarav Mehta’s fictional biodata','आरव मेहता का काल्पनिक बायोडाटा')}"></div><div class="dialog-actions"><button id="example-close" class="button primary">${say('Close','बंद करें')}</button></div>`);
+ $('example-close').onclick=()=>$('info-dialog').close();
+}
+/** The open biodata stays saved; a new one begins beside it. */
+async function startNew(){
+ const design=profile.template;await save();
+ if(!store||failedStorage||recoveryBlocked){startOver();return;}
+ store.fresh();others=await store.others();blankPage();if(designRequested){profile.template=design;renderStep();}
+ window.scrollTo(0,0);toast(answers.say('Your earlier biodata is saved on this device.','पहले वाला बायोडाटा इसी डिवाइस पर सहेजा है।'));
+}
+async function openSaved(id){
+ try{
+  if(hasContent()){await save();if(failedStorage)return;}
+  const record=await store.open(id);if(!record){others=await store.others();renderStep();return;}
+  const draft=validateBackup(clone(record.profile));allDesigns=false;showOtherDraft(record,draft);
+  await save();others=await store.others();goTo(resumeStep??3);
+ }catch{toast(t('savedError'));}
+}
+function deleteSaved(id){confirmAction('clearTitle','clearBody','clearConfirm',async()=>{await store.remove(id);others=await store.others();renderStep();},{backup:false});}
+/** For another phone or a relative: the whole draft in one file, sent by the person themselves. */
+function moveDraft(){
+ closeDraftMenu();const {say}=answers,text=JSON.stringify(tidied(profile,config.sections),null,2),name=backupName();
+ // Phones refuse to share .json files, so the same words travel as a plain text file.
+ const files=[new File([text],name,{type:'application/json'}),new File([text],name.replace(/json$/,'txt'),{type:'text/plain'})],shareable=files.find(f=>navigator.canShare?.({files:[f]}));
+ openInfo(`<h2>${say('Move to another phone or person','दूसरे फ़ोन या व्यक्ति को भेजें')}</h2><p>${say('Send this file. On the other phone, open Biodata Mitra and tap “I have a saved file”.','यह फ़ाइल भेजें। दूसरे फ़ोन पर बायोडाटा मित्र खोलकर “मेरे पास सहेजी हुई फ़ाइल है” दबाएँ।')}</p><p class="move-warning">${say('This file also holds hidden details and photos. Send it only to someone you trust.','इस फ़ाइल में छिपाई हुई जानकारी और फ़ोटो भी हैं। सिर्फ़ भरोसेमंद व्यक्ति को भेजें।')}</p><div class="dialog-actions"><button id="move-save" class="button ${shareable?'secondary':'primary'}">${say('Save the file here','फ़ाइल यहीं सहेजें')}</button>${shareable?`<button id="move-send" class="button primary">${say('Send the file','फ़ाइल भेजें')}</button>`:''}</div>`);
+ $('move-save').onclick=()=>{$('backup-button').click();$('info-dialog').close();};
+ if(shareable)$('move-send').onclick=async()=>{try{await navigator.share({files:[shareable]});$('info-dialog').close();}catch(e){if(e.name!=='AbortError'){$('backup-button').click();$('info-dialog').close();}}};
+}
+$('move-button').onclick=moveDraft;
+function startOver(){confirmAction('newTitle',isMobileProduct()?'newBody':'newBodyComputer','newConfirm',async()=>{const design=profile.template;await emptyDraft();if(designRequested){profile.template=design;renderStep();}window.scrollTo(0,0);});}
 async function initialize(){
  const arrival=performance.getEntriesByType('navigation')[0]?.type,blank=config.startBlank&&arrival!=='back_forward';
- try{store=await openDraftStore();const saved=await store.get();if(blank){await store.clear();if(['en','hi'].includes(saved?.profile?.language))profile.language=saved.profile.language;}else if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
+ try{store=await openDraftStore();const saved=await store.latest();store.accept(saved);if(blank){await store.clearAll();if(['en','hi'].includes(saved?.profile?.language))profile.language=saved.profile.language;}else if(saved){mobile?.restore(saved.mobile);profile=validateBackup(saved.profile);step=Number.isInteger(saved.step)?normalizeStep(saved.step):0;visited=new Set(Array.isArray(saved.visited)?saved.visited.filter(i=>Number.isInteger(i)&&i>=0&&i<=10).map(normalizeStep):[0]);}}
  catch{failedStorage=true;recoveryBlocked=Boolean(store);}
+ if(!blank)others=await store?.others().catch(()=>[])||[];
  const preferredDesign=new URLSearchParams(location.search).get('design');
  if(config.templates.some(d=>!d.retired&&d.id===preferredDesign)){profile.template=preferredDesign;designRequested=true;}
  const preferredLanguage=new URLSearchParams(location.search).get('lang');
- if(['en','hi'].includes(preferredLanguage))profile.language=preferredLanguage;
+ // A link in one language opens the form in it, but never rewrites a biodata already begun.
+ if(['en','hi'].includes(preferredLanguage)){if(preferredLanguage===profile.language||!boxes(profile,config.sections).length){delete profile.formLanguage;profile.language=preferredLanguage;}else profile.formLanguage=preferredLanguage;}
  // Refresh restarts the flow, not the draft. Normal return visits and browser
  // Back/Forward still retain their existing navigation behavior.
  const reloading=arrival==='reload'||blank,leftOff=step;
@@ -649,26 +909,26 @@ async function initialize(){
  if(reloading)window.scrollTo(0,0);
  if(failedStorage)toast(t('savedError'));
  if(recoveryBlocked){
-  openInfo(`<h2>${profile.language==='hi'?'ड्राफ़्ट बहाल नहीं हो सका':'Your saved draft needs attention'}</h2><p>${profile.language==='hi'?'पुराने ड्राफ़्ट को बदला नहीं गया है। पहले उसकी प्रति डाउनलोड करें।':'Your existing draft has not been overwritten. Download a recovery copy before starting again.'}</p><div class="dialog-actions"><button id="recover-copy" class="button secondary">${t('backup')}</button><button id="recover-reset" class="button primary">${profile.language==='hi'?'नया ड्राफ़्ट शुरू करें':'Start a new draft'}</button></div>`);
-  $('recover-copy').onclick=async()=>{const raw=await store.get();downloadBlob(new Blob([JSON.stringify(raw)],{type:'application/json'}),'biodata-mitra-recovery.json');};
-  $('recover-reset').onclick=async()=>{await store.clear();recoveryBlocked=false;failedStorage=false;$('info-dialog').close();updateStatus();};
+  openInfo(`<h2>${ui()==='hi'?'ड्राफ़्ट बहाल नहीं हो सका':'Your saved draft needs attention'}</h2><p>${ui()==='hi'?'पुराने ड्राफ़्ट को बदला नहीं गया है। पहले उसकी प्रति डाउनलोड करें।':'Your existing draft has not been overwritten. Download a recovery copy before starting again.'}</p><div class="dialog-actions"><button id="recover-copy" class="button secondary">${t('saveCopy')}</button><button id="recover-reset" class="button primary">${ui()==='hi'?'नया ड्राफ़्ट शुरू करें':'Start a new draft'}</button></div>`);
+  $('recover-copy').onclick=async()=>{const raw=await store.peek();downloadBlob(new Blob([JSON.stringify(raw)],{type:'application/json'}),'biodata-mitra-recovery.json');};
+  $('recover-reset').onclick=async()=>{await store.clear({force:true});recoveryBlocked=false;failedStorage=false;$('info-dialog').close();updateStatus();};
  }
  document.fonts.ready.then(scalePreview);
 }
-answers=createAnswers({config,profile:()=>profile,change,phone:isMobileProduct,render:()=>mobile?.active?mobile.render():renderStep(),startNew});
+answers=createAnswers({config,profile:()=>profile,language:ui,change,phone:isMobileProduct,render:()=>mobile?.active?mobile.render():renderStep(),startNew,seeExample,openSaved,deleteSaved,others:()=>others,confirmReplace:fill=>confirmAction('readyTitle','readyBody','readyConfirm',fill)});
 createChoiceBoxes({root:$('step-content'),answers,language:()=>profile.language});
 mobile=createMobileProduct({
- config,answers,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
+ config,answers,language:ui,languageStatus,profile:()=>profile,step:()=>step,savedFile:()=>savedFile,exporting:()=>exporting,
  status:()=>$('save-status').dataset.state||'ready',previewResult:()=>studio?.cache.get(studio.selected),previewZoom:()=>previewZoom,
- document:()=>buildDocument(profile),hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,paintDesigns:()=>studio?.paintThumbnails(),
+ document:()=>buildDocument(profile),moveDraft,hasContent,sectionHasDetails,stepHasDetails:i=>stepHasDetails(i)||i===7&&profile.customSections.some(s=>s.fields.some(f=>f.value)),change,save,goTo,setLanguage,render:renderStep,renderPreview,paintDesigns:()=>studio?.paintThumbnails(),
  designChoices,hobbiesMarkup,customEditor,validateCurrent,openPreview,closePreview,openCrop,exportFile,reindexHidden,
  clearFile:()=>{savedFile=null;},confirmRemove:action=>removeSafely(true,action),
  replacePhoto:index=>{replacementPhoto=index;$('photo-input').value='';$('photo-input').click();},
  removePhoto:index=>removeSafely(true,()=>{profile.photos.splice(index,1);change();renderStep();}),
  resume:()=>resumeStep,
  loadSample:()=>confirmAction('demoTitle','demoBody','demoConfirm',async()=>{profile=await sampleProfile();mobile?.reset();resumeStep=null;step=3;revision++;change();renderStep(true);}),
- breakpoint:()=>{step=normalizeStep(step);spotlight=false;renderStep();}
+ breakpoint:()=>{drawn.clear();step=normalizeStep(step);spotlight=false;renderStep();}
 });
-studio=new DocumentStudio({t,templates:config.templates,onPaint:scalePreview});
+studio=new DocumentStudio({t,templates:config.templates,onPaint:scalePreview,language:ui});
 $('step-content').addEventListener('pointerdown',event=>{const card=event.target.closest('[data-template]');if(card)studio.warm(card.dataset.template);});
 initialize();

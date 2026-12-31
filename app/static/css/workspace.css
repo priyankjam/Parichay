@@ -8,7 +8,6 @@
 .mobile-step-navigation label{font-size:var(--type-body-sm);color:var(--ink-secondary);flex-shrink:0}
 .mobile-step-navigation select{color:var(--ink);font-size:var(--type-body-sm);font-weight:500;border:1px solid var(--control-border);background:var(--paper);border-radius:var(--radius-sm);min-block-size:var(--touch-size);padding:var(--space-2) var(--space-3);max-inline-size:76%;min-inline-size:0}
 .editor-topline{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-2);font-size:var(--type-caption);margin-block-end:var(--space-2);color:var(--ink-secondary)}
-#step-count{letter-spacing:.04em;flex-shrink:0}
 #save-status{text-align:end;color:var(--success)}
 #save-status[data-state=error]{color:var(--danger)}
 #save-status[data-state=saving],#save-status[data-state=offline]{color:var(--ink-secondary)}
@@ -23,14 +22,12 @@
 .section-editor{margin-block:var(--space-8) var(--space-10)}
 .section-editor-header{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-block-end:var(--space-4)}
 .section-editor-header>h2{flex-basis:100%}
-.section-editor:is([data-section=personal],[data-section=about])>.section-editor-header>h2{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden}
 .section-editor h2,.export-review h2{font:600 var(--type-h3)/var(--leading-heading) var(--sans);letter-spacing:var(--tracking-heading);margin:0}
 .section-editor h3{font:500 var(--type-body-sm)/var(--leading-body) var(--sans);margin-block:0 var(--space-4);color:var(--ink-secondary)}
 .field-group{margin-block:var(--space-6) var(--space-8)}
 .field-excluded input[data-field],.field-excluded textarea[data-field]{background:var(--surface-subtle);border-style:dashed}
 .disclosure-content>.section-editor{margin-block:0 var(--space-2)}
 .disclosure-content>.section-editor>.section-editor-header>h2{display:none}
-.start-details{margin-block-end:var(--space-6);inline-size:100%;justify-content:space-between}
 .export-review{border-block-end:1px solid var(--border);padding-block-end:var(--space-6);margin-block-end:var(--space-6)}
 .export-review>p{color:var(--ink-secondary);font-size:var(--type-body-sm);margin-block:var(--space-3) var(--space-5)}
 .export-review>.button{inline-size:100%;margin-block-start:var(--space-4)}
@@ -41,13 +38,9 @@
 .share-help h3{font-size:var(--type-body);margin-block:0 var(--space-3)}
 .share-help ol{padding-inline-start:var(--space-5)}
 .share-help li{margin-block-end:var(--space-3)}
-.format-label{color:var(--plum-800);font-size:var(--type-caption);font-weight:600;letter-spacing:.04em;margin-block:var(--space-6) var(--space-2)}
-.step-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);border-block-start:1px solid var(--border);padding-block-start:var(--space-5);margin-block-start:var(--space-8)}
-.step-footer #next{display:none}
 .editor-reassurance{text-align:center;color:var(--ink-secondary);font-size:var(--type-caption);line-height:1.6;margin-block-start:var(--space-5)}
 .mobile-action-dock{display:flex;position:fixed;inset-block-end:0;inset-inline:0;gap:var(--space-3);padding:var(--space-3) max(var(--space-5),calc((100vw - 656px)/2)) calc(var(--space-3) + env(safe-area-inset-bottom));background:var(--surface);border-block-start:1px solid var(--border);z-index:var(--z-dock)}
 .mobile-action-dock .button{flex:1;min-inline-size:0;padding:var(--space-3)}
-#mobile-next{flex:1.5}
 .keyboard-open .mobile-action-dock{display:none}
 .toast{inset-block-end:calc(var(--dock-height) + var(--space-3))}
 /* PDF sheets retain A4 proportions; the stationary pane shows one page at a time. */
@@ -83,7 +76,7 @@
 #preview-dialog .preview-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 #preview-dialog #preview-zoom{display:inline-flex}
 body.preview-open{overflow:hidden}
-.text-size-probe{position:absolute;block-size:1rem;inline-size:0;overflow:hidden;pointer-events:none}
+.text-size-probe{position:fixed;inset-block-start:0;block-size:1rem;inline-size:0;overflow:hidden;pointer-events:none}
 .editor-page .brand{--brand-height:44px}
 .step-check{margin-inline-start:auto;color:var(--sage);flex-shrink:0;display:flex}
 .step-check .ui-icon{inline-size:14px;block-size:14px}
@@ -92,7 +85,6 @@ body.preview-open{overflow:hidden}
 .design-stage .step-heading{font-size:var(--type-h2);margin-block-start:var(--space-6)}
 .design-stage .step-description{margin-block-end:var(--space-5)}
 .library-caption{font-size:var(--type-caption);color:var(--ink-secondary);margin-block:var(--space-3) var(--space-5)}
-.design-stage .step-footer{justify-content:space-between}
 @container(min-width:480px){.design-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:599px){
  .editor-page{--header-height:60px}.editor-page .app-header{padding-inline:var(--space-4)}
@@ -140,8 +132,6 @@ body.preview-open{overflow:hidden}
  .editor-page:not(.compact-workspace) .workspace>.preview-panel{position:relative;display:flex;block-size:100%;min-block-size:0;overflow:hidden;padding:var(--space-6) var(--space-5)}
  .editor-page:not(.compact-workspace) .workspace>.preview-panel .preview-scroll{overflow:hidden}
  .editor-page:not(.compact-workspace) .mobile-step-navigation,.editor-page:not(.compact-workspace) .mobile-action-dock{display:none}
- .editor-page:not(.compact-workspace) .step-footer #next{display:inline-flex}
- .editor-page:not(.compact-workspace) .step-footer{position:sticky;inset-block-end:calc(-1 * var(--space-6));background:var(--surface);z-index:var(--z-sticky);margin-block-end:0;padding-block:var(--space-4)}
  .editor-page:not(.compact-workspace) .toast{inset-block-end:var(--space-6)}
 }
 @media(min-width:1280px) and (min-height:700px) and (max-height:949px){.editor-page:not(.compact-workspace) .sidebar-bottom{display:none}
@@ -151,7 +141,7 @@ body.preview-open{overflow:hidden}
 @media(min-width:1500px) and (min-height:700px){.editor-page:not(.compact-workspace) .workspace{grid-template-columns:208px minmax(450px,1.15fr) minmax(440px,1fr)}
  .editor-page:not(.compact-workspace) .editor-main{padding-inline:var(--space-10)}
  .editor-page:not(.compact-workspace) .workspace>.preview-panel{padding-inline:var(--space-8)}
- .editor-page:not(.compact-workspace) .step-link{font-size:13px}}
+ .editor-page:not(.compact-workspace) .step-link{font-size:14px}}
 @media(max-height:600px){#preview-dialog{block-size:96dvh;max-block-size:96dvh}#preview-dialog .preview-note{display:none}.mobile-step-navigation{position:static}}
 
 /* Spotlight reuses the same preview pane and template cards. */
@@ -160,8 +150,8 @@ body.preview-open{overflow:hidden}
 .spotlight-mode .editor-main{display:flex;flex-direction:column;min-block-size:0;block-size:calc(100dvh - var(--header-height) - var(--dock-height));max-inline-size:none;padding:12px;background:var(--surface-preview);overflow:hidden}
 .spotlight-mode #step-content{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(150px,1fr) auto;gap:12px;flex:1;min-block-size:0}
 .spotlight-mode .step-heading{grid-column:1;grid-row:1;font-size:20px;margin:0;align-self:center}
-.spotlight-mode .design-mode-toggle{grid-column:2;grid-row:1;margin:0;font-size:12px;padding:10px}
-.spotlight-mode .step-description,.spotlight-mode .step-eyebrow,.spotlight-mode .editor-topline,.spotlight-mode .editor-reassurance,.spotlight-mode .step-footer{display:none}
+.spotlight-mode .design-mode-toggle{grid-column:2;grid-row:1;margin:0;font-size:14px;padding:10px}
+.spotlight-mode .step-description,.spotlight-mode .step-eyebrow,.spotlight-mode .editor-topline,.spotlight-mode .editor-reassurance{display:none}
 #spotlight-stage{grid-column:1/-1;grid-row:2;min-block-size:0;min-inline-size:0}
 #spotlight-stage .preview-panel{display:flex;block-size:100%;padding:0;overflow:hidden}
 #spotlight-stage .preview-toolbar{display:none}
@@ -178,13 +168,12 @@ body.preview-open{overflow:hidden}
 .spotlight-mode .design-card{flex:0 0 92px;scroll-snap-align:center;border-radius:6px;align-self:flex-end}
 .spotlight-mode .design-card.selected{box-shadow:0 0 0 2px var(--plum-800)}
 .spotlight-mode .design-card-title{margin:6px}
-.spotlight-mode .design-card-title strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.spotlight-mode .design-card-title strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .spotlight-mode .design-card-meta{display:none}
 .spotlight-mode .design-card.selected .design-thumbnail::before{content:'✓';position:absolute;z-index:1;right:5px;top:5px;background:var(--plum-800);color:white;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px}
 @media(min-width:1280px) and (min-height:700px){
  .editor-page.spotlight-mode:not(.compact-workspace) .workspace{grid-template-columns:190px minmax(0,1fr)}
  .editor-page.spotlight-mode:not(.compact-workspace) .editor-main{padding:16px 24px;block-size:100%;overflow:hidden}
- .spotlight-mode .step-footer{display:flex;position:static;margin:0;padding:10px 0 0;background:transparent}
  .spotlight-mode .design-card{flex-basis:104px}
 }
 @media(max-height:700px){.spotlight-mode .design-card{flex-basis:64px}.spotlight-mode .design-card-title{margin:4px}.spotlight-mode .step-heading{font-size:16px}}
@@ -196,9 +185,6 @@ body.preview-open{overflow:hidden}
  #spotlight-stage .preview-caption{min-block-size:40px;align-items:center;padding-inline:110px}
 }
 .spotlight-mode .mobile-step-navigation{position:static;margin:0 0 10px;padding:0 0 10px;flex-shrink:0}
-@media(min-width:1280px) and (min-height:700px){
- .editor-page.spotlight-mode:not(.compact-workspace) .step-footer{position:static;margin:0;padding:8px 0 0;background:transparent}
-}
 
 @media(min-width:1280px) and (min-height:700px){
  .editor-page:not(.compact-workspace) .design-filters{inset-block-start:calc(-1 * var(--space-8))}
@@ -207,7 +193,7 @@ body.preview-open{overflow:hidden}
 /* Field inclusion stays beside the label, including on touch screens. */
 .field-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-block-end:8px;min-block-size:44px}
 .field .field-heading>label{margin:0;flex:1;min-inline-size:80px}
-.field-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-block-size:44px;padding:6px 4px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:12px;cursor:pointer;flex-shrink:0;border-radius:6px}
+.field-toggle{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-block-size:44px;padding:6px 4px;border:0;background:transparent;color:var(--text-muted);font:inherit;font-size:14px;cursor:pointer;flex-shrink:0;border-radius:6px}
 .field-toggle .ui-icon{inline-size:16px;block-size:16px}
 .field-toggle:hover{background:var(--surface-subtle);color:var(--text)}
 .field-excluded .field-toggle{color:var(--accent,#6d304e)}
@@ -215,7 +201,7 @@ body.preview-open{overflow:hidden}
 .hobby-heading{flex-wrap:wrap;gap:8px}
 .hobby-heading #hobby-label{margin-inline-end:auto}
 
-.design-thumbnail[data-state=sample] .thumbnail-note{inset:auto 0 0;padding:6px 8px;background:rgba(255,255,255,.94);color:#51454b;font-size:11px;line-height:1.4;border-top:1px solid var(--border)}
+.design-thumbnail[data-state=sample] .thumbnail-note{inset:auto 0 0;padding:6px 8px;background:rgba(255,255,255,.94);color:#51454b;font-size:14px;line-height:1.4;border-top:1px solid var(--border)}
 /* Collection controls share the same accessible UI on desktop and mobile. */
 
 /* Desktop spotlight: document workspace with a separate vertical design library. */
@@ -224,22 +210,19 @@ body.preview-open{overflow:hidden}
  .editor-page.spotlight-mode:not(.compact-workspace) .editor-main{padding:0;scrollbar-gutter:auto}
  .spotlight-mode #step-content{grid-template-columns:minmax(0,1fr) auto clamp(240px,20vw,340px);grid-template-rows:64px minmax(0,1fr);gap:0}
  .spotlight-mode .step-heading{grid-column:1;grid-row:1;padding-inline:28px;font-size:22px}
- .spotlight-mode .design-mode-toggle{grid-column:2;grid-row:1;margin-inline-end:24px;font-size:13px;padding:12px 16px}
+ .spotlight-mode .design-mode-toggle{grid-column:2;grid-row:1;margin-inline-end:24px;font-size:14px;padding:12px 16px}
  #spotlight-stage{grid-column:1/3;grid-row:2;padding:0 24px 12px}
  #spotlight-stage .preview-caption{padding-inline:120px;min-block-size:48px;margin:0 0 8px}
  #spotlight-stage .preview-scroll{gap:24px}
  #spotlight-stage .preview-page-controls{margin-block-start:14px;min-block-size:48px;flex-shrink:0}
  #spotlight-stage .preview-page-controls .icon-button{min-block-size:44px;min-inline-size:44px}
  .spotlight-mode .design-library{grid-column:3;grid-row:1/3;min-block-size:0;display:flex;flex-direction:column;background:var(--surface);border-inline-start:1px solid var(--border);padding:16px 12px 0}
- .spotlight-mode .library-caption{display:block;margin:0 0 12px;padding:0 4px;font-size:12px;line-height:1.5;color:var(--ink-secondary)}
+ .spotlight-mode .library-caption{display:block;margin:0 0 12px;padding:0 4px;font-size:14px;line-height:1.5;color:var(--ink-secondary)}
  .spotlight-mode .design-grid{flex:1;min-block-size:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;align-content:start;align-items:start;overflow-y:auto;overflow-x:hidden;scroll-snap-type:none;overscroll-behavior:contain;padding:4px 4px 20px;scrollbar-gutter:stable}
  .spotlight-mode .design-card{width:100%;min-width:0;align-self:start;border-radius:8px;transition:box-shadow .15s ease,border-color .15s ease}
  .spotlight-mode .design-card-title{margin:9px 8px;min-height:30px;align-items:flex-start}
- .spotlight-mode .design-card-title strong{white-space:normal;overflow:visible;font-size:12px;line-height:1.35}
- .spotlight-mode .thumbnail-note{font-size:10px;line-height:1.3;padding:5px}
- .editor-page.spotlight-mode .step-footer,
- .editor-page.spotlight-mode:not(.compact-workspace) .step-footer{display:flex;position:static;flex-shrink:0;margin:0;padding:12px 24px;background:var(--surface);border-block-start:1px solid var(--border)}
- .spotlight-mode .step-footer #skip{display:none}
+ .spotlight-mode .design-card-title strong{white-space:normal;overflow:visible;font-size:14px;line-height:1.35}
+ .spotlight-mode .thumbnail-note{font-size:14px;line-height:1.3;padding:5px}
 }
 @media(min-width:1024px){
  .spotlight-mode .design-grid{grid-auto-rows:max-content}
@@ -254,7 +237,7 @@ body.preview-open{overflow:hidden}
  #spotlight-stage .preview-toolbar .button{block-size:48px;min-block-size:48px}
 }
 
-.spotlight-mode .design-card-meta:has(small:not(:empty)){display:flex;padding:0 8px 8px;font-size:10px}.spotlight-mode .design-card-meta .selected-label{display:none}
+.spotlight-mode .design-card-meta:has(small:not(:empty)){display:flex;padding:0 8px 8px;font-size:14px}.spotlight-mode .design-card-meta .selected-label{display:none}
 
 /* Reduced motion keeps a gentle fade, so waiting never looks frozen.
    Download popup: the only thing to look at while a file is made. */
@@ -313,3 +296,119 @@ body #export-dialog::backdrop{background:rgba(31,26,29,.76)}
  .m-saved{display:flex;align-items:center;gap:16px;margin-block:var(--space-8) var(--space-5);padding:20px;border:1px solid var(--border-strong);border-radius:var(--radius-lg);background:var(--surface)}.m-saved>.ui-icon{inline-size:28px;block-size:28px;color:var(--action);flex:none}.m-saved strong{display:block;font-size:1.25rem;overflow-wrap:anywhere}.m-saved div>span{font-size:15px;color:var(--ink-secondary)}
  .m-new{display:inline-flex;align-items:center;gap:8px;min-block-size:48px;border:0;background:none;color:var(--action);font:500 16px/1.4 var(--sans);cursor:pointer;text-decoration:underline;text-underline-offset:4px}.m-new .ui-icon{inline-size:18px;block-size:18px}
 }
+
+/* Nothing on the computer form is smaller than 14px. */
+@media(min-width:768px){
+ :root{--type-caption:.875rem}
+ .m-example{display:inline-flex;align-items:center;gap:8px;min-block-size:48px;margin:var(--space-4) var(--space-4) 0 0;padding:10px 18px;border:1px solid var(--control-border);border-radius:var(--radius-full);background:var(--surface);color:var(--action);font:500 16px/1.4 var(--sans);cursor:pointer}.m-example:hover{background:var(--surface-selected)}
+ .m-once-note{display:flex;gap:10px;align-items:flex-start;margin:var(--space-4) 0 0;font-size:15px;line-height:1.55;color:var(--ink-secondary)}
+ .choice-offer{margin-block-start:8px}
+ .shared-computer{margin-block:var(--space-5) 0;padding:14px 16px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);font-size:15px;line-height:1.5}
+}
+:is(.m-example,.m-once-note) .ui-icon{inline-size:20px;block-size:20px;flex:none}
+.example-page{display:block;inline-size:100%;block-size:auto;border:1px solid var(--border);border-radius:var(--radius-sm);margin-block:var(--space-4)}
+/* Two languages: the question, what is left, and the list to finish. */
+.language-status{margin-block:var(--space-5);padding:14px 16px 8px;border-inline-start:3px solid var(--action);background:var(--surface-selected);border-radius:var(--radius-sm);font-size:16px;line-height:1.5}.language-status p{margin:0}.language-status .text-button{min-block-size:44px;padding-inline:0;font-size:16px;color:var(--action);text-decoration:underline;text-underline-offset:4px}
+.language-ask{display:grid;gap:12px}.language-ask button{display:block;padding:18px;border:1px solid var(--control-border);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;text-align:start;cursor:pointer}@media(hover:hover){.language-ask button:hover{border-color:var(--action);background:var(--surface-selected)}}
+.language-ask strong,.language-ask span{display:block}.language-ask strong{font-size:18px;font-weight:600}.language-ask span{margin-block-start:4px;font-size:16px;line-height:1.5;color:var(--ink-secondary)}
+.finish-row{padding-block:18px;border-block-start:1px solid var(--border)}.finish-row label{display:block;font-size:17px;font-weight:600}
+#info-dialog .finish-old{margin:4px 0 8px;font-size:17px;line-height:1.6;color:var(--ink-secondary)}
+.finish-row :is(input,textarea){display:block;inline-size:100%;box-sizing:border-box;min-block-size:52px;padding:12px 16px;border:1px solid var(--control-border);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:400 17px/1.5 var(--sans)}
+.finish-row .m-suggest[hidden]{display:none}.finish-row .m-suggest{text-align:start}
+:is(.choice-list [role=option],.m-options button).is-best{background:var(--surface-selected);font-weight:600}
+#confirm-backup{inline-size:100%;margin-block:var(--space-2) var(--space-3)}
+/* Leaving a box empty leaves it out. Anything hidden earlier, or on a phone, still shows a way to add it back. */
+@media(min-width:768px){
+ .editor-main :is(.field:not(.field-excluded)>.field-heading .field-toggle,.hobby-field:not(.field-excluded) .field-toggle,.m-birth:not(.field-excluded) .field-toggle,:is(.m-parent,.m-siblings):not(.field-excluded) .field-toggle,.hide-section:not(:has(:checked))){display:none}
+ .photos-section{margin-block-start:var(--space-10,40px);padding-block-start:var(--space-6);border-block-start:1px solid var(--border)}
+ .m-import{margin-block-start:var(--space-4)}.m-import .ui-icon,.m-other-ways .ui-icon{inline-size:18px;block-size:18px;margin-inline-end:8px;vertical-align:middle}
+}
+.design-filters[hidden]{display:none!important}
+.suggested-title{margin:0 0 var(--space-4);font:600 20px/1.4 var(--sans)}.all-designs{display:flex;margin:var(--space-6) auto 0}
+.m-ready{margin-block:var(--space-5)}.m-ready h3{font:500 16px/1.5 var(--sans);margin:0 0 10px;color:var(--ink-secondary)}.m-ready button{display:block;inline-size:100%;margin:0 0 9px;padding:12px 15px;border:1px solid var(--control-border);border-radius:11px;background:var(--surface);color:var(--ink);text-align:start;font:400 16px/1.55 var(--sans);cursor:pointer}.m-ready button:hover{border-color:var(--action)}.m-ready strong{display:block;font-size:15px;color:var(--action)}
+.m-saved-list{margin-block-start:var(--space-8)}.m-saved-list h2{font:600 18px/1.4 var(--sans);margin:0 0 10px}.m-saved-list>div{display:flex;align-items:center;gap:6px;margin-block-end:8px;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);padding-inline-end:6px}.m-open-saved{flex:1;min-inline-size:0;min-block-size:56px;padding:10px 16px;border:0;background:none;text-align:start;color:var(--action);font:400 16px/1.4 var(--sans);cursor:pointer}.m-open-saved strong{display:block;font-size:17px;overflow-wrap:anywhere}.m-open-saved span{font-size:15px;color:var(--ink-secondary)}
+.move-warning{padding:12px 14px;border-inline-start:3px solid var(--danger);background:var(--surface-subtle);border-radius:var(--radius-sm)}
+/* Browsers press their own arrow against the edge of a dropdown, so draw ours with room around it. */
+.editor-page :is(.m-birth label,.mobile-step-navigation,.language-control) select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a2945' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:18px;padding-inline:16px 40px;text-overflow:ellipsis}
+.editor-page .language-control select{background-position:right 8px center;padding-inline:8px 32px}
+@media(max-width:767px){.editor-page .m-birth label select{background-position:right 10px center;padding-inline:12px 30px}}
+/* Room for "September" beside the arrow on phones. */
+@media(max-width:767px){.editor-page .m-birth>div{grid-template-columns:1fr 1.9fr 1.25fr;gap:8px}}
+@media(max-width:359px){.editor-page .m-birth>div{gap:6px}.editor-page .m-birth label select{font-size:16px;background-position:right 6px center;background-size:16px;padding-inline:9px 22px}}
+/* The example picture scrolls between a title and a Close button that stay put. */
+.editor-page #info-dialog[open]:has(.example-scroll){display:flex;flex-direction:column;overflow:hidden;max-block-size:90dvh}
+#info-dialog:has(.example-scroll) #dialog-content{display:flex;flex-direction:column;flex:1;min-block-size:0}
+.example-scroll{flex:1;min-block-size:0;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--border);border-radius:var(--radius-sm);margin-block-start:var(--space-2)}.example-scroll .example-page{border:0;border-radius:0;margin:0}
+.editor-page #info-dialog:has(.example-scroll) .dialog-actions{flex:none;margin-block-start:var(--space-4)}
+
+/* Computer form: every topic is a card on one page that scrolls. */
+@media(min-width:768px){
+ .editor-page:not(.spotlight-mode){background:var(--surface-preview)}
+ .editor-page:not(.spotlight-mode) :is(.app-header,.sidebar){background:var(--paper)}
+ .editor-page:not(.spotlight-mode) .editor-main{background:transparent}.editor-main{position:relative}
+ .editor-page:not(.spotlight-mode) .mobile-progress{display:none}
+ .topic-card{position:relative;background:var(--surface);border-radius:20px;padding:26px 28px 30px;margin-block-end:14px;box-shadow:0 1px 2px rgba(49,38,43,.04),0 6px 20px rgba(49,38,43,.05);scroll-margin-block-start:14px;overflow-anchor:none}
+ .topic-card:last-child{margin-block-end:0}
+ .topic-card>:last-child,.topic-card>.section-editor>:last-child{margin-block-end:0}
+ .topic-card>:is(.section-editor,.photos-section){margin:0;padding:0;border:0}
+ .topic-card .section-editor-header{border-block-end:1px solid var(--border);padding-block-end:18px;margin-block-end:20px}
+ .topic-card .custom-editor .section-editor-header{border:0;padding:0;margin-block-end:var(--space-4)}
+ .topic-card .section-editor-header>:is(h1,h2){position:static;inline-size:auto;block-size:auto;clip-path:none;overflow:visible;flex:1 1 60%;font:600 1.375rem/1.35 var(--sans);letter-spacing:var(--tracking-heading);margin:0;overflow-wrap:anywhere}
+ .topic-card :is(h1,h2):focus{outline:none}
+ .card-note{font-size:16px;line-height:1.55;color:var(--ink-secondary);margin:0 0 20px}
+ .topic-card .field-group:first-of-type{margin-block-start:0}.topic-card .field-group:last-child{margin-block-end:0}
+ .topic-card .setup-group:first-of-type{margin-block-start:0}
+ .topic-card .m-group:first-of-type{padding-block-start:0}.topic-card .m-group:last-child{border:0;padding-block-end:0}
+ .topic-card .entry-card:first-of-type{border-block-start:0;margin-block-start:0}.topic-card .entry-card:first-of-type>summary{padding-block-start:0;min-block-size:52px}
+ .topic-card .entry-content{padding-block-end:var(--space-5)}
+ .topic-card .help-card:last-child{padding-block-end:0;margin-block-end:0}
+ .topic-card .design-mode-toggle{margin-block-end:var(--space-5)}
+ .one-card .topic-card{padding-block:36px}.one-card #resume-draft{margin:0 20px var(--space-4) 0}
+ .editor-topline{align-items:center;padding-inline:4px;margin-block-end:12px}.content-progress{margin:0}
+ .one-card .content-progress{visibility:hidden}
+ .editor-page:not(.spotlight-mode) .mobile-step-navigation{background:var(--surface-preview);margin-block:calc(-1 * var(--space-4)) var(--space-4)}
+ .topic-card{scroll-margin-block-start:calc(var(--header-height) + var(--step-nav-height,70px) + 12px)}
+ .storage-warning{position:sticky;inset-block-start:0;z-index:var(--z-sticky)}
+}
+@media(min-width:1280px) and (min-height:700px){
+ .editor-page:not(.compact-workspace):not(.spotlight-mode) .editor-main{padding:16px 16px 28px 24px}
+ .editor-page:not(.compact-workspace) .topic-card{scroll-margin-block-start:14px}
+ .editor-page:not(.compact-workspace) .topic-card .design-filters{inset-block-start:-16px}
+}
+
+/* Every title sits exactly 8px above its box. The hide button keeps its 44px target without stretching the row. */
+@media(min-width:768px){
+ .editor-main .field .field-heading{min-block-size:0;margin-block-end:8px}
+ .field-heading .field-toggle{margin-block:-10px}
+ .editor-main .m-birth label span{margin-block-end:8px}
+ .editor-main .m-birth legend{min-block-size:0;margin-block-end:8px}.editor-main .m-birth .field-toggle{inset-block-start:-10px}
+ .editor-main .custom-editor>.field>.muted-note{display:block;margin-block-end:8px}
+}
+/* Neighbouring boxes stay level when one title needs two lines: both fields share the same rows. */
+@supports(grid-template-rows:subgrid){@media(min-width:768px){
+ .editor-main .field-grid,.editor-main .topic-card>.section-editor>.field-grid:last-child{row-gap:0;margin-block-end:calc(-1 * var(--space-6))}.editor-main .field-grid>*{margin-block-end:var(--space-6)}
+ .editor-main .field-grid>.field:not(.hobby-field){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 8;row-gap:0;align-content:start}
+ .editor-main .field-grid>.field>.field-heading{align-self:end}
+}}
+
+/* Example text must never pass for an answer. The title above each box always stays dark. */
+@media(min-width:768px){
+ .editor-main :is(input,textarea)::placeholder{color:var(--example)!important;opacity:1}
+ .editor-main .m-birth select:has(option[value=""]:checked),.editor-main .field input[type=time][data-empty]:not(:focus){color:var(--example)}
+ .editor-main .m-birth option{color:var(--ink)}
+}
+
+/* Remove is a cross on the photo; the outline keeps it visible on a white background. */
+.photo-card .photo-remove{position:absolute;inset-block-start:var(--space-4);inset-inline-end:var(--space-4);display:grid;place-items:center;inline-size:36px;block-size:36px;min-block-size:0;padding:0;border:1px solid var(--border-strong);border-radius:50%;background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(49,38,43,.16);cursor:pointer}
+.photo-remove::after{content:'';position:absolute;inset:-5px}
+.photo-remove .ui-icon{inline-size:18px;block-size:18px}
+.photo-card .photo-remove:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+
+/* Three equal file choices, one tap each. */
+.format-title{font:600 19px/1.4 var(--sans);margin:var(--space-6) 0 12px}
+.format-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-block-end:var(--space-6)}
+.format-choices button{display:flex;flex-direction:column;align-items:center;padding:20px 10px;border:1px solid var(--control-border);border-radius:14px;background:var(--surface);color:var(--ink);font-family:inherit;text-align:center;cursor:pointer}
+.format-choices .ui-icon{inline-size:26px;block-size:26px;color:var(--action)}
+.format-choices strong{margin-block:10px 2px;font-size:18px;font-weight:600}.format-choices small{font-size:15px;line-height:1.45;color:var(--ink-secondary)}
+.format-choices button:hover:not(:disabled){border-color:var(--action);background:var(--surface-selected)}
+.format-choices button:disabled{background:var(--disabled-surface);border-color:var(--border);cursor:default}.format-choices button:disabled :is(strong,.ui-icon){color:var(--disabled)}

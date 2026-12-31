@@ -60,3 +60,9 @@
 
 @media(max-width:700px){.landing-page .editorial-hero{padding-inline:24px}}
 @media(max-width:540px){.landing-page .editorial-hero{padding-inline:18px}}
+
+/* The free promise sits above the main button; where answers go sits under it. */
+.editorial-hero .hero-copy .reassurance{font-size:16px;font-weight:600;line-height:1.5;margin:0 0 18px;color:#5c1f3c;max-width:440px}
+.hero-privacy{font-size:14px;line-height:1.6;margin:18px 0 0;color:#6e645e;max-width:440px}
+.hero-privacy .on-phone{display:none}
+@media(max-width:767px){.hero-privacy{font-size:15px}.hero-privacy .on-phone{display:inline}.hero-privacy .on-computer{display:none}.landing-page .editorial-hero .hero-copy .reassurance{font-size:18px!important;margin:0 0 16px}.editorial-hero .hero-copy .lead{margin-block:16px}}

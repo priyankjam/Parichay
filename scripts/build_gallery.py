@@ -26,7 +26,7 @@ def sample(gender, language):
     male, s = gender == 'male', p['sections']
     pick = lambda en, hi: hi if language == 'hi' else en
     s['personal'] = dict(name=(pick('Aarav Mehta', 'आरव मेहता') if male else pick('Ananya Sharma', 'अनन्या शर्मा')),
-                         height=(pick('178 cm', '178 सेमी') if male else pick('165 cm', '165 सेमी')),
+                         height=(pick('5 ft 10 in', '5 फ़ीट 10 इंच') if male else pick('5 ft 5 in', '5 फ़ीट 5 इंच')),
                          motherTongue=(pick('Gujarati', 'गुजराती') if male else pick('Hindi', 'हिन्दी')),
                          maritalStatus=pick('Never married', 'अविवाहित'),
                          city=(pick('Bengaluru, India', 'बेंगलुरु, भारत') if male else pick('Pune, India', 'पुणे, भारत')))
@@ -45,7 +45,7 @@ def sample(gender, language):
 
 
 def render(designs):
-    out = ROOT / 'app/static/artwork/design-gallery-v1'
+    out = ROOT / 'app/static/artwork/design-gallery-v2'
     out.mkdir(exist_ok=True)
     app = create_app({'TESTING': True, 'RATELIMIT_ENABLED': False})
     paginator = (ROOT / 'app/static/js/repaired-paginator.js').read_text()
@@ -69,6 +69,8 @@ def render(designs):
                             card.save(ROOT / 'app/static/artwork/thumbnails' / f'{design}.webp', 'WEBP', quality=87, method=4)
                         if design in HEROES[gender]:
                             picture(800).save(out / f'hero-{gender}-{language}-{design}.webp', 'WEBP', quality=86, method=6)
+                        if design == HEROES['male'][0] and gender == 'male':  # The first picture phones wait for.
+                            picture(680).save(out / f'hero-{gender}-{language}-{design}-small.webp', 'WEBP', quality=84, method=6)
                     print(design, gender, language, result['pages'], 'page(s)', flush=True)
         browser.close()
 

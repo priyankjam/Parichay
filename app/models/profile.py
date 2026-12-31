@@ -49,6 +49,9 @@ class Profile:
             if raw.get(key) not in allowed:
                 raise ValidationError(f'Please choose a valid {key}.')
             p[key] = raw[key]
+        if raw.get('textSize', 'large') not in ('large', 'fit'):
+            raise ValidationError('Please choose a valid text size.')
+        p['textSize'] = raw.get('textSize', 'large')
         from .collection import SACRED_ART, migrate_template_choice
         presentation = raw.get('presentation', {})
         if not isinstance(presentation, dict):
@@ -157,7 +160,11 @@ class Profile:
                 if rows:
                     groups.append(rows)
             if groups:
-                result.append(dict(title=spec['title'][lang], groups=groups, key=key))
+                title = spec['title'][lang]
+                if key == 'about' and p['forWhom'] != 'myself':
+                    # A parent or sister is writing, so "about me" would be the wrong voice.
+                    title = 'Introduction' if lang == 'en' else 'परिचय'
+                result.append(dict(title=title, groups=groups, key=key))
         for section in p['customSections']:
             if section['id'] in p['hiddenSections']:
                 continue
@@ -169,5 +176,5 @@ class Profile:
         name_visible = 'personal' not in p['hiddenSections'] and 'personal.0.name' not in hidden
         name = personal.get('name', '') if name_visible else ''
         photos = [] if 'photos' in p['hiddenSections'] else p['photos']
-        return dict(name=name, sections=result, photos=photos, language=lang, presentation=p.get('presentation', {}), template=p['template'],illustrated=p['template'].startswith('figma-'),
+        return dict(name=name, sections=result, photos=photos, language=lang, presentation=p.get('presentation', {}), text_size=p.get('textSize', 'large'), template=p['template'],illustrated=p['template'].startswith('figma-'),
                     eyebrow='A personal introduction' if lang == 'en' else 'एक व्यक्तिगत परिचय')

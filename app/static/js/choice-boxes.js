@@ -5,6 +5,13 @@ import {pickers,isChosen,listsReady,loadLists} from './choices.js';
 import {escapeHTML as esc,icon} from './editor-ui.js';
 export function createChoiceBoxes({root,answers,language}){
  const {say}=answers;let open=null,failed=false,choosing=false; // open: {input,list,shown,active,typed}
+ /** English letters typed for a listed answer: offer it in Hindi, and change nothing unless it is tapped. */
+ function offer(input){
+  const box=input.closest('.choice-box');box.parentElement.querySelector('.choice-offer')?.remove();
+  const text=input.value.trim();if(language()!=='hi'||!/^[a-z .,&()/-]+$/i.test(text)||!listsReady())return;
+  const best=answers.suggestions(input.dataset.pick,text).best;if(!best||best.hi===text)return;
+  const button=document.createElement('button');button.type='button';button.className='m-suggest choice-offer';button.dataset.value=best.hi;button.innerHTML=`${icon('check')}${say('Use','हिन्दी में लिखें:')} ${esc(best.hi)}`;box.after(button);
+ }
  function close(){if(!open)return;open.input.setAttribute('aria-expanded','false');open.input.removeAttribute('aria-controls');open.input.removeAttribute('aria-activedescendant');open.list.remove();open=null;}
  function show(input,typed=false){
   if(open?.input!==input){close();const list=document.createElement('div');list.className='choice-list';list.id='choice-list';input.closest('.choice-box').append(list);open={input,list};}
@@ -12,12 +19,12 @@ export function createChoiceBoxes({root,answers,language}){
   if(!listsReady())loadLists().then(ok=>{failed=!ok;if(open?.input===input)draw();});
  }
  function draw(){
-  const {input,list,typed}=open,id=input.dataset.pick,text=typed?input.value.trim():'',{list:name,grid}=pickers[answers.pickKey(id)],{all,shown,familiar,start}=answers.suggestions(id,text),current=answers.picked(id);
+  const {input,list,typed}=open,id=input.dataset.pick,text=typed?input.value.trim():'',{list:name,grid}=pickers[answers.pickKey(id)],{all,shown,familiar,start,best}=answers.suggestions(id,text),current=answers.picked(id);
   Object.assign(open,{shown,active:-1});
   const note=!all.length?failed?say('Suggestions could not load. You can still type your answer.','सुझाव लोड नहीं हुए। आप अपना जवाब लिख सकते हैं।'):say('Loading suggestions…','सुझाव आ रहे हैं…')
    :text&&!shown.length?say('Not in the list. Your own words will be used.','सूची में नहीं है। आपके लिखे शब्द ही रहेंगे।')
    :familiar?say('Common answers. Type to search more, in English or Hindi.','आम जवाब। और खोजने के लिए हिन्दी या English में लिखें।'):'';
-  list.innerHTML=`${note?`<p class="choice-note" role="status">${note}</p>`:''}${shown.length?`<div role="listbox" id="choice-options" class="${grid?'is-grid':''}" aria-label="${esc(answers.fieldLabel(id))}">${shown.map((o,i)=>{const on=isChosen(name,o,current);return `<div role="option" id="choice-${i}" data-choice="${i}" aria-selected="${on}"><span>${esc(o[language()])}${o.note?` <small>${esc(o.note)}</small>`:''}</span>${on?icon('check'):''}</div>`;}).join('')}</div>`:''}`;
+  list.innerHTML=`${note?`<p class="choice-note" role="status">${note}</p>`:''}${shown.length?`<div role="listbox" id="choice-options" class="${grid?'is-grid':''}" aria-label="${esc(answers.fieldLabel(id))}">${shown.map((o,i)=>{const on=isChosen(name,o,current);return `<div role="option" id="choice-${i}" ${text&&o===best?'class="is-best"':''} data-choice="${i}" aria-selected="${on}"><span>${esc(o[language()])}${o.note?` <small>${esc(o.note)}</small>`:''}</span>${on?icon('check'):''}</div>`;}).join('')}</div>`:''}`;
   input.setAttribute('aria-expanded',String(shown.length>0));
   if(shown.length)input.setAttribute('aria-controls','choice-options');else input.removeAttribute('aria-controls');
   input.removeAttribute('aria-activedescendant');place();
@@ -42,14 +49,17 @@ export function createChoiceBoxes({root,answers,language}){
  }
  function choose(index){
   const {input,shown}=open;input.value=shown[index][language()];close();choosing=true;
-  input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));choosing=false;input.focus({preventScroll:true});
+  input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));choosing=false;input.closest('.choice-box').parentElement.querySelector('.choice-offer')?.remove();input.focus({preventScroll:true});
  }
  root.addEventListener('input',event=>{
   const el=event.target;if(!el.dataset?.pick)return;
   if(!el.dataset.field)answers.choose(el.dataset.pick,el.value);
   if(!choosing)show(el,true);
  });
+ root.addEventListener('change',event=>{if(event.target.dataset?.pick&&!choosing)offer(event.target);});
  root.addEventListener('click',event=>{
+  const hindi=event.target.closest('.choice-offer');
+  if(hindi){const input=hindi.parentElement.querySelector('.choice-box input');input.value=hindi.dataset.value;choosing=true;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));choosing=false;hindi.remove();input.focus({preventScroll:true});return;}
   const option=event.target.closest('[data-choice]');if(option&&open){choose(Number(option.dataset.choice));return;}
   const button=event.target.closest('[data-open-choices]'),input=button?button.closest('.choice-box').querySelector('input'):event.target.dataset?.pick?event.target:null;
   if(!input)return;if(button&&open?.input===input){close();return;}

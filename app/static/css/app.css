@@ -168,6 +168,7 @@ dialog::backdrop{background:var(--overlay)}
 dialog h2{font:600 var(--type-h2)/var(--leading-heading) var(--sans);letter-spacing:var(--tracking-heading);margin-block:var(--space-4) var(--space-5);padding-inline-end:var(--space-3)}
 dialog p{font-size:var(--type-body-sm);line-height:var(--leading-body);color:var(--ink-secondary)}
 .dialog-close{position:absolute;inset-block-start:var(--space-2);inset-inline-end:var(--space-2)}
+.tab-drafts{margin:var(--space-4) 0}.tab-drafts div{display:grid;grid-template-columns:9em 1fr;gap:var(--space-3);padding-block:10px;border-block-start:1px solid #e7dfd5}.tab-drafts dt{color:#655d61}.tab-drafts dd{margin:0;font-weight:600;overflow-wrap:anywhere}#tabs-copy{padding-inline:0;color:var(--plum-800);text-decoration:underline;text-underline-offset:4px}#info-dialog h2:has(~.dialog-actions>#tabs-keep){padding-inline-end:44px!important}
 .dialog-actions{display:flex;justify-content:flex-end;gap:var(--space-3);flex-wrap:wrap;margin-block-start:var(--space-6)}
 .privacy-list{font-size:var(--type-body-sm);line-height:var(--leading-body);padding-inline-start:var(--space-5)}
 .crop-controls{margin-block-start:var(--space-5)}

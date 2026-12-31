@@ -39,14 +39,14 @@ def create_app(test_config=None):
             "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         )
         # Sample pictures may appear in image search; they show fictional people.
-        sample_picture = request.path.startswith(('/static/artwork/design-gallery-v1/', '/static/artwork/guides/'))
+        sample_picture = request.path.startswith(('/static/artwork/design-gallery-v2/', '/static/artwork/guides/'))
         # Only these public pages may appear in search results. The editor, API,
         # files, errors and any page added later stay out by default.
         # Google shows the site icon beside results only when it is allowed to read the file.
         site_icon = request.path in ('/favicon.ico', '/static/favicon.svg', '/static/brand/favicon-96.png', '/static/brand/favicon-192.png', '/static/brand/apple-touch-icon.png')
-        if request.endpoint not in ('editor.index', 'editor.privacy', 'editor.guide') and not sample_picture and not site_icon or response.status_code != 200:
+        if request.endpoint not in ('editor.index', 'editor.about', 'editor.privacy', 'editor.guide') and not sample_picture and not site_icon or response.status_code != 200:
             response.headers['X-Robots-Tag'] = 'noindex, nofollow'
-        if request.path.startswith(('/static/artwork/collection-v1/', '/static/artwork/collection-gallery-v1/', '/static/artwork/collection-gallery-v2/', '/static/artwork/repair-gallery-v2/', '/static/artwork/design-gallery-v1/', '/static/artwork/guides/')):
+        if request.path.startswith(('/static/artwork/collection-v1/', '/static/artwork/collection-gallery-v1/', '/static/artwork/collection-gallery-v2/', '/static/artwork/repair-gallery-v2/', '/static/artwork/design-gallery-v2/', '/static/artwork/guides/')):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
         elif request.path.startswith('/static/artwork/templates/') and request.args.get('v'):
             response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'

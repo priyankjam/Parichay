@@ -56,12 +56,12 @@ function paginateHTML(html,photos,signal){
     await Promise.all([...doc.images].map(image=>image.decode()));
     if(signal.aborted||settled)return;
     if(typeof window.paginateDocument!=='function')throw Error('Paginator unavailable');
-    window.paginateDocument(doc);
+    const layout=window.paginateDocument(doc);
     const root=doc.querySelector('.repaired-document');
     const pages=[...root.querySelectorAll(':scope > .r-page')].map(page=>page.outerHTML);
     if(!pages.length)throw Error('Empty preview');
     finish(null,{ready:true,head:doc.head.innerHTML,shell:root.cloneNode(false).outerHTML,
-      language:doc.documentElement.lang,pages,pageCount:pages.length});
+      language:doc.documentElement.lang,pages,pageCount:pages.length,enlarged:Boolean(layout?.enlarged)});
    }catch(error){finish(error);}
   };
   if(signal.aborted){cancel();return;}
@@ -70,8 +70,8 @@ function paginateHTML(html,photos,signal){
 }
 
 export class DocumentStudio {
- constructor({t,templates,onPaint}){
-  this.t=t;this.templates=templates;this.onPaint=onPaint;
+ constructor({t,templates,onPaint,language}){
+  this.t=t;this.language=language;this.templates=templates;this.onPaint=onPaint;
   this.cache=new Map();this.generation=0;this.page=0;this.warmed=new Set();
   document.getElementById('preview-previous').onclick=()=>this.turn(-1);
   document.getElementById('preview-next').onclick=()=>this.turn(1);
@@ -135,12 +135,12 @@ export class DocumentStudio {
    mountPreviewPage(live,result);image.hidden=true;
   }else{
    if(live){pageResize.unobserve(live);observedHosts.delete(live);live.remove();}
-   const src=`/static/artwork/design-gallery-v1/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
+   const src=`/static/artwork/design-gallery-v2/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
    // Lazy must be set before the address, or every design downloads at once.
    image.loading='lazy';image.decoding='async';image.hidden=false;
    if(image.getAttribute('src')!==src)image.src=src;
   }
-  note.textContent=this.payload?.language==='hi'?'नमूना · अपनी जानकारी देखने के लिए चुनें':'Sample · select to see your details';
+  note.textContent=this.language()==='hi'?'नमूना · अपनी जानकारी देखने के लिए चुनें':'Sample · select to see your details';
   note.hidden=personalized||this.sample;
  }
  paint(){
@@ -153,7 +153,7 @@ export class DocumentStudio {
   document.getElementById('preview-retry').hidden=!error;
   document.getElementById('preview-message-text').textContent=this.t(state==='empty'?'previewEmpty':state==='error'?'previewFailed':state==='idle'?'previewOpenHint':'previewLoading');
   const theme=this.templates.find(x=>x.id===this.selected);
-  document.getElementById('template-name').textContent=this.payload?.language==='hi'?theme?.hi:theme?.name;
+  document.getElementById('template-name').textContent=this.language()==='hi'?theme?.hi:theme?.name;
   document.getElementById('preview-page-controls').hidden=!ready;
   document.getElementById('preview-zoom').disabled=!ready;
   document.getElementById('page-count').textContent=ready?`A4 · ${result.pageCount} ${this.t(result.pageCount===1?'pageSingular':'pagePlural')}`:'A4';

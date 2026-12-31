@@ -46,6 +46,9 @@ def page(app, request):
 
 
 def designs(page):
+    page.locator('.design-card').first.wait_for()
+    if page.locator('#all-designs').count():
+        page.locator('#all-designs').click()
     page.wait_for_function("document.querySelectorAll('[data-thumbnail]').length > 60")
     page.wait_for_function("![...document.querySelectorAll('[data-thumbnail]')].some(c => c.dataset.state === 'loading')")
 
@@ -61,7 +64,7 @@ def test_only_nearby_designs_download(page):
 def test_designs_show_after_going_back(page):
     page.evaluate("location.hash='section-9'")
     designs(page)
-    page.locator('#m-primary-action' if page.phone else '#next').click()
+    page.locator('#m-primary-action' if page.phone else '.step-link[data-step="10"]').click()
     page.wait_for_function("location.hash === '#section-10'")
     page.go_back()
     page.wait_for_function("location.hash === '#section-9'")

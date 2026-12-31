@@ -5,7 +5,7 @@ import pytest
 
 from app.content import GUIDES
 
-PUBLIC = ['/', *(f'/{slug}' for slug in GUIDES), '/privacy']
+PUBLIC = ['/', *(f'/{slug}' for slug in GUIDES), '/about', '/privacy']
 
 
 @pytest.mark.parametrize('path', [path + query for path in PUBLIC for query in ('', '?lang=hi')])

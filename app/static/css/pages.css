@@ -1,6 +1,6 @@
-/* Every biodata page. --fit tightens text a little so one page stays one page. */
+/* Every biodata page. --tight closes the gaps first; --fit then makes text a little smaller. */
 @page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-.biodata-pages{--fit:1;color:var(--ink);font:var(--body-weight) calc(var(--body-size)*var(--fit))/1.35 var(--body-font)}
+.biodata-pages{--fit:1;--tight:1;color:var(--ink);font:var(--body-weight) calc(var(--body-size)*var(--fit))/calc(1.25 + .1*var(--tight)) var(--body-font)}
 .r-page{position:relative;isolation:isolate;display:flex;flex-direction:column;width:210mm;height:297mm;padding:var(--top) var(--right) var(--bottom) var(--left);overflow:hidden;background:var(--paper);break-after:page}.r-page:last-of-type{break-after:auto}
 .r-page.continuation{padding:var(--next-top) var(--next-right) var(--next-bottom) var(--next-left)}
 :lang(en) .r-row{letter-spacing:.02em}
@@ -29,25 +29,25 @@ h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(-
 .layout-portrait .f-names{max-width:var(--name-measure)}
 .is-fixed .r-header{height:var(--header-height);margin-bottom:var(--header-gap);padding-bottom:0}.is-fixed.has-bare.no-photo .r-header{height:var(--header-bare);justify-content:flex-end}
 
-.r-section{max-width:var(--measure);margin:0 0 calc(15pt*var(--fit))}.r-section:last-child{margin-bottom:0}.continuation .r-section{max-width:var(--next-measure)}
-.r-section h2{margin:0 0 calc(var(--row-gap)*var(--fit)*.8);font:var(--heading-weight) calc(var(--heading-size)*(.4 + .6*var(--fit)))/1.3 var(--heading-font);color:var(--accent);overflow-wrap:anywhere;break-after:avoid}
+.r-section{max-width:var(--measure);margin:0 0 calc(15pt*var(--fit)*var(--tight))}.r-section:last-child{margin-bottom:0}.continuation .r-section{max-width:var(--next-measure)}
+.r-section h2{margin:0 0 calc(var(--row-gap)*var(--fit)*var(--tight)*.8);font:var(--heading-weight) calc(var(--heading-size)*(.4 + .6*var(--fit)))/1.3 var(--heading-font);color:var(--accent);overflow-wrap:anywhere;break-after:avoid}
 /* On the Figma pages the name itself introduces the first group. */
 .r-section h2.f-quiet:not(:has(.r-continued)){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.headings-rule h2{padding-bottom:3pt;border-bottom:.8pt solid var(--rule);margin-bottom:calc(8pt*var(--fit))}
-.headings-bar h2{padding:3pt 9pt;background:var(--tint);border-left:3pt solid var(--rule);margin-bottom:calc(8pt*var(--fit))}
-.headings-pill h2{padding:2pt 14pt;background:var(--rule);color:var(--paper);border-radius:20pt;width:max-content;max-width:100%;margin-bottom:calc(8pt*var(--fit))}
+.headings-rule h2{padding-bottom:3pt;border-bottom:.8pt solid var(--rule);margin-bottom:calc(8pt*var(--fit)*var(--tight))}
+.headings-bar h2{padding:3pt 9pt;background:var(--tint);border-left:3pt solid var(--rule);margin-bottom:calc(8pt*var(--fit)*var(--tight))}
+.headings-pill h2{padding:2pt 14pt;background:var(--rule);color:var(--paper);border-radius:20pt;width:max-content;max-width:100%;margin-bottom:calc(8pt*var(--fit)*var(--tight))}
 .headings-center h2{display:flex;align-items:center;gap:12pt;text-align:center}.headings-center h2::before,.headings-center h2::after{content:'';flex:1;border-top:.8pt solid var(--rule)}
-.headings-center h2{margin-bottom:calc(8pt*var(--fit))}
-.headings-caps:lang(en) h2,:lang(en) .headings-caps h2{text-transform:uppercase;letter-spacing:.12em}.headings-caps h2{padding-bottom:3pt;border-bottom:.8pt solid var(--rule);margin-bottom:calc(8pt*var(--fit))}
+.headings-center h2{margin-bottom:calc(8pt*var(--fit)*var(--tight))}
+.headings-caps:lang(en) h2,:lang(en) .headings-caps h2{text-transform:uppercase;letter-spacing:.12em}.headings-caps h2{padding-bottom:3pt;border-bottom:.8pt solid var(--rule);margin-bottom:calc(8pt*var(--fit)*var(--tight))}
 /* Heading lines and bars stop before a floated portrait. */
 :is(.headings-rule,.headings-bar,.headings-caps) h2{display:flow-root}
 .headings-side .r-section{padding-left:12pt;border-left:2pt solid var(--rule)}
-.headings-rail .r-section{display:grid;grid-template-columns:120pt minmax(0,1fr);column-gap:12pt;border-top:.8pt solid var(--rule);padding-top:calc(8pt*var(--fit))}
+.headings-rail .r-section{display:grid;grid-template-columns:120pt minmax(0,1fr);column-gap:12pt;border-top:.8pt solid var(--rule);padding-top:calc(8pt*var(--fit)*var(--tight))}
 
-.r-row{display:grid;grid-template-columns:calc(var(--label-width)*(.4 + .6*var(--fit))) minmax(0,1fr);column-gap:16pt;align-items:baseline;margin:0 0 calc(var(--row-gap)*var(--fit));break-inside:avoid}.r-row:last-child{margin-bottom:0}
+.r-row{display:grid;grid-template-columns:calc(var(--label-width)*(.4 + .6*var(--fit))) minmax(0,1fr);column-gap:16pt;align-items:baseline;margin:0 0 calc(var(--row-gap)*var(--fit)*var(--tight));break-inside:avoid}.r-row:last-child{margin-bottom:0}
 .r-label,.r-value{min-width:0;overflow-wrap:anywhere}.r-label{position:relative;color:var(--label)}.r-value{white-space:pre-wrap;unicode-bidi:plaintext}
 .rows-colon .r-row:not(.prose) .r-label::after{content:':';position:absolute;top:0;right:-7pt}
-.rows-lines .r-row:not(.prose){padding-bottom:calc(var(--row-gap)*var(--fit)*.5);margin-bottom:calc(var(--row-gap)*var(--fit)*.5);border-bottom:.4pt solid color-mix(in srgb,var(--rule) 35%,transparent)}
+.rows-lines .r-row:not(.prose){padding-bottom:calc(var(--row-gap)*var(--fit)*var(--tight)*.5);margin-bottom:calc(var(--row-gap)*var(--fit)*var(--tight)*.5);border-bottom:.4pt solid color-mix(in srgb,var(--rule) 35%,transparent)}
 .r-row.prose{display:block}.r-row.prose .r-label{margin-bottom:2pt;color:var(--accent)}.r-row.bare .r-label{display:none}.r-row.prose .r-value{line-height:1.45}
 .is-split .r-lanes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:22pt}.is-split .r-lanes.one-lane{display:block}.is-split .r-row{column-gap:12pt}
 .r-running{flex:none;min-height:calc(var(--running-size)*1.2);padding-bottom:var(--running-gap);font:var(--name-style) var(--name-weight) var(--running-size)/1.2 var(--name-font);color:var(--accent);overflow-wrap:anywhere}:is(.layout-center,.layout-portrait) .r-running{text-align:center}

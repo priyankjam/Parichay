@@ -1,0 +1,56 @@
+{% set hi = language == 'hi' %}
+{% macro say(en, hindi) %}{{ hindi if hi else en }}{% endmacro %}
+{% from 'components.html' import icon, brand, search_links, site_footer, site_icons with context %}
+{# The owner prefers not to be named: keep personal names out of this. #}
+{% set maker = ('Biodata Mitra is made by a team of enthusiastic designers in Bengaluru. We make designs we would be happy to share with our own families.', 'बायोडाटा मित्र को बेंगलुरु के कुछ उत्साही डिज़ाइनरों की टीम बनाती है। हम ऐसे डिज़ाइन बनाते हैं, जिन्हें अपने परिवार के साथ भी खुशी से साझा करें।') %}
+{% set scheme = 'https' if config.SESSION_COOKIE_SECURE else 'http' %}{% set home = url_for('editor.index', _external=true, _scheme=scheme) %}
+<!doctype html><html lang="{{ language }}"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{ search_links('editor.about', language, say('About Biodata Mitra — free marriage biodata maker','बायोडाटा मित्र के बारे में — मुफ़्त वैवाहिक बायोडाटा मेकर'), say('What Biodata Mitra is, what it costs, how it works and how it treats your details.','बायोडाटा मित्र क्या है, कितने का है, कैसे काम करता है और आपकी जानकारी के साथ क्या करता है।')) }}
+<script type="application/ld+json">{{ {'@context': 'https://schema.org', '@type': 'AboutPage', 'name': 'About Biodata Mitra', 'inLanguage': language, 'url': url_for('editor.about', lang='hi' if hi else none, _external=true, _scheme=scheme), 'about': {'@id': home ~ '#organization'}, 'mainEntity': organization(home)}|tojson }}</script>
+{{ site_icons() }}<link rel="stylesheet" href="/static/css/tokens.css"><link rel="stylesheet" href="/static/css/app.css"><link rel="stylesheet" href="/static/css/landing.css"><link rel="stylesheet" href="/static/css/privacy.css"><link rel="stylesheet" href="/static/css/mobile-text.css"></head>
+<body class="landing-page"><a class="skip-link" href="#main">{{ say('Skip to content','मुख्य जानकारी पर जाएँ') }}</a>
+<header class="app-header landing-header">{{ brand(url_for('editor.index', lang=language), language) }}
+<nav aria-label="{{ say('Main navigation','मुख्य नेविगेशन') }}"><a class="language-link" href="{{ url_for('editor.about', lang='en' if hi else 'hi') }}" lang="{{ 'en' if hi else 'hi' }}">{{ 'English' if hi else 'हिन्दी' }}</a><a class="button primary header-cta" aria-label="{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}" href="{{ url_for('editor.create', lang=language) }}">{% if hi %}<span class="cta-more">अपना बायोडाटा </span>बनाएँ{% else %}Create<span class="cta-more"> my biodata</span>{% endif %}</a></nav></header>
+<main id="main" class="policy wrap">
+<h1>{{ say('About Biodata Mitra','बायोडाटा मित्र के बारे में') }}</h1>
+<p class="about-lead">{{ say('Biodata Mitra (बायोडाटा मित्र) is a free website for making a marriage biodata in English or Hindi. You fill in your details, choose a design and download a page to share with families.','बायोडाटा मित्र (Biodata Mitra) हिन्दी या अंग्रेज़ी में वैवाहिक बायोडाटा बनाने की मुफ़्त वेबसाइट है। अपनी जानकारी भरें, डिज़ाइन चुनें और परिवारों के साथ साझा करने के लिए बायोडाटा डाउनलोड करें।') }}</p>
+<section class="policy-summary" aria-labelledby="glance"><h2 id="glance">{{ say('At a glance','एक नज़र में') }}</h2><ul>
+<li>{{ say('Price: free, with no watermark','कीमत: मुफ़्त, और कोई वॉटरमार्क नहीं') }}</li>
+<li>{{ say('Account: not needed','खाता: बनाने की ज़रूरत नहीं') }}</li>
+<li>{{ say('Languages: English and Hindi','भाषाएँ: हिन्दी और अंग्रेज़ी') }}</li>
+<li>{{ say('Designs: %s' % design_count,'डिज़ाइन: %s' % design_count) }}</li>
+<li>{{ say('Downloads: PDF, JPG and PNG','डाउनलोड: PDF, JPG और PNG') }}</li>
+<li>{{ say('Works on: phones and computers, in the browser','कहाँ चलता है: फ़ोन और कंप्यूटर के ब्राउज़र में') }}</li>
+</ul></section>
+
+<h2 id="why">{{ say('Why we made it','हमने इसे क्यों बनाया') }}</h2>
+<p>{{ say('It often starts with a phone call. A family is interested, and they ask, “Can you send the biodata today?”','अक्सर बात एक फ़ोन से शुरू होती है। किसी परिवार को रिश्ता पसंद आता है और वे कहते हैं, “आज ही बायोडाटा भेज दीजिए।”') }}</p>
+<p>{{ say('So you search online and open a website on your phone. It may ask you to sign up before you can begin. The form is long, and typing in Hindi is slow. You aren’t sure what to write about yourself, or whether you must share your income. After half an hour the page looks ready. Then you download it, and find a watermark across it or a spelling mistake you can’t go back and fix.','आप ऑनलाइन खोजते हैं और फ़ोन पर कोई वेबसाइट खोलते हैं। हो सकता है शुरू करने से पहले ही खाता बनाने को कहा जाए। फ़ॉर्म लंबा है और हिन्दी में टाइप करने में समय लगता है। समझ नहीं आता कि अपने बारे में क्या लिखें, या आय बताना ज़रूरी है या नहीं। आधे घंटे बाद बायोडाटा तैयार दिखता है। फिर डाउनलोड करते हैं, तो उस पर वॉटरमार्क मिलता है या वर्तनी की कोई ग़लती, जिसे लौटकर ठीक नहीं कर सकते।') }}</p>
+<p>{{ say('We made Biodata Mitra so that evening can go differently:','हमने बायोडाटा मित्र इसलिए बनाया कि वह शाम कुछ और तरह से बीते:') }}</p><ul>
+<li>{{ say('You start straight away, with no account and no OTP.','आप तुरंत शुरू करते हैं, न खाता, न OTP।') }}</li>
+<li>{{ say('You choose many answers from a list instead of typing them.','कई जवाब टाइप करने के बजाय सूची से चुनते हैं।') }}</li>
+<li>{{ say('You leave out anything you don’t want to share.','जो साझा नहीं करना चाहते, उसे छोड़ देते हैं।') }}</li>
+<li>{{ say('You see the whole page before you download it, and there is no watermark on it.','डाउनलोड से पहले पूरा पन्ना देख लेते हैं, और उस पर कोई वॉटरमार्क नहीं होता।') }}</li>
+<li>{{ say('You can come back in the same browser, fix a mistake and download it again.','बाद में उसी ब्राउज़र में लौटकर ग़लती ठीक कर सकते हैं और फिर डाउनलोड कर सकते हैं।') }}</li></ul>
+
+<h2>{{ say('What the name means','नाम का मतलब') }}</h2>
+<p>{{ say('“Mitra” means friend in Hindi. Biodata Mitra is meant to be a friend who helps you with your biodata.','“मित्र” यानी दोस्त। बायोडाटा मित्र वह दोस्त है जो बायोडाटा बनाने में आपकी मदद करता है।') }}</p>
+
+<h2>{{ say('Who it is for','यह किसके लिए है') }}</h2>
+<p>{{ say('Anyone making a biodata for marriage: for yourself, or for a son, daughter, brother, sister or friend, with their permission. Many answers can be chosen from a list, so you don’t need to type in Hindi to make a Hindi biodata. There are designs for different faiths and regions, and plain ones too.','जो भी शादी के लिए बायोडाटा बना रहा हो: अपने लिए, या बेटे, बेटी, भाई, बहन या दोस्त के लिए, उनकी अनुमति से। कई जवाब सूची से चुन सकते हैं, इसलिए हिन्दी बायोडाटा के लिए हिन्दी टाइपिंग आना ज़रूरी नहीं। अलग-अलग धर्मों और क्षेत्रों के डिज़ाइन हैं, और सादे डिज़ाइन भी।') }}</p>
+<h2 id="maker">{{ say('Who makes it','इसे कौन बनाता है') }}</h2>
+<p>{{ say(maker[0], maker[1]) }}</p>
+
+<h2>{{ say('What it is not','यह क्या नहीं है') }}</h2>
+<p>{{ say('Biodata Mitra is not a matrimonial site. It doesn’t show your biodata to other people, suggest matches or contact families. You decide who receives your file.','बायोडाटा मित्र रिश्ते ढूँढने वाली वेबसाइट नहीं है। यह आपका बायोडाटा दूसरों को नहीं दिखाता, रिश्ते नहीं सुझाता और परिवारों से संपर्क नहीं करता। फ़ाइल किसे भेजनी है, यह आप तय करते हैं।') }}</p>
+
+<h2>{{ say('Your details','आपकी जानकारी') }}</h2>
+<p>{{ say('Your draft is saved in your own browser. The details you include go to our server only to make the preview and the file, and we don’t keep a copy.','आपका ड्राफ़्ट आपके अपने ब्राउज़र में सहेजा जाता है। शामिल की गई जानकारी सर्वर पर सिर्फ़ प्रीव्यू और फ़ाइल बनाने के लिए जाती है, और हम उसकी प्रति नहीं रखते।') }} <a href="{{ url_for('editor.privacy', lang='hi' if hi else none) }}">{{ say('Read the privacy policy','निजता नीति पढ़ें') }}</a></p>
+{% if contact_email %}
+<h2 id="contact">{{ say('Contact','संपर्क') }}</h2>
+<p>{{ say('Questions or ideas? Write to','कोई सवाल या सुझाव? हमें लिखें:') }} <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+{% endif %}
+<p class="about-start"><a class="button primary" href="{{ url_for('editor.create', lang=language) }}">{{ say('Create my biodata','अपना बायोडाटा बनाएँ') }}</a></p>
+</main>
+{{ site_footer(language, url_for('editor.about', lang='en' if hi else 'hi')) }}</body></html>

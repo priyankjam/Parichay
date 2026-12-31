@@ -80,7 +80,7 @@ def test_shared_links_have_a_preview(app, client, path):
 
 
 def test_sample_pictures_may_be_listed_but_other_files_may_not(client):
-    for path in ('/static/artwork/guides/share.jpg', '/static/artwork/design-gallery-v1/male-en-figma-blossom.webp'):
+    for path in ('/static/artwork/guides/share.jpg', '/static/artwork/design-gallery-v2/male-en-figma-blossom.webp'):
         result = client.get(path)
         assert result.status_code == 200 and 'X-Robots-Tag' not in result.headers
     for path in ('/static/artwork/guides/none.webp', '/static/js/editor.js', '/not-a-guide'):

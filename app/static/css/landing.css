@@ -14,3 +14,8 @@
 @media(max-width:800px){.privacy h2 br{display:initial}}
 /* The logo keeps its name on phones, so the header button uses one word. */
 .landing-header .header-cta{white-space:pre;gap:0}@media(max-width:540px){.landing-header .cta-more{display:none}}@media(max-width:340px){.landing-header .brand{--brand-height:32px}}
+
+.traditions{padding-block:80px}.traditions ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:30px 24px}.traditions a{display:block;color:var(--ink);text-decoration:none;text-align:center}.traditions img{display:block;width:100%;height:auto;aspect-ratio:210/297;border:1px solid #e2d3d6;border-radius:6px;background:#fff;box-shadow:0 8px 22px #4a1f3412;transition:transform 200ms ease}.traditions a:hover img{transform:translateY(-3px)}.traditions span{display:block;margin-top:14px;font-size:17px;font-weight:500}
+.reach{padding-block:64px;border-top:1px solid #e2d3d6;text-align:center}.reach p{font-size:17px;margin:14px 0 20px}.reach a{font-size:18px;color:#6a2945;overflow-wrap:anywhere}
+@media(max-width:800px){.traditions{padding-block:56px}.traditions ul{grid-template-columns:1fr 1fr;gap:26px 16px}.reach{padding-block:48px}}
+@media(prefers-reduced-motion:reduce){.traditions img{transition:none}}

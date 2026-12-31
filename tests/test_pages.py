@@ -52,7 +52,7 @@ def test_every_answer_is_kept_and_hidden_ones_stay_out():
 def test_offered_designs_have_artwork_samples_and_a_page(app, design):
     root = Path(app.static_folder)
     for sample in [f'{g}-{l}-{design["id"]}.webp' for g in ('male', 'female') for l in ('en', 'hi')]:
-        assert (root / 'artwork/design-gallery-v1' / sample).is_file()
+        assert (root / 'artwork/design-gallery-v2' / sample).is_file()
     raw = demo_profile(); raw['template'] = design['id']
     with app.test_request_context():
         preview = build_page_html(Profile.parse(raw).document(), inline_fonts=False)
@@ -100,7 +100,7 @@ def test_every_design_holds_short_and_long_biodatas(app, part):
 
 
 @pytest.mark.skipif(os.getenv('RUN_EXPORT_TESTS') != '1', reason='Real Chromium')
-@pytest.mark.parametrize('step,phone', [('section-1', False), ('section-9', True)])
+@pytest.mark.parametrize('step,phone', [('section-9', False), ('section-9', True)])
 def test_design_list_opens_filters_and_previews(app, step, phone):
     import threading
     from playwright.sync_api import expect, sync_playwright
@@ -114,6 +114,8 @@ def test_design_list_opens_filters_and_previews(app, step, phone):
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(f'http://127.0.0.1:{server.server_port}/create?lang=hi#{step}')
+        expect(page.locator('.design-card')).to_have_count(6)
+        page.locator('#all-designs').click()
         expect(page.locator('.design-card')).to_have_count(66)
         page.locator('[data-design-filter="devotional"]').click()
         expect(page.locator('.design-card')).to_have_count(7)

@@ -35,8 +35,8 @@ def box(page, field):
     return page.locator(f'[id="{field}"]')
 
 
-def onward(page):
-    page.locator('#next:visible,#mobile-next:visible').first.click()
+def resume(page):
+    page.locator('#resume-draft').click()
 
 
 def go(page, step):
@@ -57,14 +57,13 @@ def test_parent_fills_a_hindi_biodata_mostly_by_choosing(computer):
     page.locator('[data-for-whom="daughter"]').click()
     assert page.locator('[data-gender]').count() == 0  # Already known.
     go(page, 3)
-    assert 'बेटी' in page.locator('h1').first.inner_text()
+    assert 'बेटी का पूरा नाम' in page.locator('[data-card=personal]').inner_text()
     box(page, 'personal.0.name').fill('priya sharma')
     page.keyboard.press('Tab')
     for part, answer in (('day', '31'), ('month', '02'), ('year', '1998')):
         box(page, f'm-birth-{part}').select_option(answer)
     assert box(page, 'personal.0.name').input_value() == 'Priya Sharma'
-    onward(page)
-    assert page.locator('#m-birth-error').is_visible() and page.url.endswith('section-3')
+    assert page.locator('#m-birth-error').is_visible()  # Told at once: 31 February is not a date.
     box(page, 'm-birth-day').select_option('05')
     assert box(page, 'personal.0.age').input_value().isdigit()
     choose(page, 'personal.0.height', '5 फ़ीट 4 इंच')
@@ -73,11 +72,9 @@ def test_parent_fills_a_hindi_biodata_mostly_by_choosing(computer):
     choose(page, 'personal.0.maritalStatus', 'अविवाहित')
     choose(page, 'contact.0.relationship', 'पिता')
     box(page, 'contact.0.name').fill('राजेश शर्मा')
-    onward(page)
     choose(page, 'education.0.degree', 'बी.टेक.', 'btech')
     choose(page, 'education.0.year', '2020')
     choose(page, 'career.0.role', 'शिक्षक', 'adhyapak')
-    onward(page)
     page.locator('[data-m="use-name"]').click()
     choose(page, 'family.0.father.work', 'सेवानिवृत्त')
     choose(page, 'family.0.mother.work', 'गृहिणी')
@@ -91,6 +88,8 @@ def test_parent_fills_a_hindi_biodata_mostly_by_choosing(computer):
     assert s['contact'] == dict(s['contact'], name='राजेश शर्मा', relationship='पिता')
     assert s['family'] == dict(father='राजेश शर्मा · सेवानिवृत्त', mother='सुनीता शर्मा · गृहिणी', siblings='1 भाई (विवाहित), 2 बहनें')
     page.locator('#language').select_option('en')
+    page.locator('#language-both').click()
+    page.locator('#finish-done').click()
     page.wait_for_function("document.documentElement.lang==='en'")
     s = saved(page)['sections']
     assert s['personal']['city'] == 'Jaipur, Rajasthan' and s['personal']['nativePlace'] == 'रामपुरा गाँव'
@@ -136,18 +135,18 @@ def test_saved_answers_are_not_reopened_unasked(computer):
         assert page.locator('.m-saved strong').inner_text() == 'आरव मेहता'
         assert 'कंप्यूटर' in page.locator('.step-description').inner_text()
         assert page.locator('[data-for-whom]').count() == 0
-    onward(page)
+    resume(page)
     assert page.url.endswith('section-4')
     page.wait_for_timeout(200)
     page.goto('about:blank')
     page.goto(page.address)
     page.locator('[data-m="start-new"]').click()
-    page.locator('#confirm-cancel').click()
-    assert saved(page)['sections']['personal']['name'] == 'आरव मेहता'
-    page.locator('[data-m="start-new"]').click()
-    page.locator('#confirm-action').click()
+    page.locator('[data-m="open-saved"]', has_text='आरव मेहता').wait_for()  # Kept beside the new one.
     page.locator('[data-for-whom="daughter"]').click()
     assert page.locator('html').get_attribute('lang') == 'hi'
+    go(page, 3)
+    assert box(page, 'personal.0.name').input_value() == ''
+    box(page, 'personal.0.name').fill('नेहा')
     assert 'आरव' not in json.dumps(saved(page), ensure_ascii=False)
     assert page.errors == []
 
@@ -164,7 +163,7 @@ def test_older_answers_and_speech(computer):
       await new Promise(ok => {const r = store.put({profile: draft, step: 5, visited: [0, 3, 5]}, key); r.onsuccess = ok;});
     }""")
     page.reload()
-    onward(page)
+    resume(page)
     assert page.locator('textarea[id="family.0.father"]').input_value() == 'Retired in 2015\nLoves gardening'
     assert box(page, 'family.0.mother').input_value() == 'Neeta Mehta'
     assert box(page, 'family.0.mother.work').input_value() == 'Teacher'
@@ -181,18 +180,30 @@ def test_older_answers_and_speech(computer):
     assert page.errors == []
 
 
-def test_leaving_out_family_and_birth_details(computer):
+def test_details_hidden_earlier_can_be_added_back(computer):
     page = computer
-    go(page, 3)
-    for part, answer in (('day', '05'), ('month', '02'), ('year', '1998')):
-        box(page, f'm-birth-{part}').select_option(answer)
-    page.locator('[data-field-visibility="astrology.0.birthDate"]').click()
-    assert 'field-excluded' in page.locator('.m-birth').get_attribute('class')
-    go(page, 5)
-    box(page, 'family.0.father').fill('राजेश शर्मा')
-    page.locator('[data-field-visibility="family.0.father"]').click()
-    assert 'field-excluded' in page.locator('.m-parent').first.get_attribute('class')
-    draft = saved(page)
-    assert set(draft['hiddenFields']) == {'astrology.0.birthDate', 'family.0.father'}
-    assert draft['sections']['family']['father'] == 'राजेश शर्मा'
+    assert page.locator('[data-edit-fields]').count() == 0
+    draft = page.evaluate("structuredClone(JSON.parse(document.querySelector('#app-config').textContent).empty)")
+    draft.update(language='hi', hiddenFields=['astrology.0.birthDate', 'family.0.father'], hiddenSections=['culture'])
+    draft['sections']['personal']['name'] = 'प्रिया'
+    draft['sections']['family']['father'] = 'राजेश शर्मा'
+    draft['sections']['astrology']['birthDate'] = '1998-02-05'
+    draft['sections']['education'] = [{**draft['sections']['education'][0], 'degree': d} for d in ('बी.ए.', 'एम.ए.')]
+    page.locator('#import-file').set_input_files({'name': 'b.json', 'mimeType': 'application/json', 'buffer': json.dumps(draft).encode()})
+    page.locator('#confirm-action').click()
+    page.wait_for_timeout(500)
+    # Only what is hidden offers a control; ordinary boxes stay plain.
+    assert page.locator('.field-toggle:visible').count() == 2
+    for field in ('astrology.0.birthDate', 'family.0.father'):
+        page.locator(f'[data-field-visibility="{field}"]').click()
+    page.locator('[data-hide=culture]').click()
+    assert page.locator('.field-toggle:visible').count() == 0
+    now = saved(page)
+    assert now['hiddenFields'] == [] and now['hiddenSections'] == []
+    # A second degree can still be removed; a single one is simply left empty.
+    page.locator('[data-remove-entry="education:0"]').click()
+    page.locator('#confirm-action').click()
+    page.wait_for_timeout(400)
+    assert [e['degree'] for e in saved(page)['sections']['education']] == ['एम.ए.']
+    assert page.locator('[data-card=education] .entry-actions').count() == 0
     assert page.errors == []

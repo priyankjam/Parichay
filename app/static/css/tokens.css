@@ -7,7 +7,7 @@
  --paper:#FAF7F2;--surface:#FFFFFF;--surface-subtle:#F4EFE8;--surface-selected:#F7EEF2;--surface-preview:#EEE9E3;
  /* Brand and text */
  --plum-900:#4A1F34;--plum-800:#5B2741;--plum-700:#6B2F4A;--plum-100:#F7EEF2;
- --ink:#1F1A1D;--ink-secondary:#655D61;--ink-tertiary:#80767B;
+ --ink:#1F1A1D;--ink-secondary:#655D61;--ink-tertiary:#80767B;--example:#9C9297;
  --border:#E3DDD8;--border-strong:#CEC5BF;--control-border:#96858D;
  --terracotta:#C66A4A;--sage:#4F6B61;--brass:#B58A50;
  /* Semantics: functional text always uses a contrast-safe foreground. */

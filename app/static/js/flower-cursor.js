@@ -21,7 +21,7 @@
  const buttons=[...hero.querySelectorAll('[data-hero-style]')],image=hero.querySelector('#hero-primary-image'),link=hero.querySelector('#hero-primary-design'),status=hero.querySelector('#hero-style-status');let request=0;
  buttons.forEach(button=>button.addEventListener('click',async()=>{
   const current=++request;const next=new Image();next.src=button.dataset.src;link.setAttribute('aria-busy','true');
-  try{await next.decode();if(current!==request)return;image.src=next.src;image.alt=(document.documentElement.lang==='hi'?'आरव मेहता का काल्पनिक बायोडाटा — ':'Aarav Mehta’s fictional biodata — ')+button.dataset.name;const url=new URL(link.href);url.searchParams.set('design',button.dataset.heroStyle);link.href=url;
+  try{await next.decode();if(current!==request)return;image.removeAttribute('srcset');image.src=next.src;image.alt=(document.documentElement.lang==='hi'?'आरव मेहता का काल्पनिक बायोडाटा — ':'Aarav Mehta’s fictional biodata — ')+button.dataset.name;const url=new URL(link.href);url.searchParams.set('design',button.dataset.heroStyle);link.href=url;
    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));status.textContent=document.documentElement.lang==='hi'?`${button.dataset.name} · वही जानकारी, नया अंदाज़।`:`${button.dataset.name} · Same details, a new expression.`;
    if(!reduced.matches&&image.animate)image.animate([{opacity:.45},{opacity:1}],{duration:280,easing:'ease-out'});
   }catch{if(current===request)status.textContent=document.documentElement.lang==='hi'?'डिज़ाइन लोड नहीं हुआ। फिर से कोशिश करें।':'That design could not load. Please try again.';}finally{if(current===request)link.removeAttribute('aria-busy');}

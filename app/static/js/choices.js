@@ -238,6 +238,12 @@ function index(o){
  }
  return indexed.get(o);
 }
+/** The one answer a typed word names in full, such as "sikar" for सीकर, राजस्थान. */
+export function exactOption(options,query){
+ const words=tokens(query);if(!words.length)return null;const compact=words.join('');
+ const named=options.filter(o=>{const x=index(o).strict;return x.compact.includes(compact)||words.length===1&&x.all.includes(compact);});
+ return named.find(o=>index(o).strict.compact.includes(compact))||(named.length===1?named[0]:null);
+}
 export function searchOptions(options,query,limit=40){
  const words=tokens(query);if(!words.length)return options.slice(0,limit);
  const strict=match(options,words,'strict',limit);
@@ -315,6 +321,54 @@ export function parseSiblings(text){
     for(const language of ['en','hi'])siblingIndex.set(siblingsText({brothers,brothersMarried,sisters,sistersMarried},language),{brothers,brothersMarried,sisters,sistersMarried});
  }
  const found=siblingIndex.get(text||'');return found?{...found}:null;
+}
+
+/** Everyday ways of writing a listed answer. The left side is what people type. */
+const alsoWritten={
+ professions:{'शिक्षिका':'Teacher','अध्यापक':'Teacher','अध्यापिका':'Teacher','टीचर':'Teacher','मास्टर':'Teacher','सरकारी शिक्षिका':'Government Teacher','सरकारी अध्यापक':'Government Teacher','सरकारी अध्यापिका':'Government Teacher','सेवानिवृत्त शिक्षिका':'Retired Teacher','रिटायर्ड टीचर':'Retired Teacher','प्राध्यापक':'Professor','प्राध्यापिका':'Professor','प्रिंसिपल':'Principal','प्रधानाचार्या':'Principal','चिकित्सक':'Doctor','डेंटिस्ट':'Dentist','अभियंता':'Engineer','सॉफ्टवेयर डेवलपर':'Software Engineer','आर्किटेक्ट':'Architect','एडवोकेट':'Lawyer','अधिवक्ता':'Lawyer','जज':'Judge','सरकारी नौकरी':'Government Employee','सरकारी सेवा':'Government Employee','सरकारी नौकर':'Government Employee','प्राइवेट नौकरी':'Private Sector Employee','निजी नौकरी':'Private Sector Employee','बिज़नेस':'Business Owner','बिज़नेसमैन':'Business Owner','व्यापार':'Business Owner','व्यवसाय':'Business Owner','बैंक में नौकरी':'Bank Employee','बैंकर':'Bank Employee','खेती':'Farmer','कृषि':'Farmer','कृषक':'Farmer','हाउसवाइफ':'Homemaker','हाउस वाइफ':'Homemaker','गृहणी':'Homemaker','ग्रहणी':'Homemaker','घरेलू महिला':'Homemaker','छात्र':'Student','छात्रा':'Student','रिटायर्ड':'Retired','रिटायर':'Retired','सेवानिवृत':'Retired','लेखाकार':'Accountant','प्रबंधक':'Manager','लेखिका':'Writer','चालक':'Driver','पंडित':'Priest','सिपाही':'Police Constable','फ़ौजी':'Army','भारतीय थल सेना':'Army'},
+ degree:{'बी.डेस':'B.Des.','एम.डेस':'M.Des.','बीटेक':'B.Tech.','एमटेक':'M.Tech.','बीकॉम':'B.Com.','एमकॉम':'M.Com.','बीएससी':'B.Sc.','एमएससी':'M.Sc.','बीएड':'B.Ed.','एमएड':'M.Ed.','पीएचडी':'Ph.D.','एलएलबी':'LL.B.','दसवीं':'10th pass','दसवीं पास':'10th pass','10वीं':'10th pass','बारहवीं':'12th pass','बारहवीं पास':'12th pass','12वीं':'12th pass','इंटरमीडिएट':'12th pass'},
+ subjects:{'इंटरेक्शन डिज़ाइन':'Interaction Design','कम्युनिकेशन डिज़ाइन':'Communication Design'},
+ tongue:{'हिंदी':'Hindi','अंग्रेजी':'English'},religion:{'हिंदू':'Hindu'},marital:{'कुंवारा':'Never married','कुंवारी':'Never married','अविवाहिता':'Never married'}
+};
+const alsoWrittenEn={professions:{'house wife':'Homemaker','housewife':'Homemaker','home maker':'Homemaker','businessman':'Business Owner','business man':'Business Owner','business':'Business Owner','govt job':'Government Employee','government job':'Government Employee','govt employee':'Government Employee','private job':'Private Sector Employee','advocate':'Lawyer','farming':'Farmer','agriculture':'Farmer','govt teacher':'Government Teacher'},degree:{'phd':'Ph.D.','10th':'10th pass','12th':'12th pass'}};
+const joinedUp=text=>tokens(text).join('');
+const same=new WeakMap();
+/** Folded wording → its one listed answer. Wording that fits two answers fits neither. */
+function wordings(options,name){
+ if(!same.has(options)){
+  const map=new Map(),put=(text,o)=>{const key=joinedUp(text);if(key)map.set(key,map.has(key)&&map.get(key)!==o&&(map.get(key)?.en!==o.en)?null:o);};
+  for(const o of options){put(o.en,o);put(o.hi,o);}
+  for(const [text,en] of [...Object.entries(alsoWritten[name]||{}),...Object.entries(alsoWrittenEn[name]||{})]){const o=options.find(x=>x.en===en)||(name==='subjects'?{en,hi:text}:null);if(o)for(const way of [text,name==='subjects'?en:text])if(!map.has(joinedUp(way)))map.set(joinedUp(way),o);}
+  same.set(options,map);
+ }
+ return same.get(options);
+}
+let placeNames;
+/** A city or a state on its own, without the other half. */
+function place(text,language){
+ if(!placeNames){
+  placeNames=new Map();const put=(key,o)=>{key=joinedUp(key);if(key)placeNames.set(key,placeNames.has(key)&&placeNames.get(key)?.en!==o.en?null:o);};
+  for(const o of optionsFor('cities')){const en=o.en.split(', '),hi=o.hi.split(', ');en.forEach((name,i)=>{const one={en:name,hi:hi[i]||hi[0]};put(one.en,one);put(one.hi,one);});}
+  if(!placeNames.size){placeNames=undefined;return '';}
+ }
+ for(const [en,hi] of [['India','भारत'],['Bharat','भारत']])if([en,hi].some(n=>joinedUp(n)===joinedUp(text)))return language==='hi'?hi:'India';
+ return placeNames.get(joinedUp(text))?.[language]||'';
+}
+const money=[['लाख','lakh'],['करोड़','crore'],['हज़ार','thousand'],['प्रति वर्ष','per year'],['प्रति माह','per month'],['सालाना','per year'],['महीना','per month'],['रुपये','rupees'],['रुपए','rupees']];
+/** The same answer in the chosen language when the lists are sure of every word; otherwise ''. */
+export function sameInList(name,text,language){
+ const options=optionsFor(name),whole=options.length&&wordings(options,name).get(joinedUp(text));if(whole)return whole[language];
+ if(name==='cities'){const parts=text.split(/\s*,\s*/).filter(Boolean).map(part=>place(part,language));return parts.length&&parts.every(Boolean)?parts.join(', '):'';}
+ if(name==='income'){
+  let out=text.normalize('NFC');for(const [hi,en] of money){const [a,b]=language==='hi'?[en,hi]:[hi.normalize('NFC'),en];out=out.replaceAll(a,b);}
+  return out!==text&&!(language==='en'?/[\u0900-\u097f]/:/[a-z]/i).test(out)?out:'';
+ }
+ if(name==='degree'){
+  const parts=text.split(/\s*,\s*/).filter(Boolean);if(parts.length<2)return '';
+  const out=parts.map(part=>['degree','subjects'].map(list=>{const all=optionsFor(list);return all.length&&wordings(all,list).get(joinedUp(part))?.[language];}).find(Boolean));
+  return out.every(Boolean)?out.join(', '):'';
+ }
+ return '';
 }
 
 /** After a language change, tapped answers follow the language. Typed words are never altered. */

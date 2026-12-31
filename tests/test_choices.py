@@ -159,7 +159,8 @@ def test_parent_fills_a_hindi_biodata_mostly_by_tapping(phone):
     page.locator('#m-options').click()
     page.locator('[data-m="language"]').click()
     page.locator('[data-language-choice="en"]').click()
-    page.wait_for_function('!document.querySelector("#m-sheet").open')
+    page.locator('#language-both').click()
+    page.locator('#finish-done').click()
     s = saved(page)['sections']
     assert s['personal']['city'] == 'Jaipur, Rajasthan' and s['personal']['nativePlace'] == 'रामपुरा गाँव'
     assert s['family']['siblings'] == '1 brother (married), 2 sisters'
@@ -204,14 +205,12 @@ def test_opening_the_link_again_asks_before_reusing_saved_answers(phone):
     page.goto('about:blank')
     page.goto(page.address)
     page.locator('[data-m="start-new"]').click()
-    page.locator('#confirm-cancel').click()
-    assert saved(page)['sections']['personal']['name'] == 'प्रिया शर्मा'
-    page.locator('[data-m="start-new"]').click()
-    page.locator('#confirm-action').click()
+    page.locator('[data-m="open-saved"]', has_text='प्रिया शर्मा').wait_for()  # Kept beside the new one.
     page.locator('[data-for="son"]').click()
     assert page.locator('html').get_attribute('lang') == 'hi'
     onward.click()
     assert name.input_value() == ''
+    name.fill('आरव शर्मा')
     assert 'प्रिया' not in json.dumps(saved(page), ensure_ascii=False)
     assert page.errors == []
 
