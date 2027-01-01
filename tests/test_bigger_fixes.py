@@ -57,7 +57,7 @@ def test_six_designs_first_and_faith_only_when_shown(site):
     go(site, 9)
     assert not any('phulkari' in d for d in shown())
     site.locator('#all-designs').click()
-    assert len(shown()) == 66
+    assert len(shown()) == 100
     site.locator('[data-template="craft-jain-ahimsa"]').click()
     go(site, 7)
     go(site, 9)

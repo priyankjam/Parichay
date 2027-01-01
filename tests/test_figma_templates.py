@@ -13,7 +13,7 @@ from app.models.profile import Profile
 
 def test_catalog_artwork_and_disclosure_remain_independent():
     from app.models.collection import COLLECTION
-    assert len(TEMPLATES) == 14 + 5 + 17 + len(COLLECTION) and len({d['id'] for d in TEMPLATES}) == len(TEMPLATES)
+    assert len(TEMPLATES) == 14 + 5 + 17 + len(COLLECTION) + 34 and len({d['id'] for d in TEMPLATES}) == len(TEMPLATES)
     for design in FIGMA_DESIGNS:
         assert Path('app' + design['background']).is_file()
         profile = empty_profile(); profile['template'] = design['id']

@@ -114,10 +114,21 @@ def subtitle(document):
     return ' · '.join(p for p in parts if p and len(p) < 60)
 
 
+HONORIFICS = re.compile(r'^(?:(?:dr|mr|mrs|ms|miss|er|adv|ca|shri|smt|kum|kumari|डॉ|श्री|श्रीमती|सुश्री|कुमारी|कु)\.?\s+)+', re.I)
+
+
+def initial(name):
+    """First letter of the name for a monogram. In Hindi the letter keeps its vowel sign: नेहा gives ने."""
+    name = HONORIFICS.sub('', name.strip()).strip()
+    hindi = re.match('(?:[\u0915-\u0939]\u093c?\u094d)*[\u0904-\u0939\u0958-\u0961]\u093c?[\u093e-\u094c]?[\u0900-\u0903]?', name)
+    return hindi.group() if hindi else name[:1].upper()
+
+
 def name_size(name, page, has_photo):
     """A long name becomes a little smaller before it is allowed to wrap."""
     top, right, _, left = page['safe']
     room = 595 - left - right - (page['photo'][0] + 20 if has_photo and page.get('layout', 'side') in ('side', 'row', 'lead') else 10)
+    room = min(room, page.get('nameRoom', room))
     if page.get('layout') == 'panel':
         room = page['photo'][0]
     measure = lambda text: sum(.62 if c.isupper() else .3 if c in ' il' or not c.isalpha() else .52 for c in text) * page['name']
@@ -172,6 +183,12 @@ def build_page_html(document, *, inline_fonts=True):
     # The display fonts have no Hindi letters, so the name asks for a matching Hindi font before the plain one.
     name_fallback = f'"{hindi}",{fallback}' if hindi else fallback
     pt = lambda value: value if isinstance(value, str) else f'{value}pt'
+    if page.get('bareTop') and not doc['photos']:
+        page['safe'][0] = page['bareTop']  # Without a photo the name must still start below the artwork.
+    if page.get('bareNameRoom') and not doc['photos']:
+        page['nameRoom'] = page['bareNameRoom']
+    if layout == 'lead' and 'nameRoom' in page:
+        page['nameMeasure'] = page['nameRoom']  # A very long name wraps before it reaches the corner flowers.
     top, right, bottom, left = page['safe']
     later = page.get('next', page['safe'])
     size = name_size(doc['name'], page, bool(doc['photos']))
@@ -200,6 +217,7 @@ def build_page_html(document, *, inline_fonts=True):
         'header-gap': pt(page.get('headerGap', 0)), 'title-size': pt(page.get('titleSize', 18)),
         'body-inset': pt(page.get('bodyInset', 0)),
         'measure': pt(page['measure']) if 'measure' in page else 'none',
+        'foot-room': pt(page['footRoom']) if 'footRoom' in page else 'none',
         'next-measure': pt(page['nextMeasure']) if 'nextMeasure' in page else ('none' if 'next' in page or 'measure' not in page else pt(page['measure'])),
     }
     css += '\n.biodata-pages{' + ''.join(f'--{k}:{v};' for k, v in values.items()) + '}'
@@ -215,6 +233,7 @@ def build_page_html(document, *, inline_fonts=True):
     readable = page.get('readable', READABLE_POINTS)
     return render_template('page-document.html', doc=doc, floor=round(min(1, readable / float(page['body'])), 3), levels=levels, tight='.85 .7' if roomy else '', design=design, page=page, layout=layout, lanes=lanes, words=words,
                            subtitle=subtitle(doc) if page.get('subtitle') else '',
+                           monogram=initial(doc['name']) if page.get('monogram') else '',
                            title=title.get(doc['language']) if isinstance(title, dict) else words['heading'] if title else '',
                            background=artwork(design['id']), following=artwork(following),
                            invocation=design.get('invocation', 'श्री गणेशाय नमः' if design.get('sacred') else ''), css=css)

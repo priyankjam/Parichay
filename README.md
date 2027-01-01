@@ -2,7 +2,7 @@
 
 A free marriage biodata maker in English and Hindi. It was called Parichay until December 2026; the repository, the browser database (`parichay-local`) and the internal font names keep the old name on purpose.
 
-A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 66 document designs, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
+A Flask marriage biodata editor for India. Guest creation, locally saved drafts, English/Hindi, 100 document designs, and real PDF/JPG/PNG export. No signup, public profile URLs, profile database or analytics trackers.
 
 ## Run locally
 
@@ -81,7 +81,7 @@ The design studio requests escaped HTML and lays out fixed-ratio A4 sheets in th
 
 ### Offered designs
 
-All 66 designs made for the project are offered for the owner's review; `docs/design-inventory.md` lists each one with its number and origin. `services/page_documents.py` arranges the answers and `css/pages.css` holds the layouts. `figma.json` and `pages.json` (`page`) hold each design's safe area, type sizes and header style. A usual biodata fits one page: text grows a little to use spare room or tightens a little to stay on the sheet. A longer one continues on a quieter version of the same artwork. Add an ID to `RETIRED` in `models/catalog.py` to stop offering a design; drafts already using it still open. Rebuild artwork with `python scripts/build_page_artwork.py` and sample pictures with `python scripts/build_gallery.py` (both accept `--only id,id`).
+All 100 designs made for the project are offered for the owner's review; `docs/design-inventory.md` lists each one with its number and origin. `services/page_documents.py` arranges the answers and `css/pages.css` holds the layouts. `figma.json` and `pages.json` (`page`) hold each design's safe area, type sizes and header style. A usual biodata fits one page: text grows a little to use spare room or tightens a little to stay on the sheet. A longer one continues on a quieter version of the same artwork. Add an ID to `RETIRED` in `models/catalog.py` to stop offering a design; drafts already using it still open. Rebuild artwork with `python scripts/build_page_artwork.py` and sample pictures with `python scripts/build_gallery.py` (both accept `--only id,id`).
 
 ### Routes
 

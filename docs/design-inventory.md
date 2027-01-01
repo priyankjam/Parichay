@@ -70,6 +70,40 @@ Every distinct biodata design found in the project, its Git history, Desktop, Do
 | 64 | Floral Soft | Floral | biodata_platform_mvp page, March 2026 | `shaadi-floral-soft` |
 | 65 | Maroon & Gold | Royal | biodata_platform_mvp page, March 2026 | `shaadi-royal-maroon` |
 | 66 | Botanical Ink | Floral | biodata_platform_mvp page, March 2026 | `shaadi-botanical-ink` |
+| 67 | Warli | Regional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-warli` |
+| 68 | Bandhani | Regional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-bandhani` |
+| 69 | Ajrakh | Regional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-ajrakh` |
+| 70 | Kerala Kasavu | Regional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-kerala-kasavu` |
+| 71 | Assam Gamosa | Regional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-assam-gamosa` |
+| 72 | Marigold Toran | Floral | Mitra collection, drawn and painted for the site, January 2027 | `mitra-marigold-toran` |
+| 73 | Mogra | Floral | Mitra collection, drawn and painted for the site, January 2027 | `mitra-mogra` |
+| 74 | Aam Bahar | Floral | Mitra collection, drawn and painted for the site, January 2027 | `mitra-aam-bahar` |
+| 75 | Shiv Shakti | Devotional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-shiv-shakti` |
+| 76 | Tirupati Balaji | Devotional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-tirupati-balaji` |
+| 77 | Noor Jali | Faith | Mitra collection, drawn and painted for the site, January 2027 | `mitra-noor-jali` |
+| 78 | Mangal Kalash | Devotional | Mitra collection, drawn and painted for the site, January 2027 | `mitra-mangal-kalash` |
+| 79 | Gold Line | Simple | Mitra collection, drawn and painted for the site, January 2027 | `mitra-gold-line` |
+| 80 | Pastel Wash | Simple | Mitra collection, drawn and painted for the site, January 2027 | `mitra-pastel-wash` |
+| 81 | Jamun | Royal | Mitra collection, drawn and painted for the site, January 2027 | `mitra-jamun` |
+| 82 | Jharokha | Simple | Mitra collection, drawn and painted for the site, January 2027 | `mitra-jharokha` |
+| 83 | Monogram | Simple | Mitra collection, drawn and painted for the site, January 2027 | `mitra-monogram` |
+| 84 | Linen | Simple | Mitra collection, drawn and painted for the site, January 2027 | `mitra-linen` |
+| 85 | Madhubani | Regional | Mitra collection, painted for the site, January 2027 | `mitra-madhubani` |
+| 86 | Pattachitra | Regional | Mitra collection, painted for the site, January 2027 | `mitra-pattachitra` |
+| 87 | Kalamkari | Regional | Mitra collection, painted for the site, January 2027 | `mitra-kalamkari` |
+| 88 | Pichwai | Regional | Mitra collection, painted for the site, January 2027 | `mitra-pichwai` |
+| 89 | Chikankari | Regional | Mitra collection, painted for the site, January 2027 | `mitra-chikankari` |
+| 90 | Kashmiri Chinar | Regional | Mitra collection, painted for the site, January 2027 | `mitra-kashmiri-chinar` |
+| 91 | Tanjore | Regional | Mitra collection, painted for the site, January 2027 | `mitra-tanjore` |
+| 92 | Parijat | Floral | Mitra collection, painted for the site, January 2027 | `mitra-parijat` |
+| 93 | Gulab | Floral | Mitra collection, painted for the site, January 2027 | `mitra-gulab` |
+| 94 | Bougainvillea | Floral | Mitra collection, painted for the site, January 2027 | `mitra-bougainvillea` |
+| 95 | Palash | Floral | Mitra collection, painted for the site, January 2027 | `mitra-palash` |
+| 96 | Champa | Floral | Mitra collection, painted for the site, January 2027 | `mitra-champa` |
+| 97 | Lakshmi Kamal | Devotional | Mitra collection, painted for the site, January 2027 | `mitra-lakshmi-kamal` |
+| 98 | Radha Krishna | Devotional | Mitra collection, painted for the site, January 2027 | `mitra-radha-krishna` |
+| 99 | Parsi Gara | Faith | Mitra collection, painted for the site, January 2027 | `mitra-parsi-gara` |
+| 100 | Marble | Simple | Mitra collection, painted for the site, January 2027 | `mitra-marble` |
 
 ## Notes
 

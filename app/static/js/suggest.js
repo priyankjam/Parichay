@@ -4,6 +4,7 @@ const faiths=[
  [/muslim|islam|मुस्लिम|इस्लाम/i,['craft-nikah-nocturne']],
  [/christian|ईसाई|क्रिश्चियन/i,['craft-christian-cathedral-ivory','craft-cathedral-cross']],
  [/jain|जैन/i,['craft-jain-ahimsa']],
+ [/parsi|zoroastrian|पारसी|ज़रथुश्त/i,['mitra-parsi-gara']],
  [/ambedkar|अंबेडकर|अम्बेडकर|आंबेडकर/i,['craft-ambedkarite-blue','craft-equality-blue']],
  [/buddh|बौद्ध/i,['craft-dhamma-lotus','craft-dhamma-wheel']],
  [/hindu|हिंदू|हिन्दू/i,['figma-ganesha-ivory','craft-braj-krishna']]

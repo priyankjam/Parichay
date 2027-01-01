@@ -6,6 +6,10 @@
 :lang(en) .r-row{letter-spacing:.02em}
 .f-artwork{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .f-title{position:absolute;inset-inline:0;top:var(--title-top);margin:0;text-align:center;font:var(--title-weight) var(--title-size)/1.3 var(--title-font);color:var(--title-ink)}
+/* A long name breaks into two even lines. */
+.layout-center h1{text-wrap:balance}
+/* The person's first letter, centred in the painted ring. */
+.f-monogram{position:absolute;left:0;right:0;top:28pt;height:60pt;display:flex;align-items:center;justify-content:center;margin:0;font:var(--name-weight) 34pt/1 var(--name-font);color:var(--accent)}
 h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(--name-font);color:var(--header-ink);overflow-wrap:anywhere}
 .f-subtitle{margin:4pt 0 0;font-size:12pt;line-height:1.35;color:var(--subtitle-ink);overflow-wrap:anywhere}.f-greeting{margin:0 0 4pt;font-size:15pt;line-height:1.4;color:var(--header-ink)}
 .r-body{position:relative;flex:1;min-height:0}.first-page .r-body{margin-left:var(--body-inset)}
@@ -26,10 +30,12 @@ h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(-
 /* Panel: a tall portrait in the dark side column. */
 .layout-panel .r-header{display:contents}.layout-panel .r-portrait{position:absolute;left:14pt;top:50pt}
 .layout-panel .f-names{position:absolute;left:14pt;top:calc(50pt + var(--photo-height) + 20pt);width:var(--photo-width)}.layout-panel.no-photo .f-names{top:50pt}
-.layout-portrait .f-names{max-width:var(--name-measure)}
+:is(.layout-portrait,.layout-lead) .f-names{max-width:var(--name-measure)}
 .is-fixed .r-header{height:var(--header-height);margin-bottom:var(--header-gap);padding-bottom:0}.is-fixed.has-bare.no-photo .r-header{height:var(--header-bare);justify-content:flex-end}
 
 .r-section{max-width:var(--measure);margin:0 0 calc(15pt*var(--fit)*var(--tight))}.r-section:last-child{margin-bottom:0}.continuation .r-section{max-width:var(--next-measure)}
+/* The last sections stay clear of artwork in the lower right corner. */
+.first-page .r-section:is([data-section=about],[data-section=contact]) .r-groups{max-width:var(--foot-room)}
 .r-section h2{margin:0 0 calc(var(--row-gap)*var(--fit)*var(--tight)*.8);font:var(--heading-weight) calc(var(--heading-size)*(.4 + .6*var(--fit)))/1.3 var(--heading-font);color:var(--accent);overflow-wrap:anywhere;break-after:avoid}
 /* On the Figma pages the name itself introduces the first group. */
 .r-section h2.f-quiet:not(:has(.r-continued)){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

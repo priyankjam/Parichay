@@ -116,9 +116,9 @@ def test_design_list_opens_filters_and_previews(app, step, phone):
         page.goto(f'http://127.0.0.1:{server.server_port}/create?lang=hi#{step}')
         expect(page.locator('.design-card')).to_have_count(6)
         page.locator('#all-designs').click()
-        expect(page.locator('.design-card')).to_have_count(66)
+        expect(page.locator('.design-card')).to_have_count(100)
         page.locator('[data-design-filter="devotional"]').click()
-        expect(page.locator('.design-card')).to_have_count(7)
+        expect(page.locator('.design-card')).to_have_count(12)
         page.locator('[data-template="figma-ganesha-rose"]').click()
         expect(page.locator('[data-template="figma-ganesha-rose"]')).to_have_attribute('aria-pressed', 'true')
         assert errors == []

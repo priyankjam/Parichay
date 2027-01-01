@@ -12,12 +12,17 @@ import sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'scripts'))
 from dotenv import dotenv_values
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
+from drawn_artwork import drawings
+from painted_artwork import paintings
+
 W, H = 595, 842
 MASTERS = ROOT / 'artwork-masters/collection-v1'
+PIECES = ROOT / 'artwork-masters/mitra-v1'
 OUT = ROOT / 'app/static/artwork/templates'
 FONTS = ROOT / 'app/static/fonts'
 _cache = {}
@@ -33,7 +38,8 @@ def master(name, crop=None):
     """The illustration without its empty margins; `crop` is a fraction box of it."""
     key = name, crop
     if key not in _cache:
-        im = Image.open(MASTERS / f'{name}.png').convert('RGBA')
+        folder = MASTERS if (MASTERS / f'{name}.png').exists() else PIECES
+        im = Image.open(folder / f'{name}.png').convert('RGBA')
         im = im.crop(im.getchannel('A').point(lambda a: 255 if a > 12 else 0).getbbox())
         if crop:
             im = im.crop(tuple(round(v * (im.width if i % 2 == 0 else im.height)) for i, v in enumerate(crop)))
@@ -274,6 +280,8 @@ def designs():
     d['shaadi-royal-maroon'] = ('#6b1020', royal + art('alpana-ornament', 250, 36, 95, css='filter:sepia(1) saturate(1.4) brightness(1.75) hue-rotate(5deg)') + art('alpana-ornament', 330, 590, 340, op=.10, css='filter:sepia(1) brightness(2)'), royal)
     ink = 'filter:grayscale(1) contrast(1.25);mix-blend-mode:multiply'
     d['shaadi-botanical-ink'] = ('#fbf9f4', art('sage-branch', 392, 480, h=360, rot=-6, css=ink) + art('sage-branch', -48, -78, h=230, rot=140, css=ink) + frame(16, '#4a4f4a', .8), art('sage-branch', 446, 600, h=232, rot=-6, css=ink) + frame(16, '#4a4f4a', .8))
+    d.update(drawings(art))
+    d.update(paintings(art))
     return d
 
 
