@@ -7,6 +7,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+import tempfile
 import threading
 import zipfile
 from flask import current_app, render_template
@@ -100,21 +101,23 @@ def export_document(document, kind):
         worker = Path(__file__).with_name('render_worker.py')
         job = json.dumps(dict(html=html, executable=current_app.config['CHROMIUM_EXECUTABLE'],
                               sandbox=current_app.config.get('CHROMIUM_SANDBOX', True)))
-        try:
-            process = subprocess.Popen([worker_python(), str(worker)], stdin=subprocess.PIPE,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                                       start_new_session=True)
-            output, stderr = process.communicate(job.encode(), timeout=current_app.config['EXPORT_TIMEOUT_SECONDS'])
-        except OSError:
-            raise ExportError('renderer_worker_start') from None
-        except subprocess.TimeoutExpired:
-            # Terminate the browser descendants too, not just the Python wrapper.
-            if os.name == 'posix':
-                os.killpg(process.pid, signal.SIGKILL)
-            else:
-                process.kill()
-            process.communicate()
-            raise ExportError('timeout') from None
+        # The browser's working folder is ours, so it goes even when a stuck job had to be killed.
+        with tempfile.TemporaryDirectory(prefix='biodata-job-', ignore_cleanup_errors=True) as folder:
+            try:
+                process = subprocess.Popen([worker_python(), str(worker)], stdin=subprocess.PIPE,
+                                           stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                                           start_new_session=True, env={**os.environ, 'TMPDIR': folder})
+                output, stderr = process.communicate(job.encode(), timeout=current_app.config['EXPORT_TIMEOUT_SECONDS'])
+            except OSError:
+                raise ExportError('renderer_worker_start') from None
+            except subprocess.TimeoutExpired:
+                # Terminate the browser descendants too, not just the Python wrapper.
+                if os.name == 'posix':
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
+                process.communicate()
+                raise ExportError('timeout') from None
         if process.returncode or not output.startswith(b'%PDF'):
             raise ExportError(renderer_failure(stderr))
         pdf = output

@@ -78,3 +78,110 @@ def test_preview_with_explicit_host_sandbox_opt_out(app):
     assert result['pageCount'] >= 1
     assert len(result['pages']) == result['pageCount']
     assert result['pdf'].startswith('JVBER')
+
+
+def _browser(app):
+    from app.services.render_worker import launch_options
+    return launch_options(dict(executable=app.config['CHROMIUM_EXECUTABLE'], sandbox=app.config['CHROMIUM_SANDBOX']))
+
+
+def _sample_html(app, extra=''):
+    from app.models.catalog import demo_profile
+    from app.models.profile import Profile
+    with app.test_request_context():
+        html = rendering.build_document_html(Profile.parse(demo_profile()).document())
+    return html.replace('</body>', extra + '</body>')
+
+
+@pytest.mark.skipif(os.getenv('RUN_EXPORT_TESTS') != '1' or not os.getenv('CHROMIUM_EXECUTABLE'), reason='Real Chromium')
+def test_direct_browser_refuses_network_and_page_scripts(app):
+    """A document can neither call out nor run its own code."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import pypdfium2 as pdfium
+    from app.services.render_worker import print_directly
+    asked = []
+
+    class Listener(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+    server = HTTPServer(('127.0.0.1', 0), Listener)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    address = f'http://127.0.0.1:{server.server_port}'
+    try:
+        pdf = print_directly(_sample_html(app, f'<img src="{address}/picture"><link rel="stylesheet" href="{address}/style">'
+                                          f'<iframe src="{address}/frame"></iframe>'
+                                          f'<script>document.body.textContent="SCRIPT RAN";fetch("{address}/script")</script>'),
+                             _browser(app))
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert asked == []
+    with pdfium.PdfDocument(pdf) as source:
+        assert 'SCRIPT RAN' not in ''.join(page.get_textpage().get_text_range() for page in source)
+
+
+@pytest.mark.skipif(os.getenv('RUN_EXPORT_TESTS') != '1' or not os.getenv('CHROMIUM_EXECUTABLE'), reason='Real Chromium')
+def test_direct_and_playwright_exports_look_the_same(app):
+    import pypdfium2 as pdfium
+    from app.services.render_worker import print_directly, print_with_playwright
+    html, pictures = _sample_html(app), []
+    for export in (print_directly, print_with_playwright):
+        with pdfium.PdfDocument(export(html, _browser(app))) as source:
+            pictures.append([page.render(scale=1).to_pil().convert('RGB').tobytes() for page in source])
+    assert pictures[0] == pictures[1]
+
+
+def test_missing_browser_is_named_without_content():
+    import subprocess, sys
+    from app.services import render_worker
+    job = json.dumps(dict(html='<p>Private</p>', executable='/no/such/browser')).encode()
+    done = subprocess.run([sys.executable, render_worker.__file__], input=job, capture_output=True)
+    assert done.returncode and rendering.renderer_failure(done.stderr) == 'browser_missing'
+    assert b'Private' not in done.stderr
+
+
+def test_profile_photo_is_cut_to_its_frame_before_the_browser_sees_it():
+    """Same cut as pages.css: centred across, a quarter of the way down."""
+    import base64, io
+    from PIL import Image
+    from app.services.page_documents import framed_photo
+
+    def uri(image):
+        out = io.BytesIO()
+        image.save(out, format='PNG')
+        return 'data:image/png;base64,' + base64.b64encode(out.getvalue()).decode()
+    tall = Image.new('RGB', (200, 600), 'red')
+    tall.paste('blue', (0, 100, 200, 300))  # (600 - 200) * .25 = 100 from the top.
+    wide = Image.new('RGB', (600, 200), 'red')
+    wide.paste('blue', (200, 0, 400, 200))
+    for picture in (tall, wide):
+        with Image.open(io.BytesIO(base64.b64decode(framed_photo(uri(picture), 90, 90).split(',')[1]))) as cut:
+            assert cut.size == (200, 200) and cut.format == 'JPEG'
+            assert all(cut.getpixel(spot)[2] > 200 for spot in ((5, 5), (194, 194), (100, 100)))
+    with Image.open(io.BytesIO(base64.b64decode(framed_photo(uri(Image.new('RGB', (1600, 1600))), 90, 110).split(',')[1]))) as cut:
+        assert max(cut.size) == 1000
+
+
+@pytest.mark.skipif(os.getenv('RUN_EXPORT_TESTS') != '1' or not os.getenv('CHROMIUM_EXECUTABLE'), reason='Real Chromium')
+@pytest.mark.parametrize('seconds', [30, .6])
+def test_nothing_is_left_on_disk_after_an_export(app, monkeypatch, tmp_path, seconds):
+    from app.models.catalog import demo_profile
+    from app.models.profile import Profile
+    monkeypatch.setattr(rendering.tempfile, 'tempdir', str(tmp_path))
+    app.config['EXPORT_TIMEOUT_SECONDS'] = seconds
+    with app.test_request_context():
+        document = Profile.parse(demo_profile()).document()
+        if seconds > 1:
+            assert rendering.export_document(document, 'pdf')[0].startswith(b'%PDF')
+        else:
+            monkeypatch.setattr(rendering, 'build_document_html', lambda doc: '<p>' + 'x ' * 3_000_000)
+            with pytest.raises(rendering.ExportError) as caught:
+                rendering.export_document(document, 'pdf')
+            assert caught.value.code == 'timeout'
+    assert list(tmp_path.iterdir()) == []

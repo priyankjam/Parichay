@@ -4,12 +4,14 @@ The layout follows the owner's Figma pages. Sizes are in points because those
 frames are A4 at 595 units wide.
 """
 import base64
+import io
 import re
 from copy import deepcopy
 from functools import lru_cache
 from pathlib import Path
 
 from flask import current_app, render_template, url_for
+from PIL import Image
 
 from app.models.designs import FONT_FILES, find_design
 from app.services.collection import SCRIPT_FONTS, file_uri
@@ -143,6 +145,26 @@ def artwork_url(stem):
     return url_for('static', filename=name, v=int((Path(current_app.static_folder) / name).stat().st_mtime))
 
 
+def framed_photo(uri, width, height):
+    """The profile photo cut to its frame, exactly where pages.css would cut it.
+
+    The hosting server's older Chromium saves a photo it has to cut without compression,
+    which makes the PDF several times larger and slower to send.
+    """
+    with Image.open(io.BytesIO(base64.b64decode(uri.split(',', 1)[1]))) as source:
+        scale = min(source.width / width, source.height / height)
+        across, down = width * scale, height * scale
+        left, top = max(0, source.width - across) / 2, max(0, source.height - down) * .25
+        box = left, top, min(source.width, left + across), min(source.height, top + down)
+        # Ample for print: 1000 pixels on a side of about 4 cm.
+        shrink = min(1, 1000 / max(across, down))
+        size = max(1, round(across * shrink)), max(1, round(down * shrink))
+        photo = source.convert('RGB').resize(size, Image.Resampling.LANCZOS, box=box)
+    out = io.BytesIO()
+    photo.save(out, format='JPEG', quality=92, subsampling=0)
+    return 'data:image/jpeg;base64,' + base64.b64encode(out.getvalue()).decode('ascii')
+
+
 def build_page_html(document, *, inline_fonts=True):
     """`inline_fonts` embeds every asset for the isolated PDF browser; previews link to them."""
     doc = deepcopy(document)
@@ -220,6 +242,10 @@ def build_page_html(document, *, inline_fonts=True):
         'foot-room': pt(page['footRoom']) if 'footRoom' in page else 'none',
         'next-measure': pt(page['nextMeasure']) if 'nextMeasure' in page else ('none' if 'next' in page or 'measure' not in page else pt(page['measure'])),
     }
+    if inline_fonts and doc['photos']:
+        border = 2 * page.get('photoLineWidth', 1)
+        doc['photos'] = [framed_photo(doc['photos'][0], page['photo'][0] - border, page['photo'][1] - border), *doc['photos'][1:]]
+        css += '\n.r-portrait img{object-fit:fill}'
     css += '\n.biodata-pages{' + ''.join(f'--{k}:{v};' for k, v in values.items()) + '}'
     folder = root / 'artwork/templates'
     following = f"{design['id']}-next" if (folder / f"{design['id']}-next.webp").exists() else design['id']

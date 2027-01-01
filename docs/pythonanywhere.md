@@ -101,6 +101,14 @@ The default remains enabled on all hosts; only the exact environment value
 `false` disables it. Profile data cannot change this setting, and failed launches
 never automatically retry without a sandbox.
 
+With `CHROMIUM_EXECUTABLE` set, the worker talks to Chromium directly over a private
+pipe instead of starting Playwright's helper program, which saves several seconds per
+download here. Without it, Playwright's own Chromium is used. Both draw the same PDF.
+
+The worker file is read afresh for every download, so a `git pull` changes live
+downloads before any reload. Try a new worker first: `git fetch`, export
+`origin/main` to a temporary folder with `git archive`, and render a sample there.
+
 The worker uses the explicit virtualenv interpreter above, avoiding the embedded
 uWSGI executable. Renderer errors are logged as safe
 categories such as `browser_missing`, `renderer_dependency`, or
