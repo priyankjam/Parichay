@@ -32,7 +32,7 @@
       }
     ],
     "paper": "#fcfcfc",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "border": "#89a6a0",
     "center": true,
@@ -51,22 +51,40 @@
       "safe": [
         62,
         46,
-        122,
+        58,
         64
       ],
       "name": 36,
       "nameWeight": 700,
-      "heading": 18,
-      "body": 13,
-      "bodyWeight": 700,
-      "gap": 8,
+      "heading": 19,
+      "body": 13.5,
+      "bodyWeight": 400,
+      "gap": 6.5,
       "photo": [
         139,
         186
       ],
       "photoLine": "#c99a4b",
       "measure": 440,
-      "runningGap": 36
+      "runningGap": 36,
+      "labelWeight": 600,
+      "label": "#43352a",
+      "accent": "#8a5216",
+      "headingWeight": 700,
+      "sectionGap": 20,
+      "readable": 12,
+      "levels": true,
+      "labelWidth": 142,
+      "hi": {
+        "labelWidth": 104,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400,
+        "name": 40
+      },
+      "last": [
+        "about",
+        "contact"
+      ]
     }
   },
   {
@@ -102,7 +120,7 @@
       }
     ],
     "paper": "#fcfcfc",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "border": "#a5b3e3",
     "center": true,
@@ -128,15 +146,35 @@
       "nameWeight": 700,
       "heading": 18,
       "body": 13,
-      "bodyWeight": 700,
-      "gap": 8,
+      "bodyWeight": 400,
+      "gap": 6,
       "photo": [
         139,
         186
       ],
       "photoLine": "#c99a4b",
       "measure": 440,
-      "runningGap": 36
+      "runningGap": 36,
+      "headingWeight": 700,
+      "labelWeight": 600,
+      "label": "#3c2a16",
+      "accent": "#89551c",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400,
+        "gap": 5,
+        "sectionGap": 15
+      }
     }
   },
   {
@@ -172,7 +210,7 @@
       }
     ],
     "paper": "#fcfcfc",
-    "body": "Poppins",
+    "body": "Figtree",
     "heading": "Poppins",
     "family": "Floral",
     "caption": "Original floral artwork from your Figma collection",
@@ -198,13 +236,31 @@
       "heading": 22,
       "headingWeight": 600,
       "body": 13,
-      "gap": 9.5,
+      "gap": 6,
       "photo": [
         149,
         198
       ],
       "photoLine": "#7fa3dc",
-      "measure": 440
+      "measure": 412,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#242442",
+      "accent": "#19197d",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -281,13 +337,32 @@
       "nameWeight": 600,
       "heading": 20,
       "body": 13,
-      "gap": 10,
+      "gap": 6,
       "photo": [
         149,
         198
       ],
       "photoLine": "#7fa3dc",
-      "measure": 440
+      "measure": 412,
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#4c3a26",
+      "accent": "#89551c",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -326,11 +401,30 @@
       "name": 32,
       "heading": 20,
       "body": 13,
-      "gap": 10,
+      "gap": 6,
       "photo": [
         149,
         198
-      ]
+      ],
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -401,11 +495,30 @@
       "name": 32,
       "heading": 20,
       "body": 13,
-      "gap": 10,
+      "gap": 6,
       "photo": [
         149,
         198
-      ]
+      ],
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -507,11 +620,30 @@
       "name": 32,
       "heading": 20,
       "body": 13,
-      "gap": 10,
+      "gap": 6,
       "photo": [
         149,
         198
-      ]
+      ],
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -587,12 +719,31 @@
       "name": 32,
       "heading": 20,
       "body": 13,
-      "gap": 10,
+      "gap": 6,
       "photo": [
         149,
         198
       ],
-      "measure": 385
+      "measure": 385,
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -656,11 +807,30 @@
       "name": 32,
       "heading": 20,
       "body": 13,
-      "gap": 9,
+      "gap": 6,
       "photo": [
         149,
         198
-      ]
+      ],
+      "headingWeight": 700,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -713,7 +883,7 @@
     ],
     "paper": "#fcfcfc",
     "body": "Figtree",
-    "heading": "Tiro Sanskrit",
+    "heading": "DM Serif",
     "center": true,
     "nameFont": "Merriweather",
     "italic": true,
@@ -739,13 +909,31 @@
       "heading": 20,
       "headingWeight": 400,
       "body": 13,
-      "gap": 8,
+      "gap": 6,
       "photo": [
         139,
         186
       ],
       "nameGap": 34,
-      "runningGap": 60
+      "runningGap": 60,
+      "bodyWeight": 400,
+      "labelWeight": 600,
+      "label": "#324360",
+      "accent": "#41567a",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 600,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -797,7 +985,7 @@
       }
     ],
     "paper": "#fcfcfc",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "sacred": true,
     "family": "Ganesha",
@@ -809,20 +997,38 @@
       "safe": [
         152,
         60,
-        66,
-        64
+        84,
+        78
       ],
       "name": 22,
       "nameWeight": 700,
       "heading": 18,
       "body": 13,
-      "bodyWeight": 700,
-      "gap": 8,
+      "bodyWeight": 400,
+      "gap": 6,
       "photo": [
         139,
         186
       ],
-      "photoLine": "#c99a4b"
+      "photoLine": "#c99a4b",
+      "headingWeight": 700,
+      "labelWeight": 600,
+      "label": "#3c2a16",
+      "accent": "#89551c",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -906,7 +1112,7 @@
       }
     ],
     "paper": "#fcfcfc",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "nameFont": "Tiro Sanskrit",
     "sacred": true,
@@ -926,15 +1132,35 @@
       "nameWeight": 400,
       "heading": 18,
       "body": 13,
-      "bodyWeight": 700,
-      "gap": 7,
+      "bodyWeight": 400,
+      "gap": 6,
       "photo": [
         137,
         182
       ],
       "photoLine": "#c98f74",
       "photoRadius": 10,
-      "measure": 430
+      "measure": 430,
+      "headingWeight": 700,
+      "labelWeight": 600,
+      "label": "#4e4138",
+      "accent": "#7c5943",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400,
+        "gap": 5,
+        "sectionGap": 15
+      }
     }
   },
   {
@@ -986,7 +1212,7 @@
       }
     ],
     "paper": "#36090c",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "nameFont": "Tiro Sanskrit",
     "sacred": true,
@@ -1006,7 +1232,7 @@
       "name": 30,
       "nameWeight": 400,
       "heading": 17,
-      "headingWeight": 400,
+      "headingWeight": 700,
       "body": 13,
       "bodyWeight": 400,
       "gap": 6,
@@ -1017,7 +1243,24 @@
       "photoLine": "#d29464",
       "photoLineWidth": 2,
       "photoRing": true,
-      "photoRadius": 12
+      "photoRadius": 12,
+      "labelWeight": 600,
+      "label": "#efc591",
+      "accent": "#d29464",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   },
   {
@@ -1053,7 +1296,7 @@
       }
     ],
     "paper": "#36090c",
-    "body": "Inria Sans",
+    "body": "Figtree",
     "heading": "Inria Sans",
     "nameFont": "Tiro Sanskrit",
     "sacred": true,
@@ -1073,7 +1316,7 @@
       "name": 30,
       "nameWeight": 400,
       "heading": 17,
-      "headingWeight": 400,
+      "headingWeight": 700,
       "body": 13,
       "bodyWeight": 400,
       "gap": 6,
@@ -1084,7 +1327,24 @@
       "photoLine": "#e0a45c",
       "photoLineWidth": 2,
       "photoRing": true,
-      "photoRadius": 5
+      "photoRadius": 5,
+      "labelWeight": 600,
+      "label": "#efc591",
+      "accent": "#d29464",
+      "sectionGap": 18,
+      "readable": 12,
+      "levels": true,
+      "last": [
+        "about",
+        "contact"
+      ],
+      "labelWidth": 136,
+      "hi": {
+        "labelWidth": 101,
+        "headingWeight": 700,
+        "hindiFont": "Tiro Sanskrit",
+        "nameWeight": 400
+      }
     }
   }
 ]

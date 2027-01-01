@@ -45,7 +45,7 @@ def sample(gender, language):
 
 
 def render(designs):
-    out = ROOT / 'app/static/artwork/design-gallery-v2'
+    out = ROOT / 'app/static/artwork/design-gallery-v3'
     out.mkdir(exist_ok=True)
     app = create_app({'TESTING': True, 'RATELIMIT_ENABLED': False})
     paginator = (ROOT / 'app/static/js/repaired-paginator.js').read_text()

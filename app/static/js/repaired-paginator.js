@@ -26,6 +26,10 @@ window.paginateDocument = (targetDocument) => {
      const line=parseFloat(getComputedStyle(label).lineHeight);
      if(label.getBoundingClientRect().height>line*2+.5)label.closest('.r-row').classList.add('prose');
     }
+    // An email or phone number is never broken in half: it takes the line below its label.
+    if(root.classList.contains('text-levels'))for(const value of section.querySelectorAll('[data-key="email"] .r-value,[data-key="phone"] .r-value')){
+     if(value.getBoundingClientRect().height>parseFloat(getComputedStyle(value).lineHeight)*1.5)value.closest('.r-row').classList.add('stacked');
+    }
     if(fits(section)){queue.shift();progressed=true;continue;}
     section.remove();if(limit-host.getBoundingClientRect().bottom<45)break;
     if(section.classList.contains('r-gallery'))break;
@@ -87,7 +91,8 @@ window.paginateDocument = (targetDocument) => {
  const floor=Number(root.dataset.floor)||0,smaller=steps.slice(1).map(Number),allowed=[...smaller.filter(step=>step>floor),...(floor&&floor<1?[floor]:[])];
  const attempt=(fit,tight)=>{operations=0;root.style.setProperty('--fit',fit);root.style.setProperty('--tight',tight);pages=run(1);return pages.length===1;};
  // Close the gaps before touching the text; never go below the readable floor.
- const squeeze=sizes=>[.8,.6,.45].some(tight=>attempt(1,tight))||sizes.some(fit=>attempt(fit,.45));
+ const gaps=(root.dataset.tight||'.8 .6 .45').split(' ').map(Number),closest=gaps[gaps.length-1];
+ const squeeze=sizes=>gaps.some(tight=>attempt(1,tight))||sizes.some(fit=>attempt(fit,closest));
  let enlarged=false;
  if(steps.length&&pages.length>1&&!squeeze(allowed)){
   // Say so when the second page is only there to keep the text large.
@@ -110,6 +115,10 @@ window.paginateDocument = (targetDocument) => {
   let lastRatio=1;
   // A design may ask for a fuller first page than the default balance gives.
   const minFill=Number(root.dataset.minFill)||0;
+  // The roomier designs also keep sections whole and the first page the fuller one.
+  const whole=root.classList.contains('text-levels'),splits=()=>root.querySelectorAll('.r-page .r-continued').length;
+  const used=page=>Math.max(0,...[...page.querySelectorAll('.r-section')].map(s=>s.getBoundingClientRect().bottom))-page.querySelector('.r-body').getBoundingClientRect().top;
+  const before=splits();
   for(const ratio of [.90,.82,.74,.66].filter(r=>r>=minFill)){
    operations=0;let candidate;
    try{candidate=run(ratio);}catch(error){
@@ -118,7 +127,7 @@ window.paginateDocument = (targetDocument) => {
     if(!/cannot fit|exceeds 20 pages/.test(error.message))throw error;
     operations=0;pages=run(lastRatio);break;
    }
-   if(candidate.length>natural){operations=0;pages=run(lastRatio);break;}
+   if(candidate.length>natural||whole&&(splits()>before||used(candidate[0])<used(candidate[candidate.length-1]))){operations=0;pages=run(lastRatio);break;}
    pages=candidate;lastRatio=ratio;
   }
  }

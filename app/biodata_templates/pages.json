@@ -22,17 +22,34 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "row",
    "subtitle": true,
    "headings": "rule",
    "rule": "#b9c6c2",
-   "label": "#5f6d69",
+   "label": "#293735",
    "nameGap": 20,
    "photoLine": "#d5ddda",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#2f4945",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 143,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -57,9 +74,9 @@
     136
    ],
    "name": 33,
-   "heading": 14,
-   "body": 12.5,
-   "gap": 8,
+   "heading": 15.5,
+   "body": 13,
+   "gap": 6,
    "nameWeight": 700,
    "layout": "row",
    "headerFixed": true,
@@ -75,13 +92,28 @@
    "photoRadius": "50%",
    "photoLine": "#ffffff",
    "photoLineWidth": 4,
-   "label": "#5a6b7d",
+   "label": "#2a3a4c",
    "next": [
     44,
     44,
     40,
     44
-   ]
+   ],
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#344e6a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 143,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700
+   }
   }
  },
  {
@@ -107,15 +139,32 @@
    ],
    "name": 38,
    "heading": 19,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": "70pt 70pt 0 0",
    "photoLine": "#a95739",
    "headings": "side",
    "rule": "#e0a98e",
-   "label": "#7d5a4b",
+   "label": "#5d3829",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#914b31",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -126,8 +175,8 @@
   "color": "#763c43",
   "ink": "#3a2528",
   "paper": "#fffaf3",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     52,
@@ -141,18 +190,36 @@
    ],
    "name": 34,
    "heading": 18,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "headings": "center",
    "rule": "#c79a9f",
    "photoLine": "#8a4a50",
    "photoRing": true,
    "nameGap": 14,
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#4c2c30",
+   "accent": "#763c43",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "ivory",
@@ -167,31 +234,49 @@
   "nameFont": "DM Serif",
   "page": {
    "safe": [
-    56,
-    50,
     46,
-    50
+    54,
+    46,
+    54
    ],
    "photo": [
-    138,
-    180
+    112,
+    142
    ],
    "name": 38,
-   "heading": 13,
-   "body": 11.5,
-   "gap": 12,
+   "heading": 15,
+   "body": 13,
+   "gap": 6,
    "layout": "row",
-   "split": true,
+   "split": false,
    "subtitle": true,
    "headings": "caps",
    "rule": "#cdbb92",
    "career": true,
    "photoLine": "#b59f70",
-   "label": "#7d7056",
-   "labelWidth": 92,
+   "label": "#483f2d",
+   "labelWidth": 143,
    "grow": false,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#6b5c3f",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "nameGap": 14,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400,
+    "heading": 18
+   }
   }
  },
  {
@@ -206,30 +291,47 @@
   "heading": "DM Serif",
   "page": {
    "safe": [
-    52,
-    44,
-    46,
-    58
+    40,
+    48,
+    42,
+    60
    ],
    "photo": [
-    140,
-    184
+    112,
+    142
    ],
    "name": 42,
    "heading": 20,
-   "body": 11.5,
-   "gap": 12,
+   "body": 13,
+   "gap": 6,
    "layout": "row",
    "subtitle": true,
-   "split": true,
+   "split": false,
    "career": true,
    "headings": "rule",
    "rule": "#c9aab6",
-   "label": "#75616b",
-   "labelWidth": 92,
+   "label": "#3c2531",
+   "labelWidth": 143,
    "grow": false,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#6a2945",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "nameGap": 14,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -254,17 +356,31 @@
     196
    ],
    "name": 42,
-   "heading": 13,
-   "body": 12.5,
-   "gap": 8,
+   "heading": 14.5,
+   "body": 13,
+   "gap": 6,
    "nameWeight": 700,
    "layout": "lead",
    "subtitle": true,
    "career": true,
    "headings": "rail",
    "rule": "#242629",
-   "label": "#666c70",
-   "labelWidth": 104
+   "label": "#292b2e",
+   "labelWidth": 143,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#242629",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700
+   }
   }
  },
  {
@@ -290,12 +406,12 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": 12,
    "photoLine": "#9db09f",
    "measure": 350,
-   "labelWidth": 108,
+   "labelWidth": 136,
    "next": [
     74,
     46,
@@ -303,9 +419,25 @@
     70
    ],
    "nextMeasure": 400,
-   "label": "#5d6f5f",
+   "label": "#364338",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#4c644f",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -320,23 +452,23 @@
   "heading": "DM Serif",
   "page": {
    "safe": [
-    62,
-    66,
-    46,
-    66
+    50,
+    68,
+    54,
+    68
    ],
    "photo": [
-    124,
-    150
+    104,
+    122
    ],
-   "name": 36,
+   "name": 32,
    "heading": 18,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 5.5,
    "layout": "portrait",
    "headerFixed": true,
-   "headerHeight": 218,
-   "photoRadius": "62pt 62pt 0 0",
+   "headerHeight": 184,
+   "photoRadius": "52pt 52pt 0 0",
    "photoLine": "#b5603f",
    "headings": "center",
    "rule": "#dba88f",
@@ -347,7 +479,26 @@
     56
    ],
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#5a3124",
+   "accent": "#93432a",
+   "sectionGap": 17,
+   "readable": 12,
+   "levels": true,
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 102,
+    "hindiFont": "Tiro Sanskrit",
+    "headingWeight": 600,
+    "name": 34
+   },
+   "headerGap": 10,
+   "last": [
+    "about",
+    "contact"
+   ]
   }
  },
  {
@@ -373,8 +524,8 @@
    ],
    "name": 36,
    "heading": 18,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "photoRadius": "50%",
    "photoLine": "#a08550",
@@ -384,7 +535,25 @@
    "rule": "#bda673",
    "nameGap": 14,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#233341",
+   "accent": "#20394d",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 143,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -400,33 +569,48 @@
   "nameFont": "DM Serif",
   "page": {
    "safe": [
-    54,
+    44,
     50,
     46,
     50
    ],
    "photo": [
-    130,
-    130
+    112,
+    112
    ],
-   "name": 46,
-   "heading": 21,
-   "body": 12.5,
-   "gap": 8,
+   "name": 44,
+   "heading": 19,
+   "body": 13,
+   "gap": 6,
    "layout": "row",
    "subtitle": true,
    "photoRadius": "50%",
    "photoLine": "#c99a86",
    "order": [
-    "about",
     "personal"
    ],
-   "measure": 430,
-   "nextMeasure": 430,
-   "label": "#7a675c",
+   "measure": 376,
+   "nextMeasure": 455,
+   "label": "#473a32",
    "headerInk": "#2d2925",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#8b4636",
+   "sectionGap": 19,
+   "readable": 12,
+   "levels": true,
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 100,
+    "hindiFont": "Tiro Sanskrit",
+    "headingWeight": 600
+   },
+   "last": [
+    "about",
+    "contact"
+   ]
   }
  },
  {
@@ -437,8 +621,8 @@
   "color": "#a8431a",
   "ink": "#4a3022",
   "paper": "#fdf7ec",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     84,
@@ -452,16 +636,34 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#c8602f",
    "photoLineWidth": 2,
    "nameGap": 24,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#64351f",
+   "accent": "#a14019",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-bengal-alpana",
@@ -471,8 +673,8 @@
   "color": "#a8322f",
   "ink": "#3a2623",
   "paper": "#fdfaf3",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     140,
@@ -486,10 +688,10 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": 8,
    "photoLine": "#a8322f",
    "photoLineWidth": 2,
@@ -501,8 +703,26 @@
     60
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#5b2a27",
+   "accent": "#a8322f",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-gujarat-patola",
@@ -527,15 +747,32 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoLine": "#af823d",
    "photoLineWidth": 2,
    "headings": "rule",
    "rule": "#d5b483",
-   "labelWidth": 122,
+   "labelWidth": 136,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#4a3442",
+   "accent": "#853d46",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -546,8 +783,8 @@
   "color": "#1f5a4c",
   "ink": "#2b3a35",
   "paper": "#fbf6ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     62,
@@ -561,14 +798,14 @@
    ],
    "name": 38,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
-   "bodyWeight": 700,
+   "body": 13,
+   "gap": 6,
+   "bodyWeight": 400,
    "photoLine": "#ad8a50",
    "photoLineWidth": 2,
    "photoRing": true,
    "measure": 352,
-   "labelWidth": 112,
+   "labelWidth": 136,
    "next": [
     62,
     56,
@@ -577,8 +814,25 @@
    ],
    "nextMeasure": 410,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#27443c",
+   "accent": "#1f5a4c",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-rajasthani-miniature",
@@ -588,8 +842,8 @@
   "color": "#9b4f4b",
   "ink": "#3f4a3a",
   "paper": "#fcf3e5",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     214,
@@ -603,23 +857,41 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
+   "body": 13,
    "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": "61pt 61pt 0 0",
    "photoLine": "#516956",
    "photoLineWidth": 2,
    "nameGap": 10,
    "next": [
-    116,
+    128,
     56,
     48,
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#493d32",
+   "accent": "#8c4744",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-braj-krishna",
@@ -629,8 +901,8 @@
   "color": "#3e6183",
   "ink": "#32414f",
   "paper": "#fbf7ec",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Shri Krishna",
   "page": {
    "safe": [
@@ -645,14 +917,14 @@
    ],
    "name": 38,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
-   "bodyWeight": 700,
+   "body": 13,
+   "gap": 6,
+   "bodyWeight": 400,
    "photoRadius": 8,
    "photoLine": "#a58a55",
    "photoLineWidth": 2,
    "measure": 350,
-   "labelWidth": 112,
+   "labelWidth": 136,
    "next": [
     60,
     54,
@@ -661,8 +933,25 @@
    ],
    "nextMeasure": 410,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#304254",
+   "accent": "#3e6183",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-braj-lotus",
@@ -678,7 +967,7 @@
    "safe": [
     60,
     48,
-    50,
+    84,
     56
    ],
    "photo": [
@@ -687,15 +976,38 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": 10,
    "photoLine": "#b27589",
-   "measure": 366,
-   "labelWidth": 112,
+   "measure": 318,
+   "labelWidth": 136,
    "nextMeasure": 400,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#304254",
+   "accent": "#3d5f80",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "next": [
+    60,
+    48,
+    84,
+    56
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -706,8 +1018,8 @@
   "color": "#9a5a1e",
   "ink": "#46301c",
   "paper": "#fdf8ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Shri Ganesha",
   "page": {
    "safe": [
@@ -722,23 +1034,41 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
+   "body": 13,
    "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#b98b3d",
    "photoLineWidth": 2,
    "photoRing": true,
    "nameGap": 10,
    "next": [
-    108,
+    122,
     58,
     46,
     60
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#59391b",
+   "accent": "#8b511b",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-ivory-saffron",
@@ -748,8 +1078,8 @@
   "color": "#b85f1b",
   "ink": "#46321f",
   "paper": "#fdf8ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     62,
@@ -763,16 +1093,34 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
-   "bodyWeight": 700,
+   "body": 13,
+   "gap": 6,
+   "bodyWeight": 400,
    "photoLine": "#d9772b",
    "photoLineWidth": 2,
    "headings": "rule",
    "rule": "#e9bd8c",
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#5c381a",
+   "accent": "#934c16",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-rama-heritage",
@@ -782,8 +1130,8 @@
   "color": "#6c4a1f",
   "ink": "#3c4431",
   "paper": "#fbf5e6",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Shri Rama",
   "page": {
    "safe": [
@@ -798,13 +1146,13 @@
    ],
    "name": 38,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
-   "bodyWeight": 700,
+   "body": 13,
+   "gap": 6,
+   "bodyWeight": 400,
    "photoLine": "#b98b3d",
    "photoLineWidth": 2,
    "measure": 345,
-   "labelWidth": 108,
+   "labelWidth": 136,
    "next": [
     58,
     52,
@@ -812,8 +1160,25 @@
     54
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#444028",
+   "accent": "#6c4a1f",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-heritage-parchment",
@@ -823,8 +1188,8 @@
   "color": "#7a4a1c",
   "ink": "#43301c",
   "paper": "#f5e8cd",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     84,
@@ -838,20 +1203,40 @@
    ],
    "name": 38,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "title": {
     "en": "Bio Data",
     "hi": "बायोडाटा"
    },
    "titleTop": 48,
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#7c5528",
    "photoLineWidth": 2,
    "photoRing": true,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "titleFamily": "Tiro Sanskrit",
+   "titleWeight": 400,
+   "labelWeight": 600,
+   "label": "#4d341a",
+   "accent": "#7a4a1c",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-sikh-phulkari",
@@ -861,8 +1246,8 @@
   "color": "#69364e",
   "ink": "#3c2731",
   "paper": "#fdf7ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     92,
@@ -876,16 +1261,34 @@
    ],
    "name": 38,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#ae873d",
    "photoLineWidth": 2,
    "nameGap": 14,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#4a2c3a",
+   "accent": "#69364e",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-phulkari-ik-onkar",
@@ -895,8 +1298,8 @@
   "color": "#69364e",
   "ink": "#3c2731",
   "paper": "#fdf7ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Ik Onkar",
   "page": {
    "safe": [
@@ -911,10 +1314,10 @@
    ],
    "name": 38,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": 8,
    "photoLine": "#ae873d",
    "photoLineWidth": 2,
@@ -926,8 +1329,26 @@
     56
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#4a2c3a",
+   "accent": "#69364e",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-phulkari-khanda",
@@ -937,8 +1358,8 @@
   "color": "#23406b",
   "ink": "#2c3344",
   "paper": "#fdf7ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Khanda",
   "page": {
    "safe": [
@@ -953,14 +1374,14 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#ae873d",
    "photoLineWidth": 2,
    "nameGap": 12,
-   "labelWidth": 116,
+   "labelWidth": 136,
    "next": [
     56,
     70,
@@ -968,8 +1389,25 @@
     72
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#293750",
+   "accent": "#23406b",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-nikah-nocturne",
@@ -979,8 +1417,8 @@
   "color": "#1f4a3a",
   "ink": "#26352e",
   "paper": "#fbf7ea",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     92,
@@ -994,18 +1432,18 @@
    ],
    "name": 31,
    "heading": 17,
-   "body": 12,
-   "gap": 5.5,
+   "body": 12.5,
+   "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 196,
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": "52pt 52pt 0 0",
    "photoLine": "#aa8c54",
    "photoLineWidth": 2,
    "headings": "center",
    "rule": "#c9b27f",
-   "labelWidth": 108,
+   "labelWidth": 131,
    "next": [
     60,
     60,
@@ -1013,8 +1451,25 @@
     60
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#243b32",
+   "accent": "#1f4a3a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 98,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-christian-cathedral-ivory",
@@ -1024,8 +1479,8 @@
   "color": "#713c4b",
   "ink": "#33403a",
   "paper": "#fcf9ef",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     108,
@@ -1039,18 +1494,18 @@
    ],
    "name": 32,
    "heading": 18,
-   "body": 12,
+   "body": 12.5,
    "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 196,
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": "54pt 54pt 0 0",
    "photoLine": "#ad9565",
    "photoLineWidth": 2,
    "headings": "center",
    "rule": "#cbb98f",
-   "labelWidth": 106,
+   "labelWidth": 131,
    "next": [
     56,
     58,
@@ -1058,8 +1513,25 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#463f3f",
+   "accent": "#713c4b",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 98,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-cathedral-cross",
@@ -1069,8 +1541,8 @@
   "color": "#713c4b",
   "ink": "#33403a",
   "paper": "#fcf9ef",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Christian cross",
   "page": {
    "safe": [
@@ -1085,14 +1557,14 @@
    ],
    "name": 31,
    "heading": 17,
-   "body": 12,
+   "body": 12.5,
    "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#ad9565",
    "photoLineWidth": 2,
    "nameGap": 22,
-   "labelWidth": 104,
+   "labelWidth": 131,
    "next": [
     54,
     58,
@@ -1100,8 +1572,28 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#463f3f",
+   "accent": "#713c4b",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 98,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400,
+    "gap": 4.5,
+    "sectionGap": 15,
+    "nameGap": 10
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-jain-ahimsa",
@@ -1111,8 +1603,8 @@
   "color": "#925037",
   "ink": "#43302a",
   "paper": "#fef9ef",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     182,
@@ -1126,23 +1618,41 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
+   "body": 13,
    "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": 14,
    "photoLine": "#c79a4e",
    "photoLineWidth": 2,
    "nameGap": 10,
    "next": [
-    110,
+    124,
     54,
     48,
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#5b3a2e",
+   "accent": "#8f4e36",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-dhamma-lotus",
@@ -1167,16 +1677,33 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": 10,
    "photoLine": "#a57b36",
    "photoLineWidth": 1.5,
    "measure": 350,
-   "labelWidth": 110,
+   "labelWidth": 136,
    "nextMeasure": 410,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#324156",
+   "accent": "#384e70",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1187,8 +1714,8 @@
   "color": "#8a6223",
   "ink": "#303b4b",
   "paper": "#fbf7ed",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Dharma wheel",
   "page": {
    "safe": [
@@ -1203,10 +1730,10 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#a57b36",
    "photoLineWidth": 2,
    "nameGap": 12,
@@ -1219,8 +1746,26 @@
    ],
    "nextMeasure": 430,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#444039",
+   "accent": "#79561f",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-ambedkarite-blue",
@@ -1246,8 +1791,8 @@
    ],
    "name": 30,
    "heading": 17,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "nameWeight": 700,
    "layout": "row",
    "headerFixed": true,
@@ -1271,7 +1816,23 @@
     44,
     44,
     44
-   ]
+   ],
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#243955",
+   "accent": "#1d4a88",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700
+   }
   }
  },
  {
@@ -1297,8 +1858,8 @@
    ],
    "name": 37,
    "heading": 17,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "nameWeight": 700,
    "photoLine": "#c9a24d",
    "photoLineWidth": 2,
@@ -1308,7 +1869,23 @@
    "order": [
     "career",
     "personal"
-   ]
+   ],
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#243955",
+   "accent": "#1d4a88",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700
+   }
   }
  },
  {
@@ -1319,8 +1896,8 @@
   "color": "#1d4a88",
   "ink": "#27323f",
   "paper": "#fbfcfe",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "invocation": "Dr. B. R. Ambedkar",
   "page": {
    "safe": [
@@ -1335,11 +1912,11 @@
    ],
    "name": 34,
    "heading": 19,
-   "body": 12.5,
+   "body": 13,
    "gap": 6,
    "greeting": "जय भीम",
    "layout": "center",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#c9a24d",
    "photoLineWidth": 2,
    "nameGap": 10,
@@ -1350,8 +1927,26 @@
     56
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#243955",
+   "accent": "#1d4a88",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "craft-equality-jai-bhim",
@@ -1376,8 +1971,8 @@
    ],
    "name": 37,
    "heading": 17,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "nameWeight": 700,
    "title": {
     "en": "जय भीम",
@@ -1393,7 +1988,23 @@
     46,
     50,
     48
-   ]
+   ],
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#243955",
+   "accent": "#1d4a88",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700
+   }
   }
  },
  {
@@ -1419,8 +2030,8 @@
    ],
    "name": 31,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 158,
@@ -1439,7 +2050,25 @@
    ],
    "rule": "#dcb5a8",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#54211e",
+   "accent": "#8b1a1a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1450,8 +2079,8 @@
   "color": "#8b1a1a",
   "ink": "#3a2010",
   "paper": "#f9f1e2",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     60,
@@ -1465,10 +2094,10 @@
    ],
    "name": 35,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoRadius": "50%",
    "photoLine": "#8b1a1a",
    "photoLineWidth": 2,
@@ -1477,8 +2106,26 @@
    "rule": "#c98f80",
    "nameGap": 12,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "labelWeight": 600,
+   "label": "#521e13",
+   "accent": "#8b1a1a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "vivah-midnight",
@@ -1503,8 +2150,8 @@
    ],
    "name": 35,
    "heading": 19,
-   "body": 12.5,
-   "gap": 6.5,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "photoRadius": "50%",
    "photoLine": "#ecd59a",
@@ -1520,7 +2167,25 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#f1e5c2",
+   "accent": "#ecd59a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1531,8 +2196,8 @@
   "color": "#e8cf8c",
   "ink": "#f1efdc",
   "paper": "#0a3828",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     98,
@@ -1546,8 +2211,8 @@
    ],
    "name": 35,
    "heading": 19,
-   "body": 12.5,
-   "gap": 6.5,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "photoRadius": "50%",
    "photoLine": "#e8cf8c",
@@ -1563,8 +2228,27 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#eee4c0",
+   "accent": "#e8cf8c",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "vivah-champagne",
@@ -1589,8 +2273,8 @@
    ],
    "name": 31,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 158,
@@ -1609,7 +2293,25 @@
    ],
    "rule": "#dfcb8c",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#514217",
+   "accent": "#7a5d07",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1635,8 +2337,8 @@
    ],
    "name": 31,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 158,
@@ -1653,7 +2355,25 @@
     44,
     54
    ],
-   "rule": "#b5c6d8"
+   "rule": "#b5c6d8",
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#273646",
+   "accent": "#28405a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 700,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1679,8 +2399,8 @@
    ],
    "name": 31,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "headerFixed": true,
    "headerHeight": 158,
@@ -1699,7 +2419,25 @@
    ],
    "rule": "#eec3b6",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#61382f",
+   "accent": "#924a3b",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1725,8 +2463,8 @@
    ],
    "name": 35,
    "heading": 19,
-   "body": 12.5,
-   "gap": 6.5,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "photoRadius": "50%",
    "photoLine": "#e2c27e",
@@ -1742,7 +2480,25 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#ecdcba",
+   "accent": "#e2c27e",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1768,8 +2524,8 @@
    ],
    "name": 36,
    "heading": 17,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "portrait",
    "subtitle": true,
    "photoRadius": "50%",
@@ -1780,13 +2536,30 @@
    "headerInk": "#111827",
    "subtitleInk": "#4b5563",
    "nameGap": 14,
-   "label": "#5b6472",
+   "label": "#1e3467",
    "headerFixed": true,
    "headerHeight": 222,
    "headerGap": 14,
    "headerBare": 158,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "accent": "#1d4ed8",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 143,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1797,8 +2570,8 @@
   "color": "#7a1022",
   "ink": "#3d0511",
   "paper": "#fdf6f0",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     116,
@@ -1812,8 +2585,8 @@
    ],
    "name": 36,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "title": {
     "en": "विवाह परिचय पत्र",
     "hi": "विवाह परिचय पत्र"
@@ -1821,7 +2594,7 @@
    "titleTop": 42,
    "titleSize": 23,
    "titleInk": "#ecd189",
-   "bodyWeight": 700,
+   "bodyWeight": 400,
    "photoLine": "#b8923a",
    "photoLineWidth": 2,
    "photoRing": true,
@@ -1834,8 +2607,28 @@
     44
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "titleFamily": "Tiro Sanskrit",
+   "titleWeight": 400,
+   "labelWeight": 600,
+   "label": "#4f0816",
+   "accent": "#7a1022",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "studio-flora",
@@ -1860,8 +2653,8 @@
    ],
    "name": 32,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "nameMeasure": 350,
    "layout": "portrait",
    "headerFixed": true,
@@ -1872,7 +2665,7 @@
    "photoLineWidth": 2,
    "photoRing": true,
    "subtitle": true,
-   "subtitleInk": "#9b5e57",
+   "subtitleInk": "#7d443e",
    "headings": "center",
    "rule": "#e2b7b0",
    "next": [
@@ -1882,7 +2675,25 @@
     56
    ],
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#2b4745",
+   "accent": "#2c6866",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1908,15 +2719,15 @@
    ],
    "name": 30,
    "heading": 18,
-   "body": 12,
-   "gap": 8,
+   "body": 12.5,
+   "gap": 6,
    "layout": "panel",
    "subtitle": true,
    "headerInk": "#ffffff",
    "subtitleInk": "#ecc866",
    "headings": "rule",
    "rule": "#daa520",
-   "labelWidth": 98,
+   "labelWidth": 138,
    "next": [
     46,
     44,
@@ -1925,7 +2736,24 @@
    ],
    "nameGap": 16,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#1b2432",
+   "accent": "#111827",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 98,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1951,8 +2779,8 @@
    ],
    "name": 37,
    "heading": 18,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "layout": "lead",
    "headerFixed": true,
    "headerHeight": 146,
@@ -1972,7 +2800,25 @@
    ],
    "nameGap": 0,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#071f3b",
+   "accent": "#003366",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 143,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -1998,12 +2844,30 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": 14,
    "photoLine": "#d8bb8c",
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#523e27",
+   "accent": "#7c5827",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -2029,14 +2893,32 @@
    ],
    "name": 40,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoRadius": 14,
    "photoLine": "#d99aa2",
    "measure": 358,
    "nextMeasure": 440,
    "headingWeight": 400,
-   "nameWeight": 400
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#59383d",
+   "accent": "#85404a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
   }
  },
  {
@@ -2047,8 +2929,8 @@
   "color": "#ecd08a",
   "ink": "#f8ecd6",
   "paper": "#6b1020",
-  "body": "Inria Sans",
-  "heading": "Tiro Sanskrit",
+  "body": "Figtree",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     142,
@@ -2062,8 +2944,8 @@
    ],
    "name": 36,
    "heading": 19,
-   "body": 12.5,
-   "gap": 7,
+   "body": 13,
+   "gap": 6,
    "layout": "center",
    "photoRadius": 10,
    "photoLine": "#cfaf4d",
@@ -2077,8 +2959,29 @@
     58
    ],
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#f4e2bb",
+   "accent": "#ecd08a",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "labelWidth": 136,
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400,
+    "gap": 5,
+    "sectionGap": 15
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  },
  {
   "id": "shaadi-botanical-ink",
@@ -2089,7 +2992,7 @@
   "ink": "#363b37",
   "paper": "#fbf9f4",
   "body": "Figtree",
-  "heading": "Tiro Sanskrit",
+  "heading": "DM Serif",
   "page": {
    "safe": [
     74,
@@ -2103,14 +3006,32 @@
    ],
    "name": 38,
    "heading": 20,
-   "body": 12.5,
-   "gap": 8,
+   "body": 13,
+   "gap": 6,
    "photoLine": "#4a4f4a",
    "measure": 346,
-   "labelWidth": 106,
+   "labelWidth": 136,
    "nextMeasure": 380,
    "headingWeight": 400,
-   "nameWeight": 400
-  }
+   "nameWeight": 400,
+   "bodyWeight": 400,
+   "labelWeight": 600,
+   "label": "#343b36",
+   "accent": "#2f3a33",
+   "sectionGap": 18,
+   "readable": 12,
+   "levels": true,
+   "last": [
+    "about",
+    "contact"
+   ],
+   "hi": {
+    "labelWidth": 101,
+    "headingWeight": 600,
+    "hindiFont": "Tiro Sanskrit",
+    "nameWeight": 400
+   }
+  },
+  "nameFont": "Tiro Sanskrit"
  }
 ]

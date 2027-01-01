@@ -5,7 +5,7 @@
 .r-page.continuation{padding:var(--next-top) var(--next-right) var(--next-bottom) var(--next-left)}
 :lang(en) .r-row{letter-spacing:.02em}
 .f-artwork{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
-.f-title{position:absolute;inset-inline:0;top:var(--title-top);margin:0;text-align:center;font:var(--heading-weight) var(--title-size)/1.3 var(--heading-font);color:var(--title-ink)}
+.f-title{position:absolute;inset-inline:0;top:var(--title-top);margin:0;text-align:center;font:var(--title-weight) var(--title-size)/1.3 var(--title-font);color:var(--title-ink)}
 h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(--name-font);color:var(--header-ink);overflow-wrap:anywhere}
 .f-subtitle{margin:4pt 0 0;font-size:12pt;line-height:1.35;color:var(--subtitle-ink);overflow-wrap:anywhere}.f-greeting{margin:0 0 4pt;font-size:15pt;line-height:1.4;color:var(--header-ink)}
 .r-body{position:relative;flex:1;min-height:0}.first-page .r-body{margin-left:var(--body-inset)}
@@ -44,7 +44,7 @@ h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(-
 .headings-side .r-section{padding-left:12pt;border-left:2pt solid var(--rule)}
 .headings-rail .r-section{display:grid;grid-template-columns:120pt minmax(0,1fr);column-gap:12pt;border-top:.8pt solid var(--rule);padding-top:calc(8pt*var(--fit)*var(--tight))}
 
-.r-row{display:grid;grid-template-columns:calc(var(--label-width)*(.4 + .6*var(--fit))) minmax(0,1fr);column-gap:16pt;align-items:baseline;margin:0 0 calc(var(--row-gap)*var(--fit)*var(--tight));break-inside:avoid}.r-row:last-child{margin-bottom:0}
+.r-row{display:grid;grid-template-columns:calc(var(--label-width)*max(.4 + .6*var(--fit),var(--fit))) minmax(0,1fr);column-gap:16pt;align-items:baseline;margin:0 0 calc(var(--row-gap)*var(--fit)*var(--tight));break-inside:avoid}.r-row:last-child{margin-bottom:0}
 .r-label,.r-value{min-width:0;overflow-wrap:anywhere}.r-label{position:relative;color:var(--label)}.r-value{white-space:pre-wrap;unicode-bidi:plaintext}
 .rows-colon .r-row:not(.prose) .r-label::after{content:':';position:absolute;top:0;right:-7pt}
 .rows-lines .r-row:not(.prose){padding-bottom:calc(var(--row-gap)*var(--fit)*var(--tight)*.5);margin-bottom:calc(var(--row-gap)*var(--fit)*var(--tight)*.5);border-bottom:.4pt solid color-mix(in srgb,var(--rule) 35%,transparent)}
@@ -54,3 +54,11 @@ h1{margin:0;font:var(--name-style) var(--name-weight) var(--name-size)/1.2 var(-
 .r-continued{font-size:.7em;font-weight:400}
 .r-footer{position:absolute;inset-inline:0;bottom:calc(var(--bottom) - 17pt);text-align:center;font-size:9pt;line-height:1.3}.continuation .r-footer{bottom:calc(var(--next-bottom) - 17pt)}.is-single .r-footer{visibility:hidden}
 .r-gallery img{display:block;max-width:100%;max-height:140mm;object-fit:contain}.r-photo-flow{clear:both;padding-top:12pt}
+
+/* Three clear levels: semibold labels, regular answers, strong headings with room above them. */
+.text-levels{line-height:1.38}
+.text-levels .r-section{margin-bottom:calc(var(--section-gap)*var(--fit)*(.45 + .55*var(--tight)))}.text-levels .r-section:last-child{margin-bottom:0}
+.text-levels .r-section h2{margin-bottom:calc(8pt*var(--fit)*(.4 + .6*var(--tight)))}
+.text-levels .r-label{font-weight:var(--label-weight)}.text-levels .r-row.prose:not(.bare) .r-label{font-weight:600}
+.text-levels .r-row.prose .r-value{line-height:1.5}
+.text-levels .r-row.stacked{display:block}.text-levels.rows-colon .r-row.stacked .r-label::after{display:none}

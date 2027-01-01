@@ -81,7 +81,8 @@ def arrange(document, page=None):
             add(s['key'], s['title'], [dict(r, prose=len(r['value']) > 160) for g in s['groups'] for r in g])
     add('contact', words['contact'], [r for g in groups.get('contact', []) for r in g])
     order = page.get('order', [])
-    sections.sort(key=lambda s: order.index(s['key']) if s['key'] in order else len(order))
+    last = page.get('last', [])
+    sections.sort(key=lambda s: order.index(s['key']) if s['key'] in order else len(order) + (1 + last.index(s['key']) if s['key'] in last else 0))
     number = 0
     for section in sections:
         for r in section['groups'][0]:
@@ -139,12 +140,17 @@ def build_page_html(document, *, inline_fonts=True):
         # Ink-saving print: the same devotional page on its ivory artwork.
         design = deepcopy(find_design('figma-ganesha-ivory'))
     page = design['page']
+    # A few designs set their text differently for Hindi, whose letters need other fonts and room.
+    page.update(page.get(doc['language'], {}))
+    design['color'] = page.get('accent', design['color'])
+    levels = page.get('levels', False)
     layout = page.get('layout', 'center' if design.get('center') else 'side')
     root = Path(current_app.static_folder)
     words = WORDS[doc['language']]
     sections = arrange(doc, page)
     lanes = split_lanes(sections) if page.get('split') else [sections]
     name = design.get('nameFont', page.get('nameFamily', design['heading']))
+    title_font = page.get('titleFamily', design['heading'])
     css = (root / 'css/pages.css').read_text()
 
     def font(filename):
@@ -152,7 +158,8 @@ def build_page_html(document, *, inline_fonts=True):
             return file_uri(str(root / 'fonts' / filename))
         browser = Path(filename).with_suffix('.woff2').name
         return url_for('static', filename='fonts/' + (browser if (root / 'fonts' / browser).exists() else filename))
-    for family in dict.fromkeys([design['body'], design['heading'], name]):
+    hindi = page.get('hindiFont')
+    for family in dict.fromkeys([design['body'], design['heading'], name, title_font, *([hindi] if hindi else [])]):
         for filename, weight, style in FONT_FILES[family]:
             css += f'\n@font-face{{font-family:"{family}";src:url("{font(filename)}");font-weight:{weight};font-style:{style}}}'
     fallback = []
@@ -162,6 +169,8 @@ def build_page_html(document, *, inline_fonts=True):
             css += f'\n@font-face{{font-family:"{family}";src:url("{font(next((root / "fonts").glob(pattern)).name)}");font-weight:100 900}}'
             fallback.append(f'"{family}"')
     fallback = ','.join(fallback + ['sans-serif'])
+    # The display fonts have no Hindi letters, so the name asks for a matching Hindi font before the plain one.
+    name_fallback = f'"{hindi}",{fallback}' if hindi else fallback
     pt = lambda value: value if isinstance(value, str) else f'{value}pt'
     top, right, bottom, left = page['safe']
     later = page.get('next', page['safe'])
@@ -171,15 +180,17 @@ def build_page_html(document, *, inline_fonts=True):
         'rule': page.get('rule', design['color']), 'tint': page.get('tint', 'transparent'),
         'header-ink': page.get('headerInk', design['color']), 'subtitle-ink': page.get('subtitleInk', page.get('headerInk', design['ink'])),
         'header-height': pt(page.get('headerHeight', 0)), 'title-top': pt(page.get('titleTop', top - 34)),
+        'title-font': f'"{title_font}",{fallback}', 'title-weight': page.get('titleWeight', page.get('headingWeight', 700)),
         'title-ink': page.get('titleInk', design['color']),
         'photo-line': page.get('photoLine', 'transparent'), 'photo-line-width': pt(page.get('photoLineWidth', 1)),
         'photo-radius': pt(page.get('photoRadius', 0)),
         'photo-ring': f".75pt solid {page['photoLine']}" if page.get('photoRing') else 'none',
-        'body-font': f'"{design["body"]}",{fallback}', 'heading-font': f'"{design["heading"]}",{fallback}', 'name-font': f'"{name}",{fallback}',
+        'body-font': f'"{design["body"]}",{fallback}', 'heading-font': f'"{design["heading"]}",{fallback}', 'name-font': f'"{name}",{name_fallback}',
         'name-size': pt(size), 'running-size': pt(min(size, page['name'] * .6)), 'name-weight': page.get('nameWeight', 500),
         'name-style': 'italic' if design.get('italic') else 'normal',
         'heading-size': pt(page['heading']), 'heading-weight': page.get('headingWeight', 700),
         'body-size': pt(page['body']), 'body-weight': page.get('bodyWeight', 500), 'row-gap': pt(page['gap']),
+        'label-weight': page.get('labelWeight', page.get('bodyWeight', 500)), 'section-gap': pt(page.get('sectionGap', 15)),
         'label-width': pt(page.get('labelWidth', 80 if page.get('split') else 132)),
         'photo-width': pt(page['photo'][0]), 'photo-height': pt(page['photo'][1]),
         'name-gap': pt(page.get('nameGap', 20)), 'running-gap': pt(page.get('runningGap', 12)),
@@ -199,7 +210,10 @@ def build_page_html(document, *, inline_fonts=True):
         # JPEG keeps textured artwork small inside the PDF.
         return image_uri(str(folder / f'{stem}.jpg')) if inline_fonts else artwork_url(stem)
     title = page.get('title')
-    return render_template('page-document.html', doc=doc, floor=round(min(1, READABLE_POINTS / float(page['body'])), 3), design=design, page=page, layout=layout, lanes=lanes, words=words,
+    # These designs take a second page before their gaps or text become cramped, unless one page was asked for.
+    roomy = levels and doc.get('text_size') != 'fit'
+    readable = page.get('readable', READABLE_POINTS)
+    return render_template('page-document.html', doc=doc, floor=round(min(1, readable / float(page['body'])), 3), levels=levels, tight='.85 .7' if roomy else '', design=design, page=page, layout=layout, lanes=lanes, words=words,
                            subtitle=subtitle(doc) if page.get('subtitle') else '',
                            title=title.get(doc['language']) if isinstance(title, dict) else words['heading'] if title else '',
                            background=artwork(design['id']), following=artwork(following),

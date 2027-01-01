@@ -52,7 +52,7 @@ def test_every_answer_is_kept_and_hidden_ones_stay_out():
 def test_offered_designs_have_artwork_samples_and_a_page(app, design):
     root = Path(app.static_folder)
     for sample in [f'{g}-{l}-{design["id"]}.webp' for g in ('male', 'female') for l in ('en', 'hi')]:
-        assert (root / 'artwork/design-gallery-v2' / sample).is_file()
+        assert (root / 'artwork/design-gallery-v3' / sample).is_file()
     raw = demo_profile(); raw['template'] = design['id']
     with app.test_request_context():
         preview = build_page_html(Profile.parse(raw).document(), inline_fonts=False)

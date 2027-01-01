@@ -135,7 +135,7 @@ export class DocumentStudio {
    mountPreviewPage(live,result);image.hidden=true;
   }else{
    if(live){pageResize.unobserve(live);observedHosts.delete(live);live.remove();}
-   const src=`/static/artwork/design-gallery-v2/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
+   const src=`/static/artwork/design-gallery-v3/${this.payload?.gender==='female'?'female':'male'}-${this.payload?.language==='hi'?'hi':'en'}-${card.dataset.thumbnail}.webp`;
    // Lazy must be set before the address, or every design downloads at once.
    image.loading='lazy';image.decoding='async';image.hidden=false;
    if(image.getAttribute('src')!==src)image.src=src;

@@ -19,7 +19,7 @@ def data(path, kind):
 
 def page_html(language):
     name, headline, line = WORDS[language]
-    design = lambda file: data(f'artwork/design-gallery-v2/{file}.webp', 'image/webp')
+    design = lambda file: data(f'artwork/design-gallery-v3/{file}.webp', 'image/webp')
     font = lambda family, file: f"@font-face{{font-family:{family};src:url({data(f'fonts/{file}.woff2', 'font/woff2')});font-weight:100 900}}"
     return f'''<!doctype html><html lang="{language}"><meta charset="utf-8"><style>
 {font('Display', 'DMSerifDisplay')}{font('Text', 'DMSans')}{font('Hindi', 'NotoSansDevanagari')}
