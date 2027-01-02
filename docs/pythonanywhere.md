@@ -105,6 +105,11 @@ With `CHROMIUM_EXECUTABLE` set, the worker talks to Chromium directly over a pri
 pipe instead of starting Playwright's helper program, which saves several seconds per
 download here. Without it, Playwright's own Chromium is used. Both draw the same PDF.
 
+`/tmp` is a slow network disk here, so the browser's working files go in `/dev/shm`
+(64 MB of memory) when 40 MB is free. If that attempt fails, the export is tried once
+more on disk. `/usr/bin/chromium` 131 is started with `--headless=old`, which is about a
+second quicker; versions that refuse it get the standard mode automatically.
+
 The worker file is read afresh for every download, so a `git pull` changes live
 downloads before any reload. Try a new worker first: `git fetch`, export
 `origin/main` to a temporary folder with `git archive`, and render a sample there.

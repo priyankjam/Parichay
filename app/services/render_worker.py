@@ -7,7 +7,6 @@ Both ways: page JavaScript is off, every network request is refused, and the bro
 import base64
 import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -16,18 +15,17 @@ from pathlib import Path
 
 PAGINATOR = Path(__file__).resolve().parents[1] / 'static/js/repaired-paginator.js'
 STEP_SECONDS = 20
-FLAGS = ('--headless', '--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--no-startup-window',
+# Older Linux Chromium has a lighter headless mode that starts and prints about a second sooner.
+# Newer versions refuse it and close at once, so the standard mode follows.
+HEADLESS = ('--headless=old', '--headless') if sys.platform == 'linux' else ('--headless',)
+FLAGS = ('--remote-debugging-pipe', '--no-first-run', '--no-default-browser-check', '--no-startup-window',
          '--disable-background-networking', '--disable-breakpad', '--disable-client-side-phishing-detection',
          '--disable-component-extensions-with-background-pages', '--disable-component-update', '--disable-default-apps',
-         '--disable-dev-shm-usage', '--disable-extensions', '--disable-sync', '--force-color-profile=srgb', '--hide-scrollbars',
+         '--disable-extensions', '--disable-sync', '--force-color-profile=srgb', '--hide-scrollbars',
          '--metrics-recording-only', '--mute-audio', '--password-store=basic', '--use-mock-keychain',
          '--host-resolver-rules=MAP * ~NOTFOUND')
-# Fonts and pictures are all inside the document; wait until each one is ready to draw.
-READY = '''(async () => {
-    document.body.getBoundingClientRect();
-    await Promise.all([...document.images].map(image => image.decode().catch(() => {})));
-    await document.fonts.ready;
-})()'''
+# Pictures are inside the document and ready once it has loaded; fonts start loading when first laid out.
+READY = '(async () => { document.body.getBoundingClientRect(); await document.fonts.ready; })()'
 
 
 def launch_options(job):
@@ -39,7 +37,7 @@ def launch_options(job):
 class Browser:
     """The few DevTools commands an export needs, as null-separated JSON over two pipes."""
 
-    def __init__(self, options, profile):
+    def __init__(self, options, profile, headless):
         import fcntl
         ends = []
         for end in (*os.pipe(), *os.pipe()):
@@ -50,7 +48,9 @@ class Browser:
         def connect():
             os.dup2(for_browser, 3)
             os.dup2(from_browser, 4)
-        command = [options['executable_path'], *FLAGS, f'--user-data-dir={profile}']
+        command = [options['executable_path'], headless, *FLAGS, f'--user-data-dir={profile}']
+        if not os.environ.get('BIODATA_IN_MEMORY'):
+            command.append('--disable-dev-shm-usage')
         if not options['chromium_sandbox']:
             command.append('--no-sandbox')
         try:
@@ -87,6 +87,8 @@ class Browser:
                     self.replies[message['id']] = message
                 elif message['method'] == 'Fetch.requestPaused':
                     self.send('Fetch.failRequest', requestId=message['params']['requestId'], errorReason='BlockedByClient')
+                elif message['method'] in ('Inspector.targetCrashed', 'Target.detachedFromTarget'):
+                    raise SystemExit('The page crashed')  # Otherwise we would wait for it until the time limit.
         reply = self.replies.pop(number)
         if 'error' in reply or 'exceptionDetails' in reply['result']:
             raise SystemExit('The browser could not finish this step')  # Never print page content.
@@ -103,14 +105,24 @@ class Browser:
         self.process.wait()
 
 
+def open_page(options):
+    # The server gives each job its own temporary folder and removes it afterwards, with this profile inside.
+    for headless in HEADLESS:
+        browser = Browser(options, tempfile.mkdtemp(prefix='biodata-'), headless)
+        try:
+            return browser, browser.run('Target.createTarget', url='about:blank')['targetId']
+        except (SystemExit, BrokenPipeError):
+            browser.stop()
+            if headless == HEADLESS[-1]:
+                raise
+
+
 def print_directly(html, options):
-    profile = tempfile.mkdtemp(prefix='biodata-')
-    browser = None
+    browser, target = open_page(options)
     try:
-        browser = Browser(options, profile)
-        target = browser.run('Target.createTarget', url='about:blank')['targetId']
         browser.session = browser.run('Target.attachToTarget', targetId=target, flatten=True)['sessionId']
-        setup = [browser.send('Emulation.setScriptExecutionDisabled', value=True),
+        setup = [browser.send('Inspector.enable'),
+                 browser.send('Emulation.setScriptExecutionDisabled', value=True),
                  browser.send('Fetch.enable', patterns=[{'urlPattern': '*'}]),
                  browser.send('Emulation.setDeviceMetricsOverride', width=794, height=1123, deviceScaleFactor=1, mobile=False),
                  browser.send('Emulation.setEmulatedMedia', media='print'),
@@ -129,9 +141,7 @@ def print_directly(html, options):
                           paperWidth=8.27, paperHeight=11.7, marginTop=0, marginBottom=0, marginLeft=0, marginRight=0)
         return base64.b64decode(pdf['data'])
     finally:
-        if browser:
-            browser.stop()
-        shutil.rmtree(profile, ignore_errors=True)
+        browser.stop()
 
 
 def print_with_playwright(html, options):
